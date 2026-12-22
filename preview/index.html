@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lyndex UI preview by Exelyn Research">
+    <title>Lyndex — UI Preview</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="showcase">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="island"></div>
+          <div class="statusbar">
+            <span id="clock">9:41</span>
+            <span class="right">
+              <span class="signal"><i></i><i></i><i></i><i></i></span>
+              <span>5G</span>
+              <span class="battery"></span>
+            </span>
+          </div>
+          <main id="screen" class="screen"></main>
+          <nav id="bottomnav" class="bottomnav"></nav>
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+      <aside id="panel" class="panel"></aside>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

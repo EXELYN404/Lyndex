@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Lyndex
+Comment=Client for Pixelfed and Vernissage
+Exec=lyndex %u
+Icon=com.exelyn.lyndex
+Terminal=false
+Categories=Graphics;Network;Photography;InstantMessaging;
+Keywords=fediverse;pixelfed;vernissage;
+MimeType=x-scheme-handler/com.exelyn.lyndex;

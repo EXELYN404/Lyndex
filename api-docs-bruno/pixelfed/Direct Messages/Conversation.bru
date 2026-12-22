@@ -1,0 +1,16 @@
+meta {
+  name: Conversation
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1.1/direct/conversations?limit=10&filter=requests
+  body: none
+  auth: inherit
+}
+
+params:query {
+  limit: 10
+  filter: requests
+}

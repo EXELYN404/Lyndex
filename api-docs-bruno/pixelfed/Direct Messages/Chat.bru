@@ -1,0 +1,15 @@
+meta {
+  name: Chat
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1.1/direct/conversations/1022918457322296366/messages
+  body: none
+  auth: inherit
+}
+
+params:query {
+  ~max_id: 
+}

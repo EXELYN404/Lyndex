@@ -1,0 +1,647 @@
+package com.exelyn.lyndex.ui.composables.profile.other_profile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import coil3.compose.AsyncImage
+import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.model.request.UserBlockRequest
+import com.exelyn.lyndex.domain.service.capabilities.Capabilities
+import com.exelyn.lyndex.ui.composables.MaxWidthTopBar
+import com.exelyn.lyndex.ui.composables.profile.CollectionsComposable
+import com.exelyn.lyndex.ui.composables.profile.MutualFollowersComposable
+import com.exelyn.lyndex.ui.composables.profile.ProfileTopSection
+import com.exelyn.lyndex.ui.composables.profile.server_stats.DomainSoftwareComposable
+import com.exelyn.lyndex.ui.composables.settings.muted_accounts.MuteAccountAlert
+import com.exelyn.lyndex.ui.composables.states.ErrorComposableDialog
+import com.exelyn.lyndex.ui.composables.states.LoadingComposable
+import com.exelyn.lyndex.ui.composables.widgets.ButtonRowElement
+import com.exelyn.lyndex.ui.composables.widgets.InfinitePostsList
+import com.exelyn.lyndex.ui.navigation.AppNavigator
+import com.exelyn.lyndex.ui.navigation.Destination
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
+import lyndex.app.generated.resources.Res
+import lyndex.app.generated.resources.accept_follow_request
+import lyndex.app.generated.resources.arrow_left
+import lyndex.app.generated.resources.block
+import lyndex.app.generated.resources.block_account
+import lyndex.app.generated.resources.block_consequence_1
+import lyndex.app.generated.resources.block_consequence_10
+import lyndex.app.generated.resources.block_consequence_2
+import lyndex.app.generated.resources.block_consequence_3
+import lyndex.app.generated.resources.block_consequence_4
+import lyndex.app.generated.resources.block_consequence_5
+import lyndex.app.generated.resources.block_consequence_6
+import lyndex.app.generated.resources.block_consequence_7
+import lyndex.app.generated.resources.block_consequence_8
+import lyndex.app.generated.resources.block_consequence_9
+import lyndex.app.generated.resources.block_this_profile
+import lyndex.app.generated.resources.blocked
+import lyndex.app.generated.resources.browser
+import lyndex.app.generated.resources.cancel
+import lyndex.app.generated.resources.default_avatar
+import lyndex.app.generated.resources.follow
+import lyndex.app.generated.resources.menu_two
+import lyndex.app.generated.resources.message
+import lyndex.app.generated.resources.mute_this_profile
+import lyndex.app.generated.resources.muted
+import lyndex.app.generated.resources.open_in_browser
+import lyndex.app.generated.resources.reason
+import lyndex.app.generated.resources.reject_follow_request
+import lyndex.app.generated.resources.requested
+import lyndex.app.generated.resources.share
+import lyndex.app.generated.resources.share_this_profile
+import lyndex.app.generated.resources.unblock_account
+import lyndex.app.generated.resources.unblock_caps
+import lyndex.app.generated.resources.unblock_this_profile
+import lyndex.app.generated.resources.unfollow
+import lyndex.app.generated.resources.unmute_this_profile
+
+@OptIn(
+    ExperimentalMaterial3Api::class
+)
+@Composable
+fun OtherProfileComposable(
+    navController: AppNavigator,
+    userId: String?,
+    username: String?,
+    viewModel: OtherProfileViewModel = metroViewModel(key = "other-profile$userId$username")
+) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    var showBottomSheet by remember { mutableStateOf(false) }
+    var showMuteAlert by remember { mutableStateOf(false) }
+    var showBlockAlert by remember { mutableStateOf(false) }
+    var showUnBlockAlert by remember { mutableStateOf(false) }
+
+    LaunchedEffect(userId, username) {
+        viewModel.loadData(userId, username, false)
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            MaxWidthTopBar {
+                TopAppBar(
+                    scrollBehavior = scrollBehavior, title = {
+                        Row {
+                            Column {
+                                Text(
+                                    text = viewModel.accountState.account?.displayname.orEmpty()
+                                        .ifBlank { viewModel.accountState.account?.shortUsername }
+                                        ?: "",
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    text = viewModel.accountState.account?.acct ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    lineHeight = 0.5.em
+                                )
+                            }
+                        }
+                    }, navigationIcon = {
+                        IconButton(onClick = {
+                            navController.popBackStack()
+                        }) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.arrow_left),
+                                contentDescription = ""
+                            )
+                        }
+                    }, actions = {
+
+                        if (viewModel.domain.isNotEmpty()) {
+                            DomainSoftwareComposable(
+                                domain = viewModel.domain
+                            )
+                        }
+
+                        IconButton(onClick = {
+                            showBottomSheet = true
+                        }) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.menu_two),
+                                contentDescription = ""
+                            )
+                        }
+                    }, colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+                )
+            }
+        }) { paddingValues ->
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+            InfinitePostsList(
+                items = viewModel.postsState.posts,
+                isLoading = viewModel.postsState.isLoading,
+                isRefreshing = viewModel.accountState.refreshing || viewModel.postsState.refreshing,
+                error = viewModel.postsState.error,
+                view = viewModel.view,
+                changeView = { viewModel.changeView(it) },
+                endReached = false,
+                navController = navController,
+                getItemsPaginated = { viewModel.getPostsPaginated(viewModel.userId) },
+                onRefresh = {
+                    viewModel.loadData(userId, username, true)
+                },
+                postsCount = viewModel.accountState.account?.postsCount,
+                itemGetsDeleted = { postId -> viewModel.postGetsDeleted(postId) },
+                postGetsUpdated = { },
+                isFirstItemLarge = true,
+                before = {
+                    MaxWidthTopBar {
+                        Column(
+                            modifier = Modifier.layout { measurable, constraints ->
+                                val horizontalPadding = 4.dp.roundToPx()
+
+                                val expandedWidth = constraints.maxWidth + (horizontalPadding * 2)
+                                val placeable = measurable.measure(
+                                    constraints.copy(
+                                        maxWidth = expandedWidth, minWidth = expandedWidth
+                                    )
+                                )
+                                layout(constraints.maxWidth, placeable.height) {
+                                    placeable.placeRelative(-horizontalPadding, 0)
+                                }
+                            }.fillMaxWidth().clip(
+                                RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                            ).background(MaterialTheme.colorScheme.surfaceContainer)
+                                .padding(bottom = 12.dp)
+                        ) {
+                            if (viewModel.accountState.account != null) {
+                                ProfileTopSection(
+                                    account = viewModel.accountState.account,
+                                    relationship = viewModel.relationshipState.accountRelationship,
+                                    postsLabel = viewModel.postsLabel,
+                                    followerLabel = viewModel.followerLabel,
+                                    followingLabel = viewModel.followingLabel,
+                                    navController,
+                                    openUrl = { url ->
+                                        viewModel.openUrl(url)
+                                    })
+                            }
+
+                            MutualFollowersComposable(
+                                mutualFollowersState = viewModel.mutualFollowersState,
+                                navController = navController
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                            ) {
+                                var containerColor by remember {
+                                    mutableStateOf(Color(0xFFFFFFFF))
+                                }
+
+                                var contentColor by remember {
+                                    mutableStateOf(Color(0xFFFFFFFF))
+                                }
+
+                                if (viewModel.relationshipState.accountRelationship?.following == true) {
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                } else {
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                }
+
+                                Button(
+                                    onClick = {
+                                        if (!viewModel.relationshipState.isLoading && viewModel.relationshipState.accountRelationship != null) {
+                                            if (viewModel.relationshipState.accountRelationship?.following == true) {
+                                                viewModel.unfollowAccount()
+                                            } else {
+                                                viewModel.followAccount()
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(12.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = containerColor,
+                                        contentColor = contentColor,
+                                        disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
+                                    enabled = viewModel.relationshipState.accountRelationship?.requested == false
+                                ) {
+                                    if (viewModel.relationshipState.isLoading) {
+                                        LoadingComposable(
+                                            modifier = Modifier.size(20.dp), color = contentColor
+                                        )
+                                    } else {
+                                        if (viewModel.relationshipState.accountRelationship?.following == true) {
+                                            Text(text = stringResource(Res.string.unfollow))
+                                        } else if (viewModel.relationshipState.accountRelationship?.requested == true) {
+                                            Text(text = stringResource(Res.string.requested))
+                                        } else {
+                                            Text(text = stringResource(Res.string.follow))
+                                        }
+                                    }
+                                }
+
+                                if (viewModel.capabilities.value.general.supportsDMs) {
+                                    Spacer(modifier = Modifier.width(12.dp))
+
+                                    Button(
+                                        onClick = {
+                                            viewModel.accountState.account?.let { account ->
+                                                navController.navigate(Destination.Chat(accountId = account.id))
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        contentPadding = PaddingValues(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    ) {
+                                        Text(text = stringResource(Res.string.message))
+                                    }
+                                }
+
+
+                            }
+
+                            viewModel.relationshipState.accountRelationship?.let { relationship ->
+                                if (relationship.requestedBy) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .padding(horizontal = 12.dp)
+                                            .padding(top = 12.dp)
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                viewModel.acceptFollowRequest()
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(12.dp),
+                                            contentPadding = PaddingValues(12.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                            ),
+                                        ) {
+                                            if (viewModel.followRequestState.isLoading && viewModel.followRequestState.isAccepting) {
+                                                LoadingComposable(
+                                                    modifier = Modifier.size(20.dp),
+                                                    color = MaterialTheme.colorScheme.onPrimary
+                                                )
+                                            } else {
+                                                Text(stringResource(Res.string.accept_follow_request))
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.width(12.dp))
+
+                                        Button(
+                                            onClick = {
+                                                viewModel.rejectFollowRequest()
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(12.dp),
+                                            contentPadding = PaddingValues(12.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        ) {
+                                            if (viewModel.followRequestState.isLoading && !viewModel.followRequestState.isAccepting) {
+                                                LoadingComposable(
+                                                    modifier = Modifier.size(20.dp),
+                                                    color = MaterialTheme.colorScheme.onPrimary
+                                                )
+                                            } else {
+                                                Text(text = stringResource(Res.string.reject_follow_request))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            viewModel.accountState.account?.let { account ->
+                                CollectionsComposable(
+                                    collectionsState = viewModel.collectionsState,
+                                    getMoreCollections = {
+                                        viewModel.getCollections(
+                                            account.id, true
+                                        )
+                                    },
+                                    navController = navController,
+                                    instanceDomain = viewModel.domain,
+                                    openUrl = { url -> viewModel.openUrl(url) })
+                            }
+                        }
+                    }
+                })
+
+            if (showBottomSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = {
+                        showBottomSheet = false
+                    }, sheetState = sheetState
+                ) {
+                    Column(
+                        modifier = Modifier.padding(bottom = 32.dp)
+                    ) {
+                        if (viewModel.relationshipState.accountRelationship != null) {
+                            if (viewModel.relationshipState.accountRelationship!!.muted == true || viewModel.relationshipState.accountRelationship!!.mutedNotifications == true || viewModel.relationshipState.accountRelationship!!.mutedStatuses == true || viewModel.relationshipState.accountRelationship!!.mutedReblogs == true) {
+                                ButtonRowElement(
+                                    icon = Res.drawable.muted, text = stringResource(
+                                        Res.string.unmute_this_profile
+                                    ), onClick = {
+                                        showMuteAlert = true
+                                    })
+                            } else {
+                                ButtonRowElement(
+                                    icon = Res.drawable.muted, text = stringResource(
+                                        Res.string.mute_this_profile
+                                    ), onClick = {
+                                        showMuteAlert = true
+                                    }, color = MaterialTheme.colorScheme.error
+                                )
+                            }
+
+                            if (viewModel.relationshipState.accountRelationship!!.blocked) {
+                                ButtonRowElement(
+                                    icon = Res.drawable.blocked, text = stringResource(
+                                        Res.string.unblock_this_profile
+                                    ), onClick = {
+                                        showUnBlockAlert = true
+                                    })
+                            } else {
+                                ButtonRowElement(
+                                    icon = Res.drawable.blocked, text = stringResource(
+                                        Res.string.block_this_profile
+                                    ), onClick = {
+                                        showBlockAlert = true
+                                    }, color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(Modifier.padding(12.dp))
+
+                        ButtonRowElement(
+                            icon = Res.drawable.browser, text = stringResource(
+                                Res.string.open_in_browser
+                            ), onClick = {
+                                viewModel.openUrl(viewModel.accountState.account!!.url)
+                            })
+
+                        ButtonRowElement(
+                            icon = Res.drawable.share,
+                            text = stringResource(Res.string.share_this_profile),
+                            onClick = {
+                                viewModel.shareAccountUrl()
+                            })
+                    }
+                }
+            }
+
+            if (showMuteAlert) {
+                MuteAccountAlert(
+                    onDismissRequest = { showMuteAlert = false },
+                    onConfirmation = { userMuteRequest ->
+                        showMuteAlert = false
+                        showBottomSheet = false
+                        viewModel.muteAccount(userMuteRequest)
+                    },
+                    mutedAccount = viewModel.mutedAccount,
+                    capabilities = viewModel.capabilities.value
+                )
+            }
+            if (showBlockAlert) {
+                BlockAccountAlert(
+                    onDismissRequest = { showBlockAlert = false },
+                    onConfirmation = { userBlockRequest ->
+                        showBlockAlert = false
+                        showBottomSheet = false
+                        viewModel.blockAccount(userBlockRequest)
+                    },
+                    account = viewModel.accountState.account!!,
+                    capabilities = viewModel.capabilities.value
+                )
+            }
+            if (showUnBlockAlert) {
+                UnBlockAccountAlert(
+                    onDismissRequest = { showUnBlockAlert = false },
+                    onConfirmation = {
+                        showUnBlockAlert = false
+                        showBottomSheet = false
+                        viewModel.unblockAccount()
+                    },
+                    account = viewModel.accountState.account!!
+                )
+            }
+
+            ErrorComposableDialog(
+                errorMessage = viewModel.relationshipState.error, onDismiss = {
+                    viewModel.relationshipState = viewModel.relationshipState.copy(error = "")
+                    showBottomSheet = false
+                })
+            ErrorComposableDialog(
+                viewModel.accountState.error, onDismiss = {
+                    viewModel.accountState = viewModel.accountState.copy(error = "")
+                })
+        }
+    }
+}
+
+
+@Composable
+fun BlockAccountAlert(
+    onDismissRequest: () -> Unit,
+    onConfirmation: (userBlockRequest: UserBlockRequest) -> Unit,
+    account: Account?,
+    capabilities: Capabilities
+) {
+    var reason by remember { mutableStateOf("") }
+
+    AlertDialog(title = {
+        Text(text = stringResource(Res.string.block_account))
+    }, text = {
+        Column {
+
+            account?.let {
+                AlertTopSection(account = account)
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            }
+
+            if (capabilities.profile.blockReason) {
+                TextField(
+                    value = reason,
+                    singleLine = false,
+                    onValueChange = {
+                        reason = it
+                    },
+                    shape = MaterialTheme.shapes.medium,
+                    placeholder = { Text(stringResource(Res.string.reason)) },
+                )
+            } else {
+
+                Text(text = stringResource(Res.string.block_consequence_1))
+                Text(text = stringResource(Res.string.block_consequence_2))
+                Text(text = stringResource(Res.string.block_consequence_3))
+                Text(text = stringResource(Res.string.block_consequence_4))
+                Text(text = stringResource(Res.string.block_consequence_5))
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                Text(text = stringResource(Res.string.block_consequence_6))
+
+                Text(text = stringResource(Res.string.block_consequence_7))
+
+                Text(text = stringResource(Res.string.block_consequence_8))
+                Text(text = stringResource(Res.string.block_consequence_9))
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                Text(text = stringResource(Res.string.block_consequence_10))
+            }
+        }
+    }, onDismissRequest = {
+        onDismissRequest()
+    }, confirmButton = {
+        TextButton(onClick = {
+            onConfirmation(UserBlockRequest(reason))
+        }) {
+            Text(stringResource(Res.string.block))
+        }
+    }, dismissButton = {
+        TextButton(onClick = {
+            onDismissRequest()
+        }) {
+            Text(stringResource(Res.string.cancel))
+        }
+    })
+}
+
+
+@Composable
+fun UnBlockAccountAlert(
+    onDismissRequest: () -> Unit, onConfirmation: () -> Unit, account: Account
+) {
+    AlertDialog(title = {
+        Text(text = stringResource(Res.string.unblock_account))
+    }, text = {
+        AlertTopSection(account = account)
+    }, onDismissRequest = {
+        onDismissRequest()
+    }, confirmButton = {
+        TextButton(onClick = {
+            onConfirmation()
+        }) {
+            Text(stringResource(Res.string.unblock_caps))
+        }
+    }, dismissButton = {
+        TextButton(onClick = {
+            onDismissRequest()
+        }) {
+            Text(stringResource(Res.string.cancel))
+        }
+    })
+}
+
+@Composable
+fun AlertTopSection(account: Account) {
+    Row(
+        modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = account.avatar,
+            error = painterResource(Res.drawable.default_avatar),
+            contentDescription = "",
+            modifier = Modifier.height(46.dp).width(46.dp).clip(CircleShape)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column {
+
+            Column {
+                if (account.displayname != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = account.displayname,
+                            lineHeight = 0.5.em,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = account.username,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = " • " + account.domain,
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+            }
+        }
+    }
+}
