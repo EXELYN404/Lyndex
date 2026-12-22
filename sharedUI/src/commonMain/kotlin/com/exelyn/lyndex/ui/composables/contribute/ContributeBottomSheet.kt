@@ -25,21 +25,11 @@ import org.jetbrains.compose.resources.stringResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.bug
 import lyndex.app.generated.resources.chevron_right
-import lyndex.app.generated.resources.feedback
-import lyndex.app.generated.resources.feedback_btn_desc
-import lyndex.app.generated.resources.feedback_btn_title
-import lyndex.app.generated.resources.feedback_desc
-import lyndex.app.generated.resources.feedback_title
 import lyndex.app.generated.resources.report_btn_desc
 import lyndex.app.generated.resources.report_btn_title
 import lyndex.app.generated.resources.report_desc
 import lyndex.app.generated.resources.report_title
 import lyndex.app.generated.resources.support_headline
-import lyndex.app.generated.resources.translation
-import lyndex.app.generated.resources.translations_btn_desc
-import lyndex.app.generated.resources.translations_btn_title
-import lyndex.app.generated.resources.translations_desc
-import lyndex.app.generated.resources.translations_title
 
 
 @Composable
@@ -67,24 +57,6 @@ fun ContributeBottomSheet(openUrl: (url: String) -> Unit) {
                 buttonTitle = stringResource(Res.string.report_btn_title),
                 buttonDesc = stringResource(Res.string.report_btn_desc),
                 buttonIcon = Res.drawable.bug
-            )
-
-            ContributeCard(
-                stringResource(Res.string.feedback_title),
-                desc = stringResource(Res.string.feedback_desc),
-                onClick = { openUrl("https://app.formbricks.com/s/cmplkixsldbx0qh01yijw6fcy") },
-                buttonTitle = stringResource(Res.string.feedback_btn_title),
-                buttonDesc = stringResource(Res.string.feedback_btn_desc),
-                buttonIcon = Res.drawable.feedback
-            )
-
-            ContributeCard(
-                title = stringResource(Res.string.translations_title),
-                desc = stringResource(Res.string.translations_desc),
-                onClick = { openUrl("https://hosted.weblate.org/projects/lyndex/") },
-                buttonTitle = stringResource(Res.string.translations_btn_title),
-                buttonDesc = stringResource(Res.string.translations_btn_desc),
-                buttonIcon = Res.drawable.translation
             )
 
             Spacer(modifier = Modifier.height(18.dp))

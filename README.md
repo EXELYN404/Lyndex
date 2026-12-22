@@ -21,23 +21,27 @@ preview.
 
 ## Screens
 
-- Login / Register (server discovery)
-- Home timeline feed (Home / Local / Global)
-- Explore and trending
+- Login / Register with one Lyndex account
+- Home timeline feed
+- Notifications
+- Explore, search and trending
+- Post detail and comments
 - Upload media (post editor)
-- Direct messages (inbox, requests, chat)
+- Direct messages (inbox and chat)
 - Settings and preferences
 - Profile (own and other)
+- About Lyndex
 
 ## Preview
 
 The interactive UI preview mirrors the main screens with the new Lyndex theme:
 
 ```bash
-python3 -m http.server 12000 --directory preview
+python3 scripts/preview-server.py 12000
 ```
 
-Then open `http://localhost:12000/`.
+Then open `http://localhost:12000/`. The preview is a UI harness; it does not
+build a production APK.
 
 ## Lyn core
 
