@@ -32,10 +32,12 @@ class PushSubscriptionServiceDelegate(
     ) = when (credentials.backendType) {
         BackendType.VERNISSAGE -> vernissage.subscribe(subscriptionDto, credentials)
         BackendType.PIXELFED -> pixelfed.subscribe(subscriptionDto, credentials)
+        BackendType.LYNDEX -> kotlinx.coroutines.flow.flowOf(com.exelyn.lyndex.domain.service.utils.Resource.Success(Unit))
     }
 
     override suspend fun unsubscribe(credentials: Credentials) = when (credentials.backendType) {
         BackendType.VERNISSAGE -> vernissage.unsubscribe(credentials)
         BackendType.PIXELFED -> pixelfed.unsubscribe(credentials)
+        BackendType.LYNDEX -> Unit
     }
 }

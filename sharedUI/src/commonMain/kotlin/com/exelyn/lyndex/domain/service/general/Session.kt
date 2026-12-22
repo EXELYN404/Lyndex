@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Credentials
 import com.exelyn.lyndex.domain.service.capabilities.Capabilities
+import com.exelyn.lyndex.domain.service.capabilities.LyndexCapabilities
 import com.exelyn.lyndex.domain.service.capabilities.NoCapabilities
 import com.exelyn.lyndex.domain.service.capabilities.PixelfedCapabilities
 import com.exelyn.lyndex.domain.service.capabilities.VernissageCapabilities
@@ -19,7 +20,7 @@ class Session {
     private val credentialsState = MutableStateFlow<Credentials?>(null)
     val credentials: StateFlow<Credentials?> = credentialsState.asStateFlow()
 
-    private val backendTypeState = MutableStateFlow(BackendType.PIXELFED)
+    private val backendTypeState = MutableStateFlow(BackendType.LYNDEX)
     val backendType: StateFlow<BackendType> = backendTypeState.asStateFlow()
 
     private val capabilitiesSate = MutableStateFlow(NoCapabilities)
@@ -42,11 +43,13 @@ class Session {
 }
 
 enum class BackendType {
+    LYNDEX,
     PIXELFED,
     VERNISSAGE
 }
 
 fun BackendType.toCapabilities(): Capabilities = when (this) {
+    BackendType.LYNDEX     -> LyndexCapabilities
     BackendType.PIXELFED   -> PixelfedCapabilities
     BackendType.VERNISSAGE -> VernissageCapabilities
 }

@@ -16,6 +16,7 @@ import com.exelyn.lyndex.domain.model.PostsForPlace
 import com.exelyn.lyndex.domain.model.RelatedHashtag
 import com.exelyn.lyndex.domain.model.Search
 import com.exelyn.lyndex.domain.model.Tag
+import com.exelyn.lyndex.domain.service.lyndex.LyndexExploreService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedExploreService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissageExploreService
@@ -73,11 +74,13 @@ interface ExploreService {
 class ExploreServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedExploreService,
-    private val vernissage: VernissageExploreService
+    private val vernissage: VernissageExploreService,
+    private val lyndex: LyndexExploreService
 ) : ExploreService {
 
     private val current: ExploreService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

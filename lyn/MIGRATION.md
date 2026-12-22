@@ -2,8 +2,8 @@
 
 ## Toolchain audit
 
-The workspace has Python 3, Node.js, npm, git, curl and wget. It has **no JVM,
-no Gradle, no Android SDK and no pre-existing Lyn compiler**. No `lyn`, `lync`
+The workspace has Python 3, Node.js, npm, git, curl, wget, a JVM and Gradle.
+It has **no Android SDK and no pre-existing Lyn compiler**. No `lyn`, `lync`
 or `lyn-lang` binary exists anywhere on the filesystem, and the repository does
 not vendor one.
 
@@ -40,7 +40,9 @@ boundaries until the Lyn native backend exists.
   `filterFolder`, `sortConversations`, `conversationTitle`, `mergeMessage`,
   `buildTimelineRequest`, `classifyStatus` and `createTimelineCache`.
 - Native: `LynCoreJni.kt` declares the JNI contract for `liblyndex_core`. The
-  interface in `LynCore.kt` is the shared shape both bridges implement.
+  interface in `LynCore.kt` is the shared shape both bridges implement. A native
+  `liblyndex_core` binary is not built in this phase; the JNI object loads lazily
+  so Android builds still start without it.
 
 ## Verification
 

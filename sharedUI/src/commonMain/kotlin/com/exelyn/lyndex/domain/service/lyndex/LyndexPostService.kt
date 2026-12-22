@@ -1,0 +1,220 @@
+package com.exelyn.lyndex.domain.service.lyndex
+
+import com.exelyn.lyndex.di.AppScope
+import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.model.NewReport
+import com.exelyn.lyndex.domain.model.PaginatedResponse
+import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.domain.model.PostContext
+import com.exelyn.lyndex.domain.model.ReportResponse
+import com.exelyn.lyndex.domain.service.general.PostService
+import com.exelyn.lyndex.domain.service.general.ReplyChildrenState
+import com.exelyn.lyndex.domain.service.general.ReplyNode
+import com.exelyn.lyndex.domain.service.utils.Resource
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.put
+
+@Inject
+@SingleIn(AppScope::class)
+class LyndexPostService(
+    private val api: LyndexApi
+) : PostService {
+
+    override fun getPostById(postId: String): Flow<Resource<Post>> = flowResult {
+        val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
+        val dto = api.json.decodeFromJsonElement<LyndexPostDto?>(element)
+            ?: error("Post not found")
+        dto.toPost()
+    }
+
+    override fun getOwnPosts(
+        maxPostId: String?, limit: Int
+    ): Flow<Resource<PaginatedResponse<Post>>> = postsOf(api.currentUsername(), limit)
+
+    override fun getPostsOfAccount(
+        accountId: String, username: String, maxPostId: String?, limit: Int
+    ): Flow<Resource<PaginatedResponse<Post>>> = postsOf(username.ifBlank { accountId }, limit)
+
+    override fun getLikedPosts(maxId: String?): Flow<Resource<PaginatedResponse<Post>>> =
+        postsForReactionTable("likes")
+
+    override fun createReply(postId: String, content: String): Flow<Resource<Post>> = flowResult {
+        api.post<List<LyndexCommentDto>>(
+            path = "/comments",
+            body = buildJsonObject {
+                put("post_id", postId)
+                put("author_id", api.currentUserId())
+                put("body", content)
+            },
+            prefer = "return=representation"
+        )
+        val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
+        api.json.decodeFromJsonElement<LyndexPostDto?>(element)?.toPost()
+            ?: error("Post not found")
+    }
+
+    override fun getReplies(postId: String): Flow<Resource<List<ReplyNode>>> = flowResult {
+        comments(postId).map { comment ->
+            ReplyNode(
+                post = comment.toPost(),
+                knownReplyCount = 0,
+                childrenState = ReplyChildrenState.NotLoaded
+            )
+        }
+    }
+
+    override fun postContext(postId: String): Flow<Resource<PostContext>> = flowResult {
+        PostContext(
+            ancestors = emptyList(),
+            descendants = comments(postId).map { it.toPost() }
+        )
+    }
+
+    override fun likePost(postId: String): Flow<Resource<Post>> = flowResult {
+        runCatching {
+            api.post<List<JsonElementHolder>>(
+                path = "/likes",
+                body = buildJsonObject {
+                    put("post_id", postId)
+                    put("user_id", api.currentUserId())
+                },
+                prefer = "return=representation"
+            )
+        }
+        getPost(postId)
+    }
+
+    override fun unlikePost(postId: String): Flow<Resource<Post>> = flowResult {
+        api.delete(
+            "/likes",
+            mapOf("post_id" to "eq.$postId", "user_id" to "eq.${api.currentUserId()}")
+        )
+        getPost(postId)
+    }
+
+    override fun reblogPost(postId: String): Flow<Resource<Post>> =
+        flowOfError("Reposts are not part of Lyndex")
+
+    override fun unreblogPost(postId: String): Flow<Resource<Post>> =
+        flowOfError("Reposts are not part of Lyndex")
+
+    override fun bookmarkPost(postId: String): Flow<Resource<Post>> = flowResult {
+        runCatching {
+            api.post<List<JsonElementHolder>>(
+                path = "/bookmarks",
+                body = buildJsonObject {
+                    put("post_id", postId)
+                    put("user_id", api.currentUserId())
+                },
+                prefer = "return=representation"
+            )
+        }
+        getPost(postId)
+    }
+
+    override fun unBookmarkPost(postId: String): Flow<Resource<Post>> = flowResult {
+        api.delete(
+            "/bookmarks",
+            mapOf("post_id" to "eq.$postId", "user_id" to "eq.${api.currentUserId()}")
+        )
+        getPost(postId)
+    }
+
+    override fun getBookmarkedPosts(cursor: String?): Flow<Resource<PaginatedResponse<Post>>> =
+        postsForReactionTable("bookmarks")
+
+    override fun reportPost(reportBody: NewReport): Flow<Resource<ReportResponse>> =
+        flowOfError("Reports are not available yet")
+
+    override fun pinPost(postId: String): Flow<Resource<Post>> =
+        flowOfError("Pinning is not part of Lyndex")
+
+    override fun unpinPost(postId: String): Flow<Resource<Post>> =
+        flowOfError("Pinning is not part of Lyndex")
+
+    override fun getLikedBy(postId: String): Flow<Resource<PaginatedResponse<Account>>> = flowResult {
+        val rows = api.get<List<LyndexLikeRow>>(
+            "/likes",
+            mapOf(
+                "select" to "user:profiles!likes_user_id_fkey(id,username,display_name,avatar_url)",
+                "post_id" to "eq.$postId"
+            )
+        )
+        PaginatedResponse(rows.mapNotNull { it.user?.toAccount() })
+    }
+
+    private fun postsOf(username: String, limit: Int): Flow<Resource<PaginatedResponse<Post>>> =
+        flowResult {
+            val element = api.rpc(
+                "get_profile_posts",
+                buildJsonObject {
+                    put("p_username", username)
+                    put("p_limit", limit)
+                }
+            )
+            val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
+            PaginatedResponse(posts.map { it.toPost() })
+        }
+
+    private fun postsForReactionTable(
+        table: String
+    ): Flow<Resource<PaginatedResponse<Post>>> = flowResult {
+        val rows = api.get<List<LyndexPostIdRow>>(
+            "/$table",
+            mapOf(
+                "select" to "post_id",
+                "user_id" to "eq.${api.currentUserId()}",
+                "order" to "created_at.desc",
+                "limit" to "50"
+            )
+        )
+        val posts = rows.mapNotNull { row ->
+            runCatching { getPost(row.postId) }.getOrNull()
+        }
+        PaginatedResponse(posts)
+    }
+
+    private suspend fun comments(postId: String): List<LyndexCommentDto> = api.get(
+        "/comments",
+        mapOf(
+            "select" to "id,body,created_at,author:profiles!comments_author_id_fkey(id,username,display_name,avatar_url)",
+            "post_id" to "eq.$postId",
+            "order" to "created_at.asc"
+        )
+    )
+
+    private suspend fun getPost(postId: String): Post {
+        val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
+        return api.json.decodeFromJsonElement<LyndexPostDto?>(element)?.toPost()
+            ?: error("Post not found")
+    }
+
+    private fun <T> flowResult(block: suspend () -> T): Flow<Resource<T>> = flow {
+        emit(Resource.Loading())
+        try {
+            emit(Resource.Success(block()))
+        } catch (e: Exception) {
+            emit(Resource.Error(e.message ?: "Lyndex request failed"))
+        }
+    }
+
+    private fun <T> flowOfSuccess(value: T): Flow<Resource<T>> = flow {
+        emit(Resource.Success(value))
+    }
+
+    private fun <T> flowOfError(message: String): Flow<Resource<T>> = flow {
+        emit(Resource.Error(message))
+    }
+
+    private data class JsonElementHolder(val ok: Boolean = true)
+
+    @kotlinx.serialization.Serializable
+    private data class LyndexPostIdRow(
+        @kotlinx.serialization.SerialName("post_id") val postId: String
+    )
+}

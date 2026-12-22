@@ -5,6 +5,7 @@ import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.request.MediaAttachmentMetadataRequest
 import com.exelyn.lyndex.domain.model.request.NewPostRequest
+import com.exelyn.lyndex.domain.service.lyndex.LyndexPostEditorService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedPostEditorService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissagePostEditorService
@@ -31,12 +32,14 @@ interface PostEditorService {
 class PostEditorServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedPostEditorService,
-    private val vernissage: VernissagePostEditorService
+    private val vernissage: VernissagePostEditorService,
+    private val lyndex: LyndexPostEditorService
 ) : PostEditorService {
 
     private val current: PostEditorService
         get() = when (session.backendType.value) {
-             BackendType.VERNISSAGE -> vernissage
+            BackendType.LYNDEX -> lyndex
+            BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }
 

@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.compose.compiler)
@@ -34,7 +35,7 @@ android {
         create("release") {
             val keystorePropsFile = rootProject.file("keystore.properties")
             if (keystorePropsFile.exists()) {
-                val props = java.util.Properties().apply {
+                val props = Properties().apply {
                     keystorePropsFile.inputStream().use { load(it) }
                 }
                 storeFile = file(props.getProperty("storeFile", "lyndex-release.jks"))

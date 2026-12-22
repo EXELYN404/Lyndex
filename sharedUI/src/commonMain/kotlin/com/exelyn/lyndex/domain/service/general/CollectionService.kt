@@ -3,6 +3,7 @@ package com.exelyn.lyndex.domain.service.general
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Collection
 import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.domain.service.lyndex.LyndexCollectionService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedCollectionService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import dev.zacsweers.metro.Inject
@@ -49,11 +50,13 @@ interface CollectionService {
 class CollectionServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedCollectionService,
+    private val lyndex: LyndexCollectionService
     //private val vernissage: VernissageTimelineService
 ) : CollectionService {
 
     private val current: CollectionService
-        get() = when (session.backendType) {
+        get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             // BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

@@ -1,0 +1,459 @@
+package com.exelyn.lyndex.domain.service.lyndex
+
+import com.exelyn.lyndex.di.AppScope
+import com.exelyn.lyndex.di.AppComponent.LyndexClient
+import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.model.Chat
+import com.exelyn.lyndex.domain.model.Conversation
+import com.exelyn.lyndex.domain.model.MediaAttachment
+import com.exelyn.lyndex.domain.model.Message
+import com.exelyn.lyndex.domain.model.Notification
+import com.exelyn.lyndex.domain.model.NotificationType
+import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.domain.model.Visibility
+import com.exelyn.lyndex.utils.LyndexBackend
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlin.time.Clock
+
+@Serializable
+data class LyndexAuthorDto(
+    val id: String,
+    val username: String,
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null
+)
+
+@Serializable
+data class LyndexMediaDto(
+    val id: String,
+    val url: String,
+    @SerialName("alt_text") val altText: String = "",
+    val width: Int? = null,
+    val height: Int? = null,
+    val position: Int = 0
+)
+
+@Serializable
+data class LyndexPostDto(
+    val id: String,
+    val caption: String = "",
+    val visibility: String = "public",
+    @SerialName("like_count") val likeCount: Int = 0,
+    @SerialName("comment_count") val commentCount: Int = 0,
+    @SerialName("created_at") val createdAt: String = "",
+    val author: LyndexAuthorDto,
+    val media: List<LyndexMediaDto> = emptyList(),
+    val liked: Boolean = false,
+    val bookmarked: Boolean = false
+)
+
+@Serializable
+data class LyndexProfileDto(
+    val id: String,
+    val username: String,
+    @SerialName("display_name") val displayName: String? = null,
+    val bio: String = "",
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("banner_url") val bannerUrl: String? = null,
+    val website: String? = null,
+    @SerialName("is_private") val isPrivate: Boolean = false,
+    @SerialName("follower_count") val followerCount: Int = 0,
+    @SerialName("following_count") val followingCount: Int = 0,
+    @SerialName("created_at") val createdAt: String = ""
+)
+
+@Serializable
+data class LyndexLastMessageDto(
+    val id: String,
+    val body: String,
+    @SerialName("sender_id") val senderId: String,
+    @SerialName("created_at") val createdAt: String = ""
+)
+
+@Serializable
+data class LyndexConversationDto(
+    val id: String,
+    @SerialName("updated_at") val updatedAt: String = "",
+    val other: LyndexAuthorDto? = null,
+    @SerialName("last_message") val lastMessage: LyndexLastMessageDto? = null,
+    @SerialName("unread_count") val unreadCount: Int = 0
+)
+
+@Serializable
+data class LyndexMessageDto(
+    val id: String,
+    val body: String,
+    @SerialName("created_at") val createdAt: String = "",
+    val sender: LyndexAuthorDto
+)
+
+@Serializable
+data class LyndexNotificationDto(
+    val id: String,
+    val type: String,
+    @SerialName("is_read") val isRead: Boolean = false,
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("conversation_id") val conversationId: String? = null,
+    val actor: LyndexAuthorDto? = null
+)
+
+@Serializable
+data class LyndexCommentDto(
+    val id: String,
+    val body: String,
+    @SerialName("created_at") val createdAt: String = "",
+    val author: LyndexAuthorDto
+)
+
+@Serializable
+data class LyndexFollowRow(
+    @SerialName("following_id") val followingId: String
+)
+
+@Serializable
+data class LyndexBlockRow(
+    val blocked: LyndexAuthorDto? = null
+)
+
+@Serializable
+data class LyndexLikeRow(
+    val user: LyndexAuthorDto? = null
+)
+
+@Serializable
+data class LyndexFollowProfileRow(
+    val follower: LyndexAuthorDto? = null,
+    val following: LyndexAuthorDto? = null
+)
+
+@Serializable
+data class LyndexCreatedPost(val id: String)
+
+fun LyndexAuthorDto.toAccount(): Account = Account(
+    id = id,
+    username = username,
+    shortUsername = username,
+    acct = username,
+    displayname = displayName ?: username,
+    avatar = avatarUrl,
+    url = ""
+)
+
+fun LyndexProfileDto.toAccount(): Account = Account(
+    id = id,
+    username = username,
+    shortUsername = username,
+    acct = username,
+    displayname = displayName ?: username,
+    avatar = avatarUrl,
+    followersCount = followerCount,
+    followingCount = followingCount,
+    website = website.orEmpty(),
+    note = bio,
+    url = "",
+    locked = isPrivate,
+    createdAt = createdAt,
+    headerUrl = bannerUrl
+)
+
+fun LyndexMediaDto.toMediaAttachment(): MediaAttachment = MediaAttachment(
+    id = id,
+    url = url,
+    previewUrl = url,
+    thumbnail = url,
+    aspectRatio = if (width != null && height != null && height > 0) {
+        width.toDouble() / height.toDouble()
+    } else {
+        null
+    },
+    metadata = null,
+    blurHash = null,
+    type = "image",
+    description = altText,
+    license = null,
+    place = null
+)
+
+fun LyndexPostDto.toPost(): Post = Post(
+    id = id,
+    mediaAttachments = media.map { it.toMediaAttachment() },
+    account = author.toAccount(),
+    tags = emptyList(),
+    favouritesCount = likeCount,
+    content = caption,
+    replyCount = commentCount,
+    createdAt = createdAt,
+    url = "",
+    sensitive = false,
+    spoilerText = "",
+    favourited = liked,
+    reblogged = false,
+    bookmarked = bookmarked,
+    mentions = emptyList(),
+    place = null,
+    likedBy = null,
+    visibility = when (visibility) {
+        "public" -> Visibility.PUBLIC
+        "followers" -> Visibility.PRIVATE
+        else -> Visibility.PRIVATE
+    },
+    inReplyToId = null,
+    reblogCount = 0,
+    emojis = emptyList(),
+    commentsDisabled = false,
+    category = null
+)
+
+fun LyndexCommentDto.toPost(): Post = Post(
+    id = id,
+    mediaAttachments = emptyList(),
+    account = author.toAccount(),
+    tags = emptyList(),
+    favouritesCount = 0,
+    content = body,
+    replyCount = 0,
+    createdAt = createdAt,
+    url = "",
+    sensitive = false,
+    spoilerText = "",
+    favourited = false,
+    reblogged = false,
+    bookmarked = false,
+    mentions = emptyList(),
+    place = null,
+    likedBy = null,
+    visibility = Visibility.PUBLIC,
+    inReplyToId = null,
+    reblogCount = 0,
+    emojis = emptyList(),
+    commentsDisabled = false,
+    category = null
+)
+
+fun LyndexConversationDto.toConversation(): Conversation = Conversation(
+    id = id,
+    unread = unreadCount > 0,
+    unreadCount = unreadCount,
+    accounts = listOfNotNull(other?.toAccount()),
+    lastMessageText = lastMessage?.body,
+    lastActivityAt = lastMessage?.createdAt ?: updatedAt
+)
+
+fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
+    hidden = false,
+    id = id,
+    isAuthor = sender.id == currentUserId,
+    reportId = "",
+    seen = true,
+    text = body,
+    timeAgo = createdAt,
+    type = "text",
+    media = null,
+    senderId = sender.id,
+    senderName = sender.displayName ?: sender.username,
+    senderAvatar = sender.avatarUrl,
+    timestamp = createdAt
+)
+
+fun LyndexMessageDto.toChat(conversation: LyndexConversationDto, currentUserId: String): Chat = Chat(
+    avatar = conversation.other?.avatarUrl.orEmpty(),
+    id = conversation.id,
+    isLocal = true,
+    messages = listOf(toMessage(currentUserId)),
+    muted = false,
+    name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
+    timeAgo = createdAt,
+    url = "",
+    username = conversation.other?.username.orEmpty(),
+    participantId = conversation.other?.id,
+    accounts = listOfNotNull(conversation.other?.toAccount())
+)
+
+fun LyndexNotificationDto.toNotification(): Notification = Notification(
+    account = actor?.toAccount() ?: Account.unknown(),
+    id = id,
+    type = when (type) {
+        "like" -> NotificationType.FAVOURITE
+        "comment" -> NotificationType.NEW_COMMENT
+        "follow" -> NotificationType.FOLLOW
+        "message" -> NotificationType.DIRECT_MESSAGE
+        "mention" -> NotificationType.MENTION
+        else -> NotificationType.UNDEFINED
+    },
+    post = null,
+    createdAt = createdAt,
+    conversationId = conversationId
+)
+
+@Inject
+@SingleIn(AppScope::class)
+class LyndexApi(
+    @LyndexClient @PublishedApi internal val client: HttpClient,
+    @PublishedApi internal val auth: LyndexAuthService,
+    @PublishedApi internal val json: Json
+) {
+
+    suspend inline fun <reified T> get(
+        path: String,
+        params: Map<String, String> = emptyMap()
+    ): T {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.get("${LyndexBackend.REST_URL}$path") {
+            authHeaders(token)
+            params.forEach { (key, value) -> parameter(key, value) }
+        }
+        return decode(response)
+    }
+
+    suspend inline fun <reified T> post(
+        path: String,
+        body: JsonElement = buildJsonObject { },
+        prefer: String? = null
+    ): T {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.post("${LyndexBackend.REST_URL}$path") {
+            authHeaders(token)
+            contentType(ContentType.Application.Json)
+            if (prefer != null) header("Prefer", prefer)
+            setBody(body)
+        }
+        return decode(response)
+    }
+
+    suspend inline fun <reified T> patch(
+        path: String,
+        body: JsonElement,
+        params: Map<String, String> = emptyMap()
+    ): T {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.patch("${LyndexBackend.REST_URL}$path") {
+            authHeaders(token)
+            contentType(ContentType.Application.Json)
+            params.forEach { (key, value) -> parameter(key, value) }
+            setBody(body)
+        }
+        return decode(response)
+    }
+
+    suspend fun delete(path: String, params: Map<String, String> = emptyMap()) {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.delete("${LyndexBackend.REST_URL}$path") {
+            authHeaders(token)
+            params.forEach { (key, value) -> parameter(key, value) }
+        }
+        ensureSuccess(response)
+    }
+
+    suspend fun patchUnit(
+        path: String,
+        body: JsonElement,
+        params: Map<String, String> = emptyMap()
+    ) {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.patch("${LyndexBackend.REST_URL}$path") {
+            authHeaders(token)
+            contentType(ContentType.Application.Json)
+            header("Prefer", "return=minimal")
+            params.forEach { (key, value) -> parameter(key, value) }
+            setBody(body)
+        }
+        ensureSuccess(response)
+    }
+
+    fun currentUserId(): String = auth.getCurrentSession()?.accountId ?: error("Not signed in")
+
+    fun currentUsername(): String = auth.getCurrentSession()?.username ?: error("Not signed in")
+
+    suspend fun rpc(name: String, body: JsonObject = buildJsonObject { }): JsonElement {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.post("${LyndexBackend.REST_URL}/rpc/$name") {
+            authHeaders(token)
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
+        return decode(response)
+    }
+
+    suspend fun uploadObject(path: String, bytes: ByteArray, mimeType: String): String {
+        val token = auth.ensureFreshToken() ?: error("Not signed in")
+        val response = client.put("${LyndexBackend.SUPABASE_URL}/storage/v1/object/${LyndexBackend.MEDIA_BUCKET}/$path") {
+            authHeaders(token)
+            contentType(ContentType.parse(mimeType))
+            header("x-upsert", "true")
+            setBody(bytes)
+        }
+        ensureSuccess(response)
+        return "${LyndexBackend.SUPABASE_URL}/storage/v1/object/public/${LyndexBackend.MEDIA_BUCKET}/$path"
+    }
+
+    suspend fun markConversationRead(conversationId: String, userId: String) {
+        patchUnit(
+            path = "/conversation_members",
+            body = buildJsonObject { put("last_read_at", Clock.System.now().toString()) },
+            params = mapOf(
+                "conversation_id" to "eq.$conversationId",
+                "user_id" to "eq.$userId"
+            )
+        )
+    }
+
+    @PublishedApi
+    internal fun HttpRequestBuilder.authHeaders(token: String) {
+        header("apikey", LyndexBackend.SUPABASE_PUBLISHABLE_KEY)
+        header(HttpHeaders.Authorization, "Bearer $token")
+    }
+
+    @PublishedApi
+    internal suspend inline fun <reified T> decode(response: HttpResponse): T {
+        val text = response.bodyAsText()
+        if (!response.status.isSuccess()) error(errorMessage(text))
+        return json.decodeFromString(text)
+    }
+
+    @PublishedApi
+    internal suspend fun ensureSuccess(response: HttpResponse) {
+        if (!response.status.isSuccess()) {
+            error(errorMessage(response.bodyAsText()))
+        }
+    }
+
+    @PublishedApi
+    internal fun errorMessage(text: String): String {
+        if (text.isBlank()) return "Lyndex request failed"
+        return runCatching {
+            val element = json.parseToJsonElement(text)
+            element.jsonObject["message"]?.jsonPrimitive?.contentOrNull
+                ?: element.jsonObject["msg"]?.jsonPrimitive?.contentOrNull
+                ?: text
+        }.getOrDefault(text)
+    }
+}
