@@ -1,1 +1,0 @@
-Lyndex: przyjazny klient Pixelfed do udostępniania i przeglądania zdjęć.

@@ -9,7 +9,7 @@ package com.exelyn.lyndex.lyn
  * more modules move from Kotlin to Lyn.
  */
 interface LynCore {
-    /** Maps a raw Pixelfed timeline payload (JSON) to a list of posts (JSON). */
+    /** Maps a raw Federation timeline payload (JSON) to a list of posts (JSON). */
     fun parseTimeline(json: String): String
 
     /** Returns a deterministic cache key for a timeline kind and parameter JSON. */

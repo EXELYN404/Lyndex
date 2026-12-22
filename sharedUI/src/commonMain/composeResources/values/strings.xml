@@ -135,7 +135,7 @@
     <string name="delete_reply">Delete reply</string>
     <string name="reply">Reply</string>
     <string name="post">Post</string>
-    <string name="pixelfed_description">Pixelfed is a photo and image sharing network on the Fediverse with a photo-oriented interface that includes albums, filters, moments etc.</string>
+    <string name="federation_description">Federation is a photo and image sharing network on the Fediverse with a photo-oriented interface that includes albums, filters, moments etc.</string>
     <string name="mastodon_description">Mastodon is a free and open source microblogging platform</string>
     <string name="peertube_description">PeerTube is a tool for sharing online videos developed by Framasoft, a french non-profit.</string>
     <string name="lemmy_description">Lemmy is a selfhosted social link aggregation and discussion platform. It is completely free and open, and not controlled by any company. This means that there is no advertising, tracking, or secret algorithms. Content is organized into communities, so it is easy to subscribe to topics that you are interested in, and ignore others. Voting is used to bring the most interesting items to the top.</string>
@@ -211,7 +211,7 @@
     <string name="share_this_collection">Share this collection</string>
     <string name="by">By %1$s</string>
     <string name="new_collection">New Collection</string>
-    <string name="collection_create_not_supported_explanation">Creating collections is not yet supported in the pixelfed api, but a new collection can be created in the pixelfed web app:</string>
+    <string name="collection_create_not_supported_explanation">Creating collections is not yet supported in the federation api, but a new collection can be created in the federation web app:</string>
     <string name="title">Title</string>
     <string name="description">Description</string>
     <string name="create">Create</string>
@@ -243,7 +243,7 @@
     <string name="two_icons_info">If an icon other than the default icon is selected, two icons will be displayed in your apps drawer.</string>
     <string name="current_account">Current Profile:</string>
     <string name="other_accounts">Other Profiles:</string>
-    <string name="add_pixelfed_account">Add Pixelfed profile</string>
+    <string name="add_federation_account">Add Federation profile</string>
     <string name="download_image">Download image</string>
     <string name="profile">Profile</string>
     <string name="alerts">Inbox</string>

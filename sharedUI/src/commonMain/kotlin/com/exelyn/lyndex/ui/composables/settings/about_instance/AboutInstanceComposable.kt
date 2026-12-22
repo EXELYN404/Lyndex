@@ -164,9 +164,9 @@ fun AboutInstanceComposable(
                         )
 
                         val privacyPath =
-                            if (viewModel.backendType == BackendType.PIXELFED) "/site/privacy" else "/privacy"
+                            if (viewModel.backendType == BackendType.FEDERATION) "/site/privacy" else "/privacy"
                         val termsPath =
-                            if (viewModel.backendType == BackendType.PIXELFED) "/site/terms" else "/terms"
+                            if (viewModel.backendType == BackendType.FEDERATION) "/site/terms" else "/terms"
                         val domain = DomainFormat.formatDomain(
                             viewModel.instanceState.instance?.domain ?: ""
                         )

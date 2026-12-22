@@ -6,8 +6,8 @@ import com.exelyn.lyndex.domain.model.PushNotification
 import com.exelyn.lyndex.domain.service.general.BackendType
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.model.VernissagePushPayloadDto
-import com.exelyn.lyndex.domain.service.vernissage.model.request.SubscribePushNotificationRequest
+import com.exelyn.lyndex.domain.service.atelier.model.AtelierPushPayloadDto
+import com.exelyn.lyndex.domain.service.atelier.model.request.SubscribePushNotificationRequest
 import com.exelyn.lyndex.utils.Notifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,8 +38,8 @@ class LyndexPushService : PushService() {
                 val targetCreds = availableSessions.sessions.values.firstOrNull {
                     it.key() == instance
                 }
-                if (targetCreds == null || targetCreds.backendType != BackendType.VERNISSAGE) {
-                    Logger.d(tag = "LyndexPush") { "Skipping subscribe: no Vernissage session for $instance" }
+                if (targetCreds == null || targetCreds.backendType != BackendType.ATELIER) {
+                    Logger.d(tag = "LyndexPush") { "Skipping subscribe: no Atelier session for $instance" }
                     return@launch
                 }
 
@@ -92,7 +92,7 @@ class LyndexPushService : PushService() {
 
     private fun decodeMessage(message: String): PushNotification? {
         val payload = try {
-            Json.decodeFromString<VernissagePushPayloadDto>(message)
+            Json.decodeFromString<AtelierPushPayloadDto>(message)
         } catch (e: Exception) {
             Logger.e(tag = "LyndexPush", throwable = e) { "Failed to parse push payload" }
             return null

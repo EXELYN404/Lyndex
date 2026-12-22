@@ -118,7 +118,7 @@
     <string name="delete_reply">Удалить ответ</string>
     <string name="reply">Ответить</string>
     <string name="post">Опубликовать</string>
-    <string name="pixelfed_description">Pixelfed это сеть обмена фотографиями и изображениями в Fediverse с фото-ориентированным интерфейсом, которая включает в себя альбомы, фильтры, моменты и другое.</string>
+    <string name="federation_description">Federation это сеть обмена фотографиями и изображениями в Fediverse с фото-ориентированным интерфейсом, которая включает в себя альбомы, фильтры, моменты и другое.</string>
     <string name="mastodon_description">Мастодон является бесплатной платформой с открытым исходным кодом для микроблогов</string>
     <string name="peertube_description">PeerTube - это инструмент для обмена онлайн видео разработанный Framasoft, французским некоммерческой организацией.</string>
     <string name="lemmy_description">Lemmy - это самостоятельная платформа для агрегации и обсуждения социальных ссылок. Она полностью свободна и открыта, и не контролируется ни одной компанией. Это означает, что здесь нет рекламы, отслеживания или секретных алгоритмов. Контент организован по сообществам, поэтому можно легко подписаться на интересующие вас темы и игнорировать другие. Голосование используется для того, чтобы вывести наиболее интересные темы на первое место.</string>
@@ -160,7 +160,7 @@
     <string name="select_recipient">Выберите получателя</string>
     <string name="new_direct_message">Новое личное сообщение</string>
     <string name="warning">Внимание</string>
-    <string name="direct_messages_encryption_description">"Прямые сообщения на Pixelfed не защищены сквозным шифрованием. Будьте осторожны при обмене конфиденциальными данными. "</string>
+    <string name="direct_messages_encryption_description">"Прямые сообщения на Federation не защищены сквозным шифрованием. Будьте осторожны при обмене конфиденциальными данными. "</string>
     <string name="confirm">Подтвердить</string>
     <string name="beginning_of_chat_note">Это начало вашего разговора с этим пользователем. Не забывайте быть уважительным.</string>
     <string name="rate_us">Оставить отзыв</string>
@@ -170,7 +170,7 @@
     <string name="share_this_collection">Поделиться этой подборкой</string>
     <string name="by">От %1$s</string>
     <string name="new_collection">Новая подборка</string>
-    <string name="collection_create_not_supported_explanation">Создание подборок ещё не поддерживается в API pixelfed, но можно создать новую коллекцию в веб-приложении pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">Создание подборок ещё не поддерживается в API federation, но можно создать новую коллекцию в веб-приложении federation:</string>
     <string name="new_">Новая</string>
     <string name="collections">Коллекции</string>
     <string name="follows_you">Подписан на вас</string>
@@ -181,7 +181,7 @@
     <string name="likes_">Лайки</string>
     <string name="reposts">Перепубликации</string>
     <string name="edit_post">Редактировать запись</string>
-    <string name="notification_widget_description">Будьте в курсе последних уведомлений от Pixelfed прямо из домашнего экрана</string>
+    <string name="notification_widget_description">Будьте в курсе последних уведомлений от Federation прямо из домашнего экрана</string>
     <string name="customize_app_icon">Настроить значок приложения</string>
     <string name="change_app_icon">Сменить значок приложения?</string>
     <string name="change_app_icon_dialog_content">Это может занять некоторое время до появления нового значка.</string>
@@ -191,7 +191,7 @@
     <string name="two_icons_info">Если выбран значок отличный от значка по умолчанию, в меню приложений будут отображаться оба значка.</string>
     <string name="current_account">Текущий аккаунт:</string>
     <string name="other_accounts">Другие аккаунты:</string>
-    <string name="add_pixelfed_account">Добавить учетную запись Pixelfed</string>
+    <string name="add_federation_account">Добавить учетную запись Federation</string>
     <string name="download_image">Скачать изображение</string>
     <string name="profile">Профиль</string>
     <string name="alerts">Входящие</string>

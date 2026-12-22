@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Post
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.general.AuthService
 import com.exelyn.lyndex.domain.service.general.CollectionService
 import com.exelyn.lyndex.domain.service.general.PostService
@@ -173,7 +173,7 @@ class CollectionViewModel(
         postService.getOwnPosts().onEach { result ->
             when (result) {
                 is Resource.Success -> {
-                    val endReached = (result.data.data.size) < PixelfedApi.PROFILE_POSTS_LIMIT
+                    val endReached = (result.data.data.size) < FederationApi.PROFILE_POSTS_LIMIT
 
                     editState = editState.copy(
                         allPosts = result.data.data,
@@ -199,7 +199,7 @@ class CollectionViewModel(
             postService.getOwnPosts(editState.nextId).onEach { result ->
                 when (result) {
                     is Resource.Success -> {
-                        val endReached = (result.data.data.size) < PixelfedApi.PROFILE_POSTS_LIMIT
+                        val endReached = (result.data.data.size) < FederationApi.PROFILE_POSTS_LIMIT
 
                         editState = editState.copy(
                             allPosts = editState.allPosts + result.data.data,

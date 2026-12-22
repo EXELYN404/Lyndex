@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.general.AccountService
 import com.exelyn.lyndex.domain.service.general.AppIconService
 import com.exelyn.lyndex.domain.service.general.AuthService
@@ -152,7 +152,7 @@ class OwnProfileViewModel(
             postsState = when (result) {
                 is Resource.Success -> {
                     val newPosts = result.data.data
-                    val endReached = (result.data.data.size) < PixelfedApi.PROFILE_POSTS_LIMIT
+                    val endReached = (result.data.data.size) < FederationApi.PROFILE_POSTS_LIMIT
                     val distinctList = newPosts.distinctBy { it.id }
                     PostsState(
                         posts = distinctList,
@@ -183,7 +183,7 @@ class OwnProfileViewModel(
                 postsState = when (result) {
                     is Resource.Success -> {
                         val newPosts = result.data.data
-                        val endReached = result.data.data.size < PixelfedApi.PROFILE_POSTS_LIMIT
+                        val endReached = result.data.data.size < FederationApi.PROFILE_POSTS_LIMIT
                         val rawList = postsState.posts + newPosts
                         val distinctList = rawList.distinctBy { it.id }
                         PostsState(

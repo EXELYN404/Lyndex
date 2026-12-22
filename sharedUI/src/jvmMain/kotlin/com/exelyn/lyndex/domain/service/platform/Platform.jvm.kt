@@ -26,7 +26,7 @@ actual class Platform actual constructor(
             try {
                 ProcessBuilder("xdg-open", url).start()
             } catch (e: Throwable) {
-                println("Flatpak: Failed to open URL via xdg-open: ${e.message}")
+                println("Failed to open URL via xdg-open: ${e.message}")
                 try {
                     if (Desktop.isDesktopSupported() && Desktop.getDesktop()
                             .isSupported(Desktop.Action.BROWSE)

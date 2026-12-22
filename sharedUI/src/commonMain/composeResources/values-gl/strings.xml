@@ -126,7 +126,7 @@
     <string name="delete_reply">Eliminar resposta</string>
     <string name="reply">Responder</string>
     <string name="post">Publicación</string>
-    <string name="pixelfed_description">Pixelfed é unha rede parte do Fediverso para compartir fotos e imaxes cunha interface orientada á fotografía que inclúe albums, filtros, momentos etc.</string>
+    <string name="federation_description">Federation é unha rede parte do Fediverso para compartir fotos e imaxes cunha interface orientada á fotografía que inclúe albums, filtros, momentos etc.</string>
     <string name="mastodon_description">Mastodon é unha plataforma libre e de código aberto para microbloggin</string>
     <string name="peertube_description">PeerTube é unha ferramenta para compartir vídeos en liña desenvolta por Framasoft, unha organización francesa sen ánimo de lucro.</string>
     <string name="lemmy_description">Lemmy é unha plataforma social para compartir e comentar ligazóns. É completamente libre e aberta, non está controlada por ningunha empresa. Isto significa que non hai publicidade, rastrexo ou algoritmos secretos. O contido organízase en comunidades, polo que é fácil subscribirse aos temas do teu interese e ignorar o resto. Os votos úsanse para dar maior visibilidade aos temas máis interesantes.</string>
@@ -168,7 +168,7 @@
     <string name="select_recipient">Seleccionar correspondente</string>
     <string name="new_direct_message">Nova mensaxe directa</string>
     <string name="warning">Aviso</string>
-    <string name="direct_messages_encryption_description">As mensaxes directas en Pixelfed non están cifradas de extremo a extremo. Pon coidado se compartes datos sensibles.</string>
+    <string name="direct_messages_encryption_description">As mensaxes directas en Federation non están cifradas de extremo a extremo. Pon coidado se compartes datos sensibles.</string>
     <string name="confirm">Confirmar</string>
     <string name="beginning_of_chat_note">Aquí comeza a túa conversa con esta usuaria. Mantede o respecto entre vós.</string>
     <string name="rate_us">Valóranos</string>
@@ -178,7 +178,7 @@
     <string name="share_this_collection">Compartir esta colección</string>
     <string name="by">Por %1$s</string>
     <string name="new_collection">Nova colección</string>
-    <string name="collection_create_not_supported_explanation">A API de pixelfed non é compatible coa creación de coleccións, mais é posible crear unha nova colección na aplicación web de pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">A API de federation non é compatible coa creación de coleccións, mais é posible crear unha nova colección na aplicación web de federation:</string>
     <string name="new_">Nova</string>
     <string name="collections">Coleccións</string>
     <string name="follows_you">Séguete</string>
@@ -189,7 +189,7 @@
     <string name="likes_">Favorecementos</string>
     <string name="reposts">Promocións</string>
     <string name="edit_post">Editar esta publicación</string>
-    <string name="notification_widget_description">Mantente ao día coas notificacións de Pixelfed na túa pantalla de inicio</string>
+    <string name="notification_widget_description">Mantente ao día coas notificacións de Federation na túa pantalla de inicio</string>
     <string name="customize_app_icon">Personalizar icona da app</string>
     <string name="change_app_icon">Cambiar icona da app?</string>
     <string name="change_app_icon_dialog_content">Podería tardar un pouco en aparecer a nova icona.</string>
@@ -199,7 +199,7 @@
     <string name="two_icons_info">Se seleccionas unha icona diferente á predeterminada aparecerán dúas iconas na caixa de aplicacións.</string>
     <string name="current_account">Conta actual:</string>
     <string name="other_accounts">Outras contas:</string>
-    <string name="add_pixelfed_account">Engadir conta Pixelfed</string>
+    <string name="add_federation_account">Engadir conta Federation</string>
     <string name="download_image">Descargar imaxe</string>
     <string name="profile">Perfil</string>
     <string name="alerts">Caixa de entrada</string>

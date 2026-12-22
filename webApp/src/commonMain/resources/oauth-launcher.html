@@ -16,7 +16,7 @@
             }
 
             function createRegistration(server, backend, redirectUri) {
-                if (backend !== 'vernissage') {
+                if (backend !== 'atelier') {
                     const url = new URL('/api/v1/apps', server);
                     url.searchParams.set('client_name', 'lyndex');
                     url.searchParams.set('redirect_uris', redirectUri);
@@ -39,7 +39,7 @@
             }
 
             function createAuthorizeUrl(server, backend, redirectUri, clientId) {
-                const path = backend === 'vernissage'
+                const path = backend === 'atelier'
                     ? '/api/v1/oauth/authorize'
                     : '/oauth/authorize';
                 const url = new URL(path, server);
@@ -47,7 +47,7 @@
                 url.searchParams.set('client_id', clientId);
                 url.searchParams.set('redirect_uri', redirectUri);
 
-                if (backend === 'vernissage') {
+                if (backend === 'atelier') {
                     const randomId = () => String(Math.floor(100000 + Math.random() * 900000));
                     url.searchParams.set('scope', 'read write');
                     url.searchParams.set('state', randomId());

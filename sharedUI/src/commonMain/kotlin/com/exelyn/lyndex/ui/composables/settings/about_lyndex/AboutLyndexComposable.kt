@@ -132,8 +132,8 @@ fun AboutLyndexComposable(
                     text = "Lyndex is an independent, free and open-source client for the " +
                         "Fediverse. It is distributed under the GNU General Public License v3.0, " +
                         "without any warranty. Third-party components retain their respective " +
-                        "licenses. The original copyright notices of the GPLv3-licensed " +
-                        "Pixelix project are preserved in the LICENSE file.",
+                        "licenses. The GPLv3 copyright notice for inherited code is preserved " +
+                        "in the NOTICE file.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

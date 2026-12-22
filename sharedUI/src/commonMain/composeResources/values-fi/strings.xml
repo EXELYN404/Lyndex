@@ -59,7 +59,7 @@
     <string name="mute_account">Mute Account?</string>
     <string name="current_account">Current Account:</string>
     <string name="other_accounts">Other Accounts:</string>
-    <string name="add_pixelfed_account">Add Pixelfed account</string>
+    <string name="add_federation_account">Add Federation account</string>
     <string name="are_you_sure_you_want_to_remove_this_account">Are you sure you want to remove this Account?</string>
     <string name="remove_account">Remove Account?</string>
     <string name="bookmarked_posts">Kirjamerkityt julkaisut</string>
@@ -135,7 +135,7 @@
     <string name="delete_reply">Poista vastaus</string>
     <string name="reply">Vastaa</string>
     <string name="post">Julkaisu</string>
-    <string name="pixelfed_description">Pixelfed on verkosto joka on tarkoitettu kuvien jakamiseen Fediversumissa. Siinä on valokuville suunnattu käyttöliittymä, jossa on albumit, suodattimet, hetket jne.</string>
+    <string name="federation_description">Federation on verkosto joka on tarkoitettu kuvien jakamiseen Fediversumissa. Siinä on valokuville suunnattu käyttöliittymä, jossa on albumit, suodattimet, hetket jne.</string>
     <string name="mastodon_description">Mastodon on vapaa ja avoin mikrobloggausalusta</string>
     <string name="peertube_description">PeerTube on videoiden jakamiseen kehitetty alusta, jonka tekijä on Framasoft, ranskalainen voittoa tuottamaton järjestö.</string>
     <string name="lemmy_description">Lemmy on itse isännöity sosiaalisen median linkkien keräämis- ja keskustelualusta. Se on täysin ilmainen ja avoin, eikä mikään yritys omista sitä. Tämä tarkoittaa, että mainoksia, seurantaa tai salaisia algoritmeja ei ole. Sisältö on järjestetty yhteisöiksi, joten on helppo tilata aiheita, joista olet kiinnostunut, ja jättää muut huomiotta. Äänestämistä käytetään nostamaan mielenkiintoisimmat kohteet kärkeen.</string>
@@ -172,7 +172,7 @@
     <string name="select_recipient">Valitse vastaanottaja</string>
     <string name="new_direct_message">Uusi yksityisviesti</string>
     <string name="warning">Varoitus</string>
-    <string name="direct_messages_encryption_description">Pixelfedin yksityisviestejä ei ole salattu päästä päähän. Ole varovainen jakaessasi arkaluonteista tietoa.</string>
+    <string name="direct_messages_encryption_description">Federationin yksityisviestejä ei ole salattu päästä päähän. Ole varovainen jakaessasi arkaluonteista tietoa.</string>
     <string name="confirm">Vahvista</string>
     <string name="beginning_of_chat_note">Tämä aloittaa keskustelusi tämän käyttäjän kanssa. Muista olla kohtelias.</string>
     <string name="rate_us">Anna meille arvosana</string>
@@ -182,7 +182,7 @@
     <string name="share_this_collection">Jaa tämä kokoelma</string>
     <string name="by">Tekijä %1$s</string>
     <string name="new_collection">Uusi kokoelma</string>
-    <string name="collection_create_not_supported_explanation">Kokoelmien luomista ei vielä tueta pixelfed-api:ssa, mutta uuden kokoelman voi luoda pixelfedin web-sovelluksessa:</string>
+    <string name="collection_create_not_supported_explanation">Kokoelmien luomista ei vielä tueta federation-api:ssa, mutta uuden kokoelman voi luoda federationin web-sovelluksessa:</string>
     <string name="new_">Uusi</string>
     <string name="collections">Kokoelmat</string>
     <string name="follows_you">Seuraa sinua</string>
@@ -193,7 +193,7 @@
     <string name="likes_">Tykkäykset</string>
     <string name="reposts">Tehostukset</string>
     <string name="edit_post">Muokkaa tätä julkaisua</string>
-    <string name="notification_widget_description">Uusimmat ilmoitukset Pixelfedistä kotinäytölläsi pitävät sinut ajan tasalla</string>
+    <string name="notification_widget_description">Uusimmat ilmoitukset Federationistä kotinäytölläsi pitävät sinut ajan tasalla</string>
     <string name="customize_app_icon">Muokkaa sovelluksen kuvaketta</string>
     <string name="change_app_icon">Vaihda sovelluksen kuvake?</string>
     <string name="change_app_icon_dialog_content">Uuden kuvakkeen näymiseen voi mennä hetki.</string>

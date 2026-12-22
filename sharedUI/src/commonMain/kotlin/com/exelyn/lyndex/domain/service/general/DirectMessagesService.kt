@@ -9,9 +9,9 @@ import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
 import com.exelyn.lyndex.domain.service.lyndex.LyndexDirectMessagesService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedDirectMessagesService
+import com.exelyn.lyndex.domain.service.federation.FederationDirectMessagesService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissageDirectMessagesService
+import com.exelyn.lyndex.domain.service.atelier.AtelierDirectMessagesService
 import com.exelyn.lyndex.utils.KmpUri
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -67,8 +67,8 @@ interface DirectMessagesService {
 @SingleIn(AppScope::class)
 class DirectMessagesServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedDirectMessagesService,
-    private val vernissage: VernissageDirectMessagesService,
+    private val federation: FederationDirectMessagesService,
+    private val atelier: AtelierDirectMessagesService,
     private val lyndex: LyndexDirectMessagesService,
     private val readTracker: DirectMessagesReadTracker
 ) : DirectMessagesService {
@@ -76,8 +76,8 @@ class DirectMessagesServiceDelegate(
     private val current: DirectMessagesService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
 
     override fun getConversations(

@@ -132,7 +132,7 @@
     <string name="delete_reply">Usuń odpowiedź</string>
     <string name="reply">Odpowiedz</string>
     <string name="post">Wpis</string>
-    <string name="pixelfed_description">Pixelfed to sieć udostępniania zdjęć i obrazów w Fediwersum z interfejsem zorientowanym na zdjęcia, obejmującym albumy, filtry, momenty itp.</string>
+    <string name="federation_description">Federation to sieć udostępniania zdjęć i obrazów w Fediwersum z interfejsem zorientowanym na zdjęcia, obejmującym albumy, filtry, momenty itp.</string>
     <string name="mastodon_description">Mastodon to darmowa i otwartoźródłowa platforma mikroblogowa</string>
     <string name="peertube_description">PeerTube to narzędzie do udostępniania filmów online opracowane przez Framasoft, francuską organizację non-profit.</string>
     <string name="lemmy_description">Lemmy to platforma społecznościowa do agregacji odnośników i dyskusji. Jest całkowicie darmowy i otwarty i nie jest kontrolowany przez żadną firmę. Oznacza to, że nie ma reklam, śledzenia ani tajnych algorytmów. Treści są zorganizowane w społeczności, więc łatwo jest subskrybować interesujące cię tematy i ignorować inne. Głosowanie służy do przeniesienia najciekawszych rzeczy na szczyt.</string>
@@ -174,7 +174,7 @@
     <string name="select_recipient">Wybierz odbiorcę</string>
     <string name="new_direct_message">Nowa wiadomość bezpośrednia</string>
     <string name="warning">Ostrzeżenie</string>
-    <string name="direct_messages_encryption_description">"Wiadomości bezpośrednie na Pixelfed nie są szyfrowane end-to-end. Zachowaj ostrożność podczas udostępniania poufnych danych. "</string>
+    <string name="direct_messages_encryption_description">"Wiadomości bezpośrednie na Federation nie są szyfrowane end-to-end. Zachowaj ostrożność podczas udostępniania poufnych danych. "</string>
     <string name="confirm">Potwierdź</string>
     <string name="beginning_of_chat_note">To jest początek rozmowy z tym profilem. Nie zapomnij okazywać szacunku.</string>
     <string name="rate_us">Oceń nas</string>
@@ -184,7 +184,7 @@
     <string name="share_this_collection">Udostępnij tę kolekcję</string>
     <string name="by">Od: %1$s</string>
     <string name="new_collection">Nowa kolekcja</string>
-    <string name="collection_create_not_supported_explanation">Tworzenie kolekcji nie jest jeszcze obsługiwane przez API Pixelfed, ale nową kolekcję można utworzyć w aplikacji internetowej Pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">Tworzenie kolekcji nie jest jeszcze obsługiwane przez API Federation, ale nową kolekcję można utworzyć w aplikacji internetowej Federation:</string>
     <string name="new_">Nowa</string>
     <string name="collections">Kolekcje</string>
     <string name="follows_you">Obserwuje cię</string>
@@ -195,7 +195,7 @@
     <string name="likes_">Polubienia</string>
     <string name="reposts">Podbicia</string>
     <string name="edit_post">Edytuj ten wpis</string>
-    <string name="notification_widget_description">Najnowsze powiadomienia z Pixelfed, bezpośrednio na twoim ekranie głównym</string>
+    <string name="notification_widget_description">Najnowsze powiadomienia z Federation, bezpośrednio na twoim ekranie głównym</string>
     <string name="customize_app_icon">Dostosuj ikonę aplikacji</string>
     <string name="change_app_icon">Zmienić ikonę aplikacji?</string>
     <string name="change_app_icon_dialog_content">Może minąć trochę czasu, zanim pojawi się nowa ikona.</string>
@@ -205,7 +205,7 @@
     <string name="two_icons_info">Jeśli wybrana jest ikona inna niż domyślna, w szufladzie aplikacji zostaną wyświetlone dwie ikony.</string>
     <string name="current_account">Aktywny profil:</string>
     <string name="other_accounts">Pozostałe profile:</string>
-    <string name="add_pixelfed_account">Dodaj profil Pixelfed</string>
+    <string name="add_federation_account">Dodaj profil Federation</string>
     <string name="download_image">Pobierz obraz</string>
     <string name="profile">Profil</string>
     <string name="alerts">Skrzynka odbiorcza</string>

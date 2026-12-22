@@ -15,12 +15,12 @@ import com.exelyn.lyndex.domain.model.SessionStorage
 import com.exelyn.lyndex.domain.repository.database.CacheDatabase
 import com.exelyn.lyndex.domain.repository.database.FediseaDao
 import com.exelyn.lyndex.domain.repository.database.createCacheDatabase
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
-import com.exelyn.lyndex.domain.repository.pixelfed.createPixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
+import com.exelyn.lyndex.domain.repository.federation.createFederationApi
 import com.exelyn.lyndex.domain.repository.serializers.SavedSearchesSerializer
 import com.exelyn.lyndex.domain.repository.serializers.SessionStorageSerializer
-import com.exelyn.lyndex.domain.repository.vernissage.VernissageApi
-import com.exelyn.lyndex.domain.repository.vernissage.createVernissageApi
+import com.exelyn.lyndex.domain.repository.atelier.AtelierApi
+import com.exelyn.lyndex.domain.repository.atelier.createAtelierApi
 import com.exelyn.lyndex.domain.service.file.FileService
 import com.exelyn.lyndex.domain.service.general.AccountService
 import com.exelyn.lyndex.domain.service.general.AccountServiceDelegate
@@ -46,16 +46,15 @@ import com.exelyn.lyndex.domain.service.general.PostService
 import com.exelyn.lyndex.domain.service.general.PostServiceDelegate
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionService
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionServiceDelegate
-import com.exelyn.lyndex.domain.service.general.ServerPlatformService
 import com.exelyn.lyndex.domain.service.general.Session
 import com.exelyn.lyndex.domain.service.general.TimelineService
 import com.exelyn.lyndex.domain.service.general.TimelineServiceDelegate
 import com.exelyn.lyndex.domain.service.general.WidgetService
 import com.exelyn.lyndex.domain.service.general.WidgetServiceDelegate
 import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAuthInterceptor
+import com.exelyn.lyndex.domain.service.federation.FederationAuthInterceptor
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
-import com.exelyn.lyndex.domain.service.vernissage.VernissageAuthInterceptor
+import com.exelyn.lyndex.domain.service.atelier.AtelierAuthInterceptor
 import com.exelyn.lyndex.ui.events.AccountIntentHandler
 import com.exelyn.lyndex.ui.events.BackToTopTrigger
 import com.exelyn.lyndex.ui.events.DirectMessagesBadgeRefresher
@@ -133,7 +132,6 @@ abstract class AppComponent : ViewModelGraph {
     abstract val notificationBadgeState: NotificationBadgeState
     abstract val directMessagesBadgeState: DirectMessagesBadgeState
     abstract val pushSubscriptionService: PushSubscriptionService
-    abstract val serverPlatformService: ServerPlatformService
 
     @Binds
     abstract val GlobalNavigatorImpl.bindGlobalNavigator: GlobalNavigator
@@ -189,11 +187,11 @@ abstract class AppComponent : ViewModelGraph {
 
     @Qualifier
     @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
-    annotation class PixelfedClient
+    annotation class FederationClient
 
     @Qualifier
     @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
-    annotation class VernissageClient
+    annotation class AtelierClient
 
     @Qualifier
     @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
@@ -205,15 +203,15 @@ abstract class AppComponent : ViewModelGraph {
 
     @Provides
     @SingleIn(AppScope::class)
-    @PixelfedClient
-    fun providePixelfedHttpClient(
+    @FederationClient
+    fun provideFederationHttpClient(
         json: Json,
         session: Session,
         sessionStorage: DataStore<SessionStorage>,
         globalNavigator: GlobalNavigator
     ): HttpClient {
         val authInterceptor =
-            PixelfedAuthInterceptor(session, json, sessionStorage, globalNavigator)
+            FederationAuthInterceptor(session, json, sessionStorage, globalNavigator)
 
         return HttpClient {
             install(NetworkProxyPlugin)
@@ -260,25 +258,25 @@ abstract class AppComponent : ViewModelGraph {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun providePixelfedApi(@PixelfedClient client: HttpClient): PixelfedApi =
+    fun provideFederationApi(@FederationClient client: HttpClient): FederationApi =
         Ktorfit.Builder()
             .converterFactories(CallConverterFactory())
             .httpClient(client)
             .baseUrl("https://err.or/")
             .build()
-            .createPixelfedApi()
+            .createFederationApi()
 
     @Provides
     @SingleIn(AppScope::class)
-    @VernissageClient
-    fun provideVernissageHttpClient(
+    @AtelierClient
+    fun provideAtelierHttpClient(
         json: Json,
         session: Session,
         sessionStorage: DataStore<SessionStorage>,
         globalNavigator: GlobalNavigator
     ): HttpClient {
         val authInterceptor =
-            VernissageAuthInterceptor(session, json, sessionStorage, globalNavigator)
+            AtelierAuthInterceptor(session, json, sessionStorage, globalNavigator)
 
         return HttpClient {
             install(NetworkProxyPlugin)
@@ -351,13 +349,13 @@ abstract class AppComponent : ViewModelGraph {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideVernissageApi(@VernissageClient client: HttpClient): VernissageApi =
+    fun provideAtelierApi(@AtelierClient client: HttpClient): AtelierApi =
         Ktorfit.Builder()
             .converterFactories(CallConverterFactory())
             .httpClient(client)
             .baseUrl("https://err.or/")
             .build()
-            .createVernissageApi()
+            .createAtelierApi()
 
     @Provides
     @SingleIn(AppScope::class)

@@ -187,7 +187,7 @@
     <string name="hide_alt_text_button">Peida selgitusteksti nupp</string>
     <string name="server_version">%1$s - versioon %2$s</string>
     <string name="edit_post">Muuda seda postitust</string>
-    <string name="notification_widget_description">Hoia end kursis Pixelfedi viimaste teavitustega otse oma avalehel</string>
+    <string name="notification_widget_description">Hoia end kursis Federationi viimaste teavitustega otse oma avalehel</string>
     <string name="customize_app_icon">Kohenda rakenduse ikooni</string>
     <string name="change_app_icon">Kas muudad rakenduse ikooni?</string>
     <string name="change_app_icon_dialog_content">Võib kuluda natuke aega, kuni uus ikoon on ka nähtav.</string>
@@ -209,15 +209,15 @@
     <string name="local_timeline_explained">Kohalik ajajoon näitab kõigi sinu serveri kasutajate postitusi.</string>
     <string name="lemmy_description">Lemmy on isehostitav sotsiaalsete linkide koondamis- ja arutelufoorum. See on täiesti tasuta ja avatud ning ei ole ühegi ettevõtte kontrolli all. See tähendab, et seal ei ole reklaame, jälgimist ega salajasi algoritme. Sisu on jagatud kogukondadeks, mistõttu on lihtne jälgida sind huvitavaid teemasid ja teisi eirata. Hääletamise abil tõstetakse kõige huvitavamad postitused esile.</string>
     <string name="threads_description">Threads on Meta rakendus, kus saad vaadata ja jagada avalikke vestlusi. Samuti saad postitada jutulõngu, teistele vastata ja jälgida sind huvitavaid profiile.</string>
-    <string name="pixelfed_description">Pixelfed on Födiversumis tegutsev foto- ja pildijagamise võrgustik, millel on fotodele suunatud kasutajaliides, mis hõlmab albumeid, filtreid, ajahetki jne.</string>
+    <string name="federation_description">Federation on Födiversumis tegutsev foto- ja pildijagamise võrgustik, millel on fotodele suunatud kasutajaliides, mis hõlmab albumeid, filtreid, ajahetki jne.</string>
     <string name="mastodon_description">Mastodon on tasuta ja avatud lähtekoodiga mikroblogimise platvorm</string>
     <string name="peertube_description">PeerTube on veebivideote jagamise vahend, mille on välja töötanud prantsuse mittetulundusühing Framasoft.</string>
     <string name="home_timeline_explained">Sinu kodulehe ajajoon näitab sinu jälgitavate inimeste ja teemaviidete postitusi.</string>
     <string name="global_timeline_explained">Födiversumi ehk üldine ajajoon näitab kõigi sinu serveriga födereeruvate serverite kasutajate postitusi.</string>
     <string name="this_user_has_not_postet_anything_yet">See kasutaja pole veel mitte midagi postitanud</string>
     <string name="you_don_t_have_any_notifications">Sul pole ühtegi teavitust</string>
-    <string name="collection_create_not_supported_explanation">Kogumike koostamine pole veel Pixelfedi API-s toetatud, aga uue kogumiku saad lisada Pixelfedi veebirakenduses:</string>
-    <string name="add_pixelfed_account">Lisa Pixelfedi profiil</string>
+    <string name="collection_create_not_supported_explanation">Kogumike koostamine pole veel Federationi API-s toetatud, aga uue kogumiku saad lisada Federationi veebirakenduses:</string>
+    <string name="add_federation_account">Lisa Federationi profiil</string>
     <string name="focus_mode_description">Peidab postitustest kirjelduse, meeldimised ja nupud.</string>
     <string name="read_less">Loe vähem</string>
     <string name="delete_message">Kustuta sõnum</string>

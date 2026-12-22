@@ -12,7 +12,7 @@ import com.exelyn.lyndex.domain.model.MutedAccount
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.request.UserBlockRequest
 import com.exelyn.lyndex.domain.model.request.UserMuteRequest
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.general.AccountService
 import com.exelyn.lyndex.domain.service.general.BackendType
 import com.exelyn.lyndex.domain.service.general.CollectionService
@@ -89,9 +89,9 @@ class OtherProfileViewModel(
     fun loadData(
         userId: String?, username: String?, refreshing: Boolean
     ) {
-        if (username == null && session.backendType.value == BackendType.VERNISSAGE) {
+        if (username == null && session.backendType.value == BackendType.ATELIER) {
             accountState =
-                AccountState(error = "Vernissage requires username for loading profile")
+                AccountState(error = "Atelier requires username for loading profile")
             return
         }
         if (userId == null) {
@@ -286,7 +286,7 @@ class OtherProfileViewModel(
         postService.getPostsOfAccount(userId, username).onEach { result ->
             postsState = when (result) {
                 is Resource.Success -> {
-                    val endReached = (result.data.data.size) < PixelfedApi.PROFILE_POSTS_LIMIT
+                    val endReached = (result.data.data.size) < FederationApi.PROFILE_POSTS_LIMIT
                     PostsState(
                         posts = result.data.data, endReached = endReached, nextId = result.data.next
                     )
@@ -313,7 +313,7 @@ class OtherProfileViewModel(
             postService.getPostsOfAccount(userId, username, postsState.nextId).onEach { result ->
                 postsState = when (result) {
                     is Resource.Success -> {
-                        val endReached = (result.data.data.size) < PixelfedApi.PROFILE_POSTS_LIMIT
+                        val endReached = (result.data.data.size) < FederationApi.PROFILE_POSTS_LIMIT
                         PostsState(
                             posts = postsState.posts + (result.data.data),
                             endReached = endReached,

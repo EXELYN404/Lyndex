@@ -9,7 +9,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.exelyn.lyndex.domain.service.general.BackendType
 import com.exelyn.lyndex.ui.composables.widgets.ButtonRowElement
 import com.exelyn.lyndex.ui.navigation.AppNavigator
 import com.exelyn.lyndex.ui.navigation.Destination
@@ -18,7 +17,6 @@ import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.about_lyndex
-import lyndex.app.generated.resources.about_x
 import lyndex.app.generated.resources.blocked
 import lyndex.app.generated.resources.blocked_accounts
 import lyndex.app.generated.resources.bookmark
@@ -29,16 +27,12 @@ import lyndex.app.generated.resources.heart
 import lyndex.app.generated.resources.liked_posts
 import lyndex.app.generated.resources.muted
 import lyndex.app.generated.resources.muted_accounts
-import lyndex.app.generated.resources.pixelfed_logo
 import lyndex.app.generated.resources.settings
-import lyndex.app.generated.resources.vernissage_logo
 
 @Composable
 fun ModalBottomSheetContent(
     navController: AppNavigator,
-    instanceDomain: String,
     appIcon: DrawableResource,
-    backendType: BackendType,
     closeBottomSheet: () -> Unit,
     openPreferencesDrawer: () -> Unit
 ) {
@@ -92,17 +86,6 @@ fun ModalBottomSheetContent(
             })
 
         HorizontalDivider(Modifier.padding(12.dp))
-
-        ButtonRowElement(
-            image = if (backendType == BackendType.PIXELFED) imageResource(Res.drawable.pixelfed_logo) else imageResource(
-                Res.drawable.vernissage_logo
-            ),
-            roundedImage = false,
-            text = stringResource(Res.string.about_x, instanceDomain),
-            onClick = {
-                closeBottomSheet()
-                navController.navigate(Destination.AboutInstance)
-            })
 
         ButtonRowElement(
             image = imageResource(appIcon),

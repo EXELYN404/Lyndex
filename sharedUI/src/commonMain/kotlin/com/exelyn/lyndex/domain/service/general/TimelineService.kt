@@ -3,11 +3,11 @@ package com.exelyn.lyndex.domain.service.general
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.PaginatedResponse
 import com.exelyn.lyndex.domain.model.Post
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.lyndex.LyndexTimelineService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedTimelineService
+import com.exelyn.lyndex.domain.service.federation.FederationTimelineService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissageTimelineService
+import com.exelyn.lyndex.domain.service.atelier.AtelierTimelineService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
@@ -26,31 +26,31 @@ interface TimelineService {
     fun getHashtagTimeline(
         hashtag: String,
         maxId: String? = null,
-        limit: Int = PixelfedApi.HASHTAG_TIMELINE_POSTS_LIMIT
+        limit: Int = FederationApi.HASHTAG_TIMELINE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun getCategoryTimeline(
         category: String,
         maxId: String? = null,
-        limit: Int = PixelfedApi.HASHTAG_TIMELINE_POSTS_LIMIT
+        limit: Int = FederationApi.HASHTAG_TIMELINE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun getCameraTimeline(
         camera: String,
         maxId: String? = null,
-        limit: Int = PixelfedApi.HASHTAG_TIMELINE_POSTS_LIMIT
+        limit: Int = FederationApi.HASHTAG_TIMELINE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun getLensTimeline(
         lens: String,
         maxId: String? = null,
-        limit: Int = PixelfedApi.HASHTAG_TIMELINE_POSTS_LIMIT
+        limit: Int = FederationApi.HASHTAG_TIMELINE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun getFilmTimeline(
         film: String,
         maxId: String? = null,
-        limit: Int = PixelfedApi.HASHTAG_TIMELINE_POSTS_LIMIT
+        limit: Int = FederationApi.HASHTAG_TIMELINE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun Flow<Resource<PaginatedResponse<Post>>>.filterSensitive(hideSensitiveContent: Boolean) =
@@ -68,16 +68,16 @@ interface TimelineService {
 @SingleIn(AppScope::class)
 class TimelineServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedTimelineService,
-    private val vernissage: VernissageTimelineService,
+    private val federation: FederationTimelineService,
+    private val atelier: AtelierTimelineService,
     private val lyndex: LyndexTimelineService
 ) : TimelineService {
 
     private val current: TimelineService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
 
     override fun getHomeTimeline(maxPostId: String?, enableReblogs: Boolean) =

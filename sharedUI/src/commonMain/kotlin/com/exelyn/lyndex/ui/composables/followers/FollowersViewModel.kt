@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.exelyn.lyndex.di.AppScope
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.general.AccountService
 import com.exelyn.lyndex.domain.service.general.AuthService
 import com.exelyn.lyndex.domain.service.utils.Resource
@@ -65,7 +65,7 @@ class FollowersViewModel(
         accountService.getAccountsFollowers(accountId, username).onEach { result ->
             followersState = when (result) {
                 is Resource.Success -> {
-                    val endReached = (result.data.data.size) < PixelfedApi.FOLLOWERS_LIMIT
+                    val endReached = (result.data.data.size) < FederationApi.FOLLOWERS_LIMIT
                     FollowersState(
                         followers = result.data.data,
                         endReached = endReached,
@@ -95,7 +95,7 @@ class FollowersViewModel(
             ).onEach { result ->
                 followersState = when (result) {
                     is Resource.Success -> {
-                        val endReached = (result.data.data.size) < PixelfedApi.FOLLOWERS_LIMIT
+                        val endReached = (result.data.data.size) < FederationApi.FOLLOWERS_LIMIT
                         FollowersState(
                             followers = followersState.followers + (result.data.data),
                             endReached = endReached,
@@ -124,7 +124,7 @@ class FollowersViewModel(
         accountService.getAccountsFollowing(accountId, username).onEach { result ->
             followingState = when (result) {
                 is Resource.Success -> {
-                    val endReached = (result.data.data.size) < PixelfedApi.FOLLOWERS_LIMIT
+                    val endReached = (result.data.data.size) < FederationApi.FOLLOWERS_LIMIT
                     FollowingState(
                         following = result.data.data,
                         endReached = endReached,
@@ -154,7 +154,7 @@ class FollowersViewModel(
             ).onEach { result ->
                 followingState = when (result) {
                     is Resource.Success -> {
-                        val endReached = (result.data.data.size) < PixelfedApi.FOLLOWERS_LIMIT
+                        val endReached = (result.data.data.size) < FederationApi.FOLLOWERS_LIMIT
                         FollowingState(
                             following = followingState.following + (result.data.data),
                             endReached = endReached,

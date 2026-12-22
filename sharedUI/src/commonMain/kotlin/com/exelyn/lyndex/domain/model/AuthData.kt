@@ -13,7 +13,7 @@ data class AuthData(
 )
 
 @Serializable
-data class AuthDataVernissage(
+data class AuthDataAtelier(
     @SerialName("client_id") val clientId: String,
     @SerialName("redirect_uris") val redirectUris: List<String>
 )
@@ -27,7 +27,7 @@ data class AuthToken(
 )
 
 @Serializable
-data class AuthTokenVernissage(
+data class AuthTokenAtelier(
     @SerialName("access_token") val accessToken: String,
     @SerialName("refresh_token") val refreshToken: String
 )

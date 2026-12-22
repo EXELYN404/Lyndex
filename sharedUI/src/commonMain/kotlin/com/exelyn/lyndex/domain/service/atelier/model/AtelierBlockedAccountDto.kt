@@ -1,0 +1,19 @@
+package com.exelyn.lyndex.domain.service.atelier.model
+
+import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.service.general.DtoMappable
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class AtelierBlockedAccountDto(
+    @SerialName("id") val id: String? = null,
+    @SerialName("blockedUser") val blockedUser: AtelierAccountDto,
+    @SerialName("reason") val reason: String,
+    @SerialName("createdAt") val createdAt: String? = null,
+    @SerialName("updatedAt") val updatedAt: String? = null
+): DtoMappable<Account> {
+    override fun toDomain(): Account {
+        return blockedUser.toDomain()
+    }
+}

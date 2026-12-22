@@ -11,9 +11,9 @@ import com.exelyn.lyndex.domain.model.request.UpdateUserRequest
 import com.exelyn.lyndex.domain.model.request.UserBlockRequest
 import com.exelyn.lyndex.domain.model.request.UserMuteRequest
 import com.exelyn.lyndex.domain.service.lyndex.LyndexAccountService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAccountService
+import com.exelyn.lyndex.domain.service.federation.FederationAccountService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissageAccountService
+import com.exelyn.lyndex.domain.service.atelier.AtelierAccountService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
@@ -68,16 +68,16 @@ interface AccountService {
 @SingleIn(AppScope::class)
 class AccountServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedAccountService,
-    private val vernissage: VernissageAccountService,
+    private val federation: FederationAccountService,
+    private val atelier: AtelierAccountService,
     private val lyndex: LyndexAccountService
 ) : AccountService {
 
     private val current: AccountService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
     override val refreshSignal: MutableSharedFlow<Unit> = current.refreshSignal
 

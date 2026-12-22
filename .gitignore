@@ -19,13 +19,20 @@ xcuserdata/
 # Lyndex release signing material must never be committed
 lyndex-release.jks
 keystore.properties
-# Agent workspace state
-.openhands/
-/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/iosApp 2025-03-27 12-51-49/
 node_modules
 package*.json
 /androidApp/release
-/flatpak-assets/flatpak-sources.json
-.flatpak-builder
-.flatpak-gradle
 /sharedUI/src/commonMain/composeResources/values/version.xml
+
+# Local environment
+.env
+.env.*
+*.log
+.DS_Store
+
+# Agent and editor state
+.agents/
+.vscode/
+.fleet/
+*.bundle
+*.hprof

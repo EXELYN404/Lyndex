@@ -1,7 +1,7 @@
 package com.exelyn.lyndex.domain.model
 
-import com.exelyn.lyndex.domain.service.pixelfed.model.request.PixelfedNewReportRequest
-import com.exelyn.lyndex.domain.service.pixelfed.model.request.PixelfedReportObjectType
+import com.exelyn.lyndex.domain.service.federation.model.request.FederationNewReportRequest
+import com.exelyn.lyndex.domain.service.federation.model.request.FederationReportObjectType
 
 data class NewReport(
     val reportType: String,
@@ -9,11 +9,11 @@ data class NewReport(
     val objectType: ReportObjectType
 )
 
-fun NewReport.toPixelfed(): PixelfedNewReportRequest {
-    return PixelfedNewReportRequest(
+fun NewReport.toFederation(): FederationNewReportRequest {
+    return FederationNewReportRequest(
         reportType = reportType,
         objectId = objectId,
-        objectType = objectType.toPixelfed()
+        objectType = objectType.toFederation()
     )
 }
 
@@ -21,7 +21,7 @@ enum class ReportObjectType {
     POST, USER
 }
 
-fun ReportObjectType.toPixelfed(): PixelfedReportObjectType = when (this) {
-    ReportObjectType.POST -> PixelfedReportObjectType.POST
-    ReportObjectType.USER -> PixelfedReportObjectType.USER
+fun ReportObjectType.toFederation(): FederationReportObjectType = when (this) {
+    ReportObjectType.POST -> FederationReportObjectType.POST
+    ReportObjectType.USER -> FederationReportObjectType.USER
 }

@@ -13,10 +13,6 @@ pluginManagement {
         maven { url = uri("./offline-repository") }
     }
 }
-plugins {
-    id("org.meshtastic.flatpak.sources.settings") version "0.2.2"
-}
-
 dependencyResolutionManagement {
     repositories {
         google {

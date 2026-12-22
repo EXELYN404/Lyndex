@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import com.exelyn.lyndex.domain.model.Credentials
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.model.request.SubscribePushNotificationRequest
+import com.exelyn.lyndex.domain.service.atelier.model.request.SubscribePushNotificationRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

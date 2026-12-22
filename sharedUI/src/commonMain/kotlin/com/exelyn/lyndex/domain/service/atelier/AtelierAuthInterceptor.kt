@@ -1,0 +1,105 @@
+package com.exelyn.lyndex.domain.service.atelier
+
+import androidx.datastore.core.DataStore
+import co.touchlab.kermit.Logger
+import com.exelyn.lyndex.domain.model.Credentials
+import com.exelyn.lyndex.domain.model.SessionStorage
+import com.exelyn.lyndex.domain.repository.atelier.AtelierAuthApi
+import com.exelyn.lyndex.domain.service.general.AuthInterceptor
+import com.exelyn.lyndex.domain.service.general.Session
+import com.exelyn.lyndex.ui.events.GlobalNavigationEvent
+import com.exelyn.lyndex.ui.events.GlobalNavigator
+import io.ktor.client.call.HttpClientCall
+import io.ktor.client.plugins.Sender
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
+
+class AtelierAuthInterceptor(
+    private val session: Session,
+    private val json: Json,
+    private val sessionStorage: DataStore<SessionStorage>,
+    private val globalNavigator: GlobalNavigator
+) : AuthInterceptor {
+    private val refreshMutex = Mutex()
+    override suspend fun Sender.intercept(request: HttpRequestBuilder): HttpClientCall {
+        val hasExplicitAuth = request.headers.contains(HttpHeaders.Authorization)
+        if (!hasExplicitAuth) {
+            val token = session.credentials.value?.token
+            if (token != null) {
+                request.headers[HttpHeaders.Authorization] = "Bearer $token"
+            }
+        }
+        val executedRequest = execute(request)
+
+        if (executedRequest.response.status == HttpStatusCode.Unauthorized && !hasExplicitAuth) {
+
+            return try {
+                refreshToken()
+                val newToken = session.credentials.value?.token
+                if (newToken != null) {
+                    request.headers[HttpHeaders.Authorization] = "Bearer $newToken"
+                    execute(request)
+                } else {
+                    globalNavigator.emit(GlobalNavigationEvent.NavigateToLogin)
+                    executedRequest
+                }
+            } catch (e: Throwable) {
+                Logger.e(tag = "Unauthorized") {
+                    "error refreshing token" + e.message
+                }
+                globalNavigator.emit(GlobalNavigationEvent.NavigateToLogin)
+                executedRequest
+            }
+        }
+        return executedRequest
+    }
+
+    private suspend fun refreshToken() {
+        val localTokenSnapshot =
+            session.credentials.value?.token ?: throw NullPointerException("Credentials are null")
+
+        refreshMutex.withLock {
+            val currentCredentials =
+                session.credentials.value ?: throw NullPointerException("Credentials are null")
+
+            if (currentCredentials.token != localTokenSnapshot) {
+                Logger.v(tag = "Lyndex Auth") {
+                    "Token was already refreshed by a concurrent request. Skipping network execution."
+                }
+                return
+            }
+
+            val authApi = AtelierAuthApi.createAtelierAuthApi(
+                Url(currentCredentials.serverUrl), json
+            )
+
+            val token = authApi.getTokenRefresh(
+                clientId = currentCredentials.clientId,
+                refreshToken = currentCredentials.refreshToken,
+                grantType = "refresh_token"
+            )
+
+            updateSession(
+                currentCredentials.copy(
+                    token = token.accessToken,
+                    refreshToken = token.refreshToken
+                )
+            )
+        }
+    }
+
+    private suspend fun updateSession(newCred: Credentials) {
+        val targetKey = newCred.key()
+        sessionStorage.updateData { data ->
+            data.copy(
+                sessions = data.sessions + (targetKey to newCred), activeKey = targetKey
+            )
+        }
+        session.setCredentials(newCred)
+    }
+}

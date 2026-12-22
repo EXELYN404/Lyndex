@@ -110,33 +110,33 @@ fun ServerStatsSheetPreview() {
             FediseaInstance(
                 title = "lyndex.social",
                 domain = "lyndex.social",
-                software = "Pixelfed",
+                software = "Lyndex",
                 version = "0.12.6",
                 thumbnailUrl = "https://lyndex.social/storage/headers/IVMjtLwQxSUYNuaA0JXuyzuP5gEOnqHF85hXWjm9.png",
-                sourceUrl = "https://github.com/pixelfed/pixelfed",
+                sourceUrl = "https://github.com/lyndex/lyndex",
                 localPosts = 206,
                 totalUsers = 130,
-                description = "The Pixelfed instance by the developers of Lyndex",
+                description = "The Lyndex instance by Exelyn Research",
                 localComments = 0,
-                softwareLogoUrl = "https://assets.fedisea.surf/logos/pixelfed.svg",
+                softwareLogoUrl = "https://assets.fedisea.surf/logos/lyndex.svg",
                 activeUsersMonth = 36,
                 activeUsersHalfyear = 86,
                 openRegistration = true
             ), FediseaSoftware(
-                identifier = "pixelfed",
-                name = "Pixelfed",
-                website = "https://pixelfed.org",
-                sourceCode = "https://github.com/pixelfed/pixelfed",
+                identifier = "lyndex",
+                name = "Lyndex",
+                website = "https://lyndex.org",
+                sourceCode = "https://github.com/lyndex/lyndex",
                 description = "Photo Sharing. For Everyone.",
                 license = "AGPL",
-                joinUrl = "https://pixelfed.org/servers",
+                joinUrl = "https://lyndex.org/servers",
                 instances = 742,
                 activeUsersHalfyear = 431983,
                 activeUsersMonth = 91921,
                 totalUsers = 1067454,
                 localPosts = 46076236,
                 localComments = 0,
-                iconUrl = "https://assets.fedisea.surf/logos/pixelfed.svg"
+                iconUrl = "https://assets.fedisea.surf/logos/lyndex.svg"
             ), onClick = {})
     }
 }

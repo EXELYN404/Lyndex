@@ -126,7 +126,7 @@
     <string name="delete_reply">Válasz törlése</string>
     <string name="reply">Válasz</string>
     <string name="post">Bejegyzés</string>
-    <string name="pixelfed_description">A Pixelfed egy fénykép- és képmegosztó közösségi hálózat a Fediverzumban. Fényképközpontú felületén szűrők használhatók, létrehozhatók albumok, történetek, stb.</string>
+    <string name="federation_description">A Federation egy fénykép- és képmegosztó közösségi hálózat a Fediverzumban. Fényképközpontú felületén szűrők használhatók, létrehozhatók albumok, történetek, stb.</string>
     <string name="mastodon_description">A Mastodon egy ingyenes, szabad forrású mikroblog közösségi felület</string>
     <string name="peertube_description">A PeerTube online videómegosztót a francia non-profit Framasoft fejlesztette.</string>
     <string name="lemmy_description">Lemmy egy saját üzemeltetésű közösségi linkgyűjtő és vitafórum platform. Teljesen ingyenes és nyílt, és nem áll semmilyen cég irányítása alatt. Ez azt jelenti, hogy nincs reklám, nyomkövetés vagy titkos algoritmusok. A tartalom közösségekbe van rendezve, így könnyű feliratkozni a felhasználó érdeklődési körének megfelelő témákra, és figyelmen kívül hagyható a többi. A szavazás segítségével a legérdekesebb elemek kerülnek a lista tetejére.</string>
@@ -168,7 +168,7 @@
     <string name="select_recipient">Címzett kiválasztása</string>
     <string name="new_direct_message">Új közvetlen üzenet</string>
     <string name="warning">Figyelmeztetés</string>
-    <string name="direct_messages_encryption_description">"A közvetlen üzenetek a Pixelfeden nincsenek titkosítva a végpontok között. Légy óvatos a személyes adatok megosztásakor! "</string>
+    <string name="direct_messages_encryption_description">"A közvetlen üzenetek a Federationen nincsenek titkosítva a végpontok között. Légy óvatos a személyes adatok megosztásakor! "</string>
     <string name="confirm">Megerősítés</string>
     <string name="beginning_of_chat_note">Ez az első üzenetváltásod ezzel a felhasználóval. Légy tisztelettudó.</string>
     <string name="rate_us">Értékeld az alkalmazást</string>
@@ -178,7 +178,7 @@
     <string name="share_this_collection">Kollekció megosztása</string>
     <string name="by">%1$s által</string>
     <string name="new_collection">Új kollekció</string>
-    <string name="collection_create_not_supported_explanation">Kollekciók létrehozását még nem támogatja a pixelfed API, de új kollekció létrehozható a pixelfed webes felületén:</string>
+    <string name="collection_create_not_supported_explanation">Kollekciók létrehozását még nem támogatja a federation API, de új kollekció létrehozható a federation webes felületén:</string>
     <string name="new_">Új</string>
     <string name="collections">Kollekciók</string>
     <string name="follows_you">Követ</string>
@@ -189,7 +189,7 @@
     <string name="likes_">Kedvelések</string>
     <string name="reposts">Megosztások</string>
     <string name="edit_post">Bejegyzés szerkesztése</string>
-    <string name="notification_widget_description">Légy naprakész a legfrissebb Pixelfed értesítéseiddel a kezdőképernyőn</string>
+    <string name="notification_widget_description">Légy naprakész a legfrissebb Federation értesítéseiddel a kezdőképernyőn</string>
     <string name="customize_app_icon">Ikon testreszabása</string>
     <string name="change_app_icon">Ikon lecserélése?</string>
     <string name="change_app_icon_dialog_content">Eltarthat egy darabig, amíg az új ikon megjelenik.</string>
@@ -199,7 +199,7 @@
     <string name="two_icons_info">Ha az alapértelmezettől eltérő ikon van kiválasztva, akkor az alkalmazásindítóban két ikon jelenik meg.</string>
     <string name="current_account">Jelenlegi fiók:</string>
     <string name="other_accounts">További fiókok:</string>
-    <string name="add_pixelfed_account">Pixelfed fiók hozzáadása</string>
+    <string name="add_federation_account">Federation fiók hozzáadása</string>
     <string name="download_image">Kép letöltése</string>
     <string name="profile">Profil</string>
     <string name="alerts">Beérkező üzenetek</string>
