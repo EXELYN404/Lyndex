@@ -118,7 +118,7 @@
     <string name="delete_reply">Esborra la resposta</string>
     <string name="reply">Respon</string>
     <string name="post">Publicació</string>
-    <string name="pixelfed_description">Pixelfed és una xarxa per compartir fotos i imatges a Fediverse amb una interfície orientada a fotos que inclou àlbums, filtres, moments, etc.</string>
+    <string name="federation_description">Federation és una xarxa per compartir fotos i imatges a Fediverse amb una interfície orientada a fotos que inclou àlbums, filtres, moments, etc.</string>
     <string name="mastodon_description">Mastodon és una plataforma de microblogging gratuïta i de codi obert</string>
     <string name="peertube_description">PeerTube és una eina per compartir vídeos en línia desenvolupada per Framasoft, una organització francesa sense ànim de lucre.</string>
     <string name="lemmy_description">Lemmy és una plataforma d'agregació i discussió d'enllaços socials. És totalment gratuït i obert, i no està controlat per cap empresa. Això vol dir que no hi ha publicitat, seguiment ni algorismes secrets. El contingut s'organitza en comunitats, de manera que és fàcil subscriure's a temes que us interessen i ignorar els altres. La votació s'utilitza per portar els elements més interessants al cim.</string>
@@ -170,7 +170,7 @@
     <string name="share_this_collection">Comparteix aquesta recopilació</string>
     <string name="by">Per %1$s</string>
     <string name="new_collection">Nova col·lecció</string>
-    <string name="collection_create_not_supported_explanation">La creació de col·leccions encara no s'admet a l'API pixelfed, però es pot crear una nova col·lecció a l'aplicació web pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">La creació de col·leccions encara no s'admet a l'API federation, però es pot crear una nova col·lecció a l'aplicació web federation:</string>
     <string name="new_">Nou</string>
     <string name="collections">Col·leccions</string>
     <string name="follows_you">Et segueix</string>
@@ -191,7 +191,7 @@
     <string name="two_icons_info">Si se selecciona una icona diferent de la icona predeterminada, es mostraran dues icones al calaix d'aplicacions.</string>
     <string name="current_account">Compte Corrent:</string>
     <string name="other_accounts">Altres Comptes:</string>
-    <string name="add_pixelfed_account">Afegeix un compte alimentat Per Píxels</string>
+    <string name="add_federation_account">Afegeix un compte alimentat Per Píxels</string>
     <string name="download_image">Descarregar imatge</string>
     <string name="profile">Perfil</string>
     <string name="alerts">Safata d'entrada</string>

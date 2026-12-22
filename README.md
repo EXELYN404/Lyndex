@@ -1,85 +1,157 @@
-# Lyndex
+<p align="center">
+  <img src="assets/brand/lyndex-icon-512.png" width="112" alt="Lyndex app icon">
+</p>
 
-**Lyndex by Exelyn Research** is an independent, free and open-source client for
-[Pixelfed](https://pixelfed.org/) and [Vernissage](https://joinvernissage.org/),
-built with Compose Multiplatform for Android, iOS, desktop and the web.
+<h1 align="center">Lyndex</h1>
 
-Lyndex is a full rebrand and hard fork of the GPLv3-licensed Pixelix project. It
-has its own application identity (`com.exelyn.lyndex`), launcher icon, splash
-screen, colour system and About/Credits screen. All donation, tip-jar and
-sponsorship features and links have been removed.
+<p align="center">
+  <strong>A quieter social space.</strong><br>
+  Built by <a href="https://github.com/EXELYN404">Exelyn Research</a>.
+</p>
 
-## Status
+<p align="center">
+  <a href="#preview">Preview</a> ·
+  <a href="#screens">Screens</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#lyn-core">Lyn core</a> ·
+  <a href="#build">Build</a> ·
+  <a href="#license">License</a>
+</p>
 
-This repository is in active development. The core logic layer is being migrated
-from Kotlin to **Lyn**, a small statically-checked language and compiler that
-ships in this repository. The Compose UI remains the rendering layer. The preview
-runs the compiled Lyn modules through a JavaScript bridge; the native Kotlin JNI
-contract is in place for the next migration stage.
+![Lyndex timeline](assets/screenshots/timeline.webp)
 
-No production APK is built in this phase. UI validation happens through the web
-preview.
+Lyndex is an independent, free and open-source photo community client for
+Android, iOS, desktop and the web. It is built with Compose Multiplatform and a
+new core written in **Lyn**, a small statically checked language that ships in
+this repository.
 
-## Screens
-
-- Login / Register with one Lyndex account
-- Home timeline feed
-- Notifications
-- Explore, search and trending
-- Post detail and comments
-- Upload media (post editor)
-- Direct messages (inbox and chat)
-- Settings and preferences
-- Profile (own and other)
-- About Lyndex
+The product is deliberately calm: one account, one timeline, no server picker,
+no interruptions and no advertising surfaces. The visual system is
+monochrome, the motion is restrained, and the content is the interface.
 
 ## Preview
 
-The interactive UI preview mirrors the main screens with the new Lyndex theme:
+The interactive UI harness mirrors every primary screen and runs on the compiled
+Lyn core through a JavaScript bridge.
 
 ```bash
 python3 scripts/preview-server.py 12000
 ```
 
-Then open `http://localhost:12000/`. The preview is a UI harness; it does not
-build a production APK.
+Open <http://localhost:12000/>. The preview is for UI validation only; it does
+not produce a production APK.
+
+| Light and dark | Navigation | Composer |
+| --- | --- | --- |
+| The theme switch is live and persists locally. | Home, Explore, Upload, Messages, Profile. | Media picker, alt text, audience and draft state. |
+
+## Screens
+
+| | | |
+| --- | --- | --- |
+| ![Login](assets/screenshots/login.webp) | ![Timeline](assets/screenshots/timeline.webp) | ![Explore](assets/screenshots/explore.webp) |
+| Login / Register | Timeline feed | Explore and search |
+| ![Post](assets/screenshots/post.webp) | ![Upload](assets/screenshots/upload.webp) | ![Messages](assets/screenshots/messages.webp) |
+| Post detail and comments | Upload media | Direct messages |
+| ![Settings](assets/screenshots/settings.webp) | ![Profile](assets/screenshots/profile.webp) | ![About](assets/screenshots/about.webp) |
+| Settings | Profile | About Lyndex |
+
+## Identity
+
+| Asset | Location |
+| --- | --- |
+| App icon (master) | `assets/brand/lyndex-icon.svg` |
+| Transparent mark | `assets/brand/lyndex-mark.svg` |
+| Wordmark | `assets/brand/lyndex-wordmark.svg` |
+| Social card | `assets/social/lyndex-social.png` |
+| Android adaptive icon | `sharedUI/src/androidMain/res/mipmap-anydpi-v26/` |
+| Android splash mark | `sharedUI/src/androidMain/res/drawable/lyndex_splash_mark.xml` |
+| iOS icon catalog | `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/` |
+
+- Application ID and namespace: `com.exelyn.lyndex`
+- Product name: `Lyndex`
+- Publisher: `Exelyn Research`
+- Palette: Obsidian, Graphite, Silver, Porcelain
+- License: GNU GPL v3.0
+
+## Architecture
+
+```text
+┌────────────────────────────────────────────────────────────┐
+│ Compose Multiplatform UI                                   │
+│ Android · iOS · Desktop · Web                              │
+└───────────────────────────┬────────────────────────────────┘
+                            │ bridge / FFI
+┌───────────────────────────▼────────────────────────────────┐
+│ Lyn core                                                   │
+│ models · JSON · ActivityPub · API client · cache · DM      │
+└───────────────────────────┬────────────────────────────────┘
+                            │ HTTPS
+┌───────────────────────────▼────────────────────────────────┐
+│ Lyndex service and compatible social graph                 │
+└────────────────────────────────────────────────────────────┘
+```
+
+The UI layer owns rendering, navigation and platform integration. The Lyn layer
+owns deterministic logic: payload mapping, request construction, pagination,
+cache policy and direct-message state. The Kotlin bridge exposes the same
+contract to native targets, while the preview uses the compiled ES modules.
 
 ## Lyn core
 
-The Lyn toolchain and the migrated core modules live under [`lyn/`](./lyn):
+The toolchain and migrated modules live under [`lyn/`](./lyn):
 
-- `lyn/spec/LYN.md` - language specification
-- `lyn/compiler/lync.py` - reference compiler (Lyn to JavaScript ES modules)
-- `lyn/core/*.lyn` - models, ActivityPub/JSON parsing, API client, cache, DM
-- `preview/lyn-dist/` - compiled output consumed by the UI bridge
-
-Build the core and run its tests:
+- `lyn/spec/LYN.md` — language specification
+- `lyn/compiler/lync.py` — reference compiler (Lyn to JavaScript ES modules)
+- `lyn/core/*.lyn` — models, ActivityPub/JSON parsing, API client, cache, DM
+- `preview/lyn-dist/` — compiled output consumed by the preview bridge
 
 ```bash
 python3 lyn/compiler/lync.py build
 node lyn/tests/run.mjs
 ```
 
-## Building the apps
+The current core has **48 assertions** across five modules. The bridge exports
+**32 functions** to the UI. Native JNI bindings are the next migration stage.
 
-Requirements: JDK 21, Android SDK (compileSdk 37), and the Gradle wrapper.
+## Build
+
+Requirements: JDK 21, Android SDK with compileSdk 37, and the Gradle wrapper.
 
 ```bash
 ./gradlew :androidApp:assembleDebug
 ```
 
-Release signing reads `keystore.properties` (gitignored) or the
-`KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` environment
-variables. The default keystore file is `lyndex-release.jks`, which is gitignored.
-Use `scripts/generate-keystore.sh` for a local development key and keep your real
-production key offline.
+Release builds read `keystore.properties` (gitignored) or these environment
+variables:
+
+```bash
+KEYSTORE_PATH=lyndex-release.jks
+KEYSTORE_PASSWORD=…
+KEY_ALIAS=lyndex
+KEY_PASSWORD=…
+```
+
+Generate a local development key with `scripts/generate-keystore.sh`. Keep the
+real production key offline. CI builds and releases through GitHub Actions:
+
+- `.github/workflows/ci.yml` — Lyn tests, Gradle checks, Android lint
+- `.github/workflows/release.yml` — signed APK on a `v*` tag or manual dispatch
+
+## Repository standards
+
+- `CONTRIBUTING.md` — workflow, commit style and review expectations
+- `CODE_OF_CONDUCT.md` — community expectations
+- `SECURITY.md` — private vulnerability reporting
+- `docs/architecture.md` — module boundaries and data flow
+- `docs/brand.md` — logo, colour and motion rules
+- `CHANGELOG.md` — release history
 
 ## License
 
-Lyndex is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+Lyndex is distributed under the **GNU General Public License v3.0**. See
+[`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
 
-It is based on Pixelix, copyright (C) 2026 Daniel Hiebeler, Emanuel Hiebeler and
-contributors. Those original copyright notices are preserved as required by the
-GPL. See the [LICENSE](./LICENSE) file for details.
-
-Lyndex modifications: copyright (C) 2026 Exelyn Research.
+Copyright (C) 2026 Exelyn Research. Third-party components retain their own
+licenses. The GPLv3 notice for code inherited from the original GPLv3 project is
+preserved in `NOTICE`; no payment or promotional link is part of the product.

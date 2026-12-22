@@ -38,7 +38,7 @@ class PreferencesViewModel(
     }
 
     fun openMoreSettingsPage() {
-        val customUrl = if (backendType == BackendType.PIXELFED) "settings/home" else "account"
+        val customUrl = if (backendType == BackendType.FEDERATION) "settings/home" else "account"
         authService.getCurrentSession()?.let {
             platform.openUrl(it.serverUrl + customUrl)
         }
@@ -52,7 +52,7 @@ class PreferencesViewModel(
 
     fun openDeleteAccountPage() {
         val customUrl =
-            if (backendType == BackendType.PIXELFED) "settings/remove/request/permanent" else "account"
+            if (backendType == BackendType.FEDERATION) "settings/remove/request/permanent" else "account"
 
         authService.getCurrentSession()?.let {
             platform.openUrl(it.serverUrl + customUrl)

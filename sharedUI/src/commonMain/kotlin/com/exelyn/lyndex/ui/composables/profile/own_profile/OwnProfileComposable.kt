@@ -244,9 +244,7 @@ fun OwnProfileComposable(
                 val icon = viewModel.appIcon.collectAsState()
                 ModalBottomSheetContent(
                     navController = navController,
-                    instanceDomain = DomainFormat.formatDomain(viewModel.ownDomain),
                     appIcon = icon.value,
-                    backendType = viewModel.backendType,
                     closeBottomSheet = {
                         showBottomSheet = 0
                     },

@@ -6,9 +6,9 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.request.MediaAttachmentMetadataRequest
 import com.exelyn.lyndex.domain.model.request.NewPostRequest
 import com.exelyn.lyndex.domain.service.lyndex.LyndexPostEditorService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedPostEditorService
+import com.exelyn.lyndex.domain.service.federation.FederationPostEditorService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissagePostEditorService
+import com.exelyn.lyndex.domain.service.atelier.AtelierPostEditorService
 import com.exelyn.lyndex.utils.KmpUri
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -31,16 +31,16 @@ interface PostEditorService {
 @SingleIn(AppScope::class)
 class PostEditorServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedPostEditorService,
-    private val vernissage: VernissagePostEditorService,
+    private val federation: FederationPostEditorService,
+    private val atelier: AtelierPostEditorService,
     private val lyndex: LyndexPostEditorService
 ) : PostEditorService {
 
     private val current: PostEditorService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
 
     override fun uploadMedia(

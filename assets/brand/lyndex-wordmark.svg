@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Lyndex">
+  <g transform="translate(0 0) scale(0.3125)">
+    <path d="M316 246 H482 V628 H746 V792 H316 Z" fill="#f5f5f7"/>
+    <path d="M482 246 H602 L482 366 Z" fill="#a1a1a6"/>
+    <path d="M482 628 L570 628 L482 716 Z" fill="#0b0b0d"/>
+  </g>
+  <text x="370" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="128" font-weight="700" letter-spacing="-4" fill="#f5f5f7">Lyndex</text>
+  <text x="374" y="242" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#8e8e93">by Exelyn Research</text>
+</svg>

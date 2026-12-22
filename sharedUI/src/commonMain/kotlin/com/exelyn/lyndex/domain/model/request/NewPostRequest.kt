@@ -1,10 +1,10 @@
 package com.exelyn.lyndex.domain.model.request
 
 import com.exelyn.lyndex.domain.model.Visibility
-import com.exelyn.lyndex.domain.model.toPixelfed
-import com.exelyn.lyndex.domain.model.toVernissage
-import com.exelyn.lyndex.domain.service.pixelfed.model.request.PixelfedNewPostRequest
-import com.exelyn.lyndex.domain.service.vernissage.model.VernissageNewPostRequest
+import com.exelyn.lyndex.domain.model.toFederation
+import com.exelyn.lyndex.domain.model.toAtelier
+import com.exelyn.lyndex.domain.service.federation.model.request.FederationNewPostRequest
+import com.exelyn.lyndex.domain.service.atelier.model.AtelierNewPostRequest
 
 data class NewPostRequest(
     val note: String,
@@ -17,25 +17,25 @@ data class NewPostRequest(
     val categoryId: String?
 )
 
-fun NewPostRequest.toPixelfed(): PixelfedNewPostRequest {
-    return PixelfedNewPostRequest(
+fun NewPostRequest.toFederation(): FederationNewPostRequest {
+    return FederationNewPostRequest(
         status = this.note,
         mediaIds = this.mediaIds,
         sensitive = this.sensitive,
-        visibility = this.visibility.toPixelfed(),
+        visibility = this.visibility.toFederation(),
         spoilerText = this.contentWarning,
         placeId = this.placeId,
         commentsDisabled = this.commentsDisabled
     )
 }
 
-fun NewPostRequest.toVernissage(): VernissageNewPostRequest {
-    return VernissageNewPostRequest(
+fun NewPostRequest.toAtelier(): AtelierNewPostRequest {
+    return AtelierNewPostRequest(
         note = this.note,
         mediaIds = this.mediaIds,
         sensitive = this.sensitive,
         contentWarning = this.contentWarning,
-        visibility = this.visibility.toVernissage(),
+        visibility = this.visibility.toAtelier(),
         commentsDisabled = this.commentsDisabled,
         categoryId = this.categoryId
     )

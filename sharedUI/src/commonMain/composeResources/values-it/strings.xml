@@ -129,7 +129,7 @@
     <string name="delete_reply">Elimina risposta</string>
     <string name="reply">Rispondi</string>
     <string name="post">Post</string>
-    <string name="pixelfed_description">Pixelfed è un network di condivisione foto e immagini nel Fediverso con un'interfaccia utente foto-orientata che include album, filtri, momenti etc.</string>
+    <string name="federation_description">Federation è un network di condivisione foto e immagini nel Fediverso con un'interfaccia utente foto-orientata che include album, filtri, momenti etc.</string>
     <string name="mastodon_description">Mastodon è una piattaforma di microblogging libera e open source</string>
     <string name="peertube_description">PeerTube è uno strumento per condividere video online sviluppato da Framasoft, una non-profit francese.</string>
     <string name="lemmy_description">Lemmy è un aggregatore social di link e di discussioni autogestito. È completamente libero e aperto, e non è controllato da nessuna azienda. Questo vuol dire che non ci sono pubblicità, tracciamento o algoritmi segreti. Il contenuto è organizzato in comunità, quindi è facile iscriversi ad argomenti ai quali sei interessato e ignorarne gli altri. La votazione viene usata per portare gli elementi più interessanti in alto.</string>
@@ -171,7 +171,7 @@
     <string name="select_recipient">Seleziona destinatario</string>
     <string name="new_direct_message">Nuovo Messaggio Diretto</string>
     <string name="warning">Avvertenza</string>
-    <string name="direct_messages_encryption_description">"I messaggi diretti su Pixelfed non sono crittografati end-to-end. Sii cauto nel condividere dati sensibili. "</string>
+    <string name="direct_messages_encryption_description">"I messaggi diretti su Federation non sono crittografati end-to-end. Sii cauto nel condividere dati sensibili. "</string>
     <string name="confirm">Conferma</string>
     <string name="beginning_of_chat_note">Questa è la prima volta che chatti con questo utente. Non dimenticarti di essere rispettoso.</string>
     <string name="rate_us">Valutaci</string>
@@ -181,7 +181,7 @@
     <string name="share_this_collection">Condividi questa collezione</string>
     <string name="by">Di %1$s</string>
     <string name="new_collection">Nuova Collezione</string>
-    <string name="collection_create_not_supported_explanation">L'API di pixelfed non supporta ancora la creazione di collezioni, ma una nuova collezione può essere creata nella web app di pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">L'API di federation non supporta ancora la creazione di collezioni, ma una nuova collezione può essere creata nella web app di federation:</string>
     <string name="new_">Nuova</string>
     <string name="collections">Collezioni</string>
     <string name="follows_you">Ti segue</string>
@@ -192,7 +192,7 @@
     <string name="likes_">Mi piace</string>
     <string name="reposts">Repost</string>
     <string name="edit_post">Modifica questo post</string>
-    <string name="notification_widget_description">Rimani aggiornato con le tue ultime notifiche da Pixelfed direttamente sulla tua schermata della home</string>
+    <string name="notification_widget_description">Rimani aggiornato con le tue ultime notifiche da Federation direttamente sulla tua schermata della home</string>
     <string name="customize_app_icon">Personalizza l'icona dell'app</string>
     <string name="change_app_icon">Cambiare l'icona dell'app?</string>
     <string name="change_app_icon_dialog_content">Potrebbe volerci del tempo prima che la nuova icona venga visualizzata.</string>
@@ -202,7 +202,7 @@
     <string name="two_icons_info">Se un'icona diversa rispetto all'icona predefinita viene selezionata, verranno visualizzate due icone nello schermo delle app.</string>
     <string name="current_account">Account Attuale:</string>
     <string name="other_accounts">Altri Account:</string>
-    <string name="add_pixelfed_account">Aggiungi account Pixelfed</string>
+    <string name="add_federation_account">Aggiungi account Federation</string>
     <string name="download_image">Scarica immagine</string>
     <string name="profile">Profilo</string>
     <string name="alerts">Casella d'entrata</string>

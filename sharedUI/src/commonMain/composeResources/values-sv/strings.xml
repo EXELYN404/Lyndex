@@ -119,7 +119,7 @@
     <string name="delete_reply">Ta bort svar</string>
     <string name="reply">Svara</string>
     <string name="post">Inlägg</string>
-    <string name="pixelfed_description">Pixelfed är ett foto-och bilddelningsnätverk på Fediverse med ett fotoorienterat gränssnitt som innehåller album, filter, ögonblick etc.</string>
+    <string name="federation_description">Federation är ett foto-och bilddelningsnätverk på Fediverse med ett fotoorienterat gränssnitt som innehåller album, filter, ögonblick etc.</string>
     <string name="mastodon_description">Mastodon är en fri och öppen källkod mikrobloggtjänst plattform</string>
     <string name="peertube_description">PeerTube är ett verktyg för att dela onlinevideor som utvecklats av Framasoft, en fransk ideell organisation.</string>
     <string name="lemmy_description">Lemmy är en själv värd social länk aggregering och diskussionsplattform. Det är helt gratis och öppet och kontrolleras inte av något företag. Det betyder att det inte finns någon reklam, spårning eller hemliga algoritmer. Innehållet är organiserat i samhällen, så det är enkelt att prenumerera på ämnen som du är intresserad av och ignorera andra. Röstning används för att få de mest intressanta objekten till toppen.</string>
@@ -171,7 +171,7 @@
     <string name="share_this_collection">Dela den här samlingen</string>
     <string name="by">Av %1$s</string>
     <string name="new_collection">Ny Kollektion</string>
-    <string name="collection_create_not_supported_explanation">Skapa samlingar stöds ännu inte i pixelfed api, men en ny samling kan skapas i pixelfed webbapp:</string>
+    <string name="collection_create_not_supported_explanation">Skapa samlingar stöds ännu inte i federation api, men en ny samling kan skapas i federation webbapp:</string>
     <string name="new_">Ny</string>
     <string name="collections">Samling</string>
     <string name="follows_you">Följer dig</string>
@@ -182,7 +182,7 @@
     <string name="likes_">Vilja</string>
     <string name="reposts">Återpublicera</string>
     <string name="edit_post">Redigera detta inlägg</string>
-    <string name="notification_widget_description">Håll dig uppdaterad med dina senaste meddelanden från Pixelfed direkt på startskärmen</string>
+    <string name="notification_widget_description">Håll dig uppdaterad med dina senaste meddelanden från Federation direkt på startskärmen</string>
     <string name="customize_app_icon">Anpassa appikonen</string>
     <string name="change_app_icon">Ändra appikon?</string>
     <string name="change_app_icon_dialog_content">Det kan ta ett tag tills den nya ikonen visas.</string>
@@ -192,7 +192,7 @@
     <string name="two_icons_info">Om en annan ikon än standardikonen är vald visas två ikoner i applådan.</string>
     <string name="current_account">Nuvarande profil:</string>
     <string name="other_accounts">Övriga profil:</string>
-    <string name="add_pixelfed_account">Lägg till Pixelfed konto</string>
+    <string name="add_federation_account">Lägg till Federation konto</string>
     <string name="download_image">Ladda ner bild</string>
     <string name="profile">Profil</string>
     <string name="alerts">Inkorg</string>

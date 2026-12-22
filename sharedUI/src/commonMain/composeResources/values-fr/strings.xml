@@ -127,7 +127,7 @@
     <string name="delete_reply">Effacer la réponse</string>
     <string name="reply">Répondre</string>
     <string name="post">Publication</string>
-    <string name="pixelfed_description">Pixelfed est un réseau de partage de photos et d'images sur le Fediverse avec une interface orientée photo, qui comprend des albums, des filtres, des moments etc.</string>
+    <string name="federation_description">Federation est un réseau de partage de photos et d'images sur le Fediverse avec une interface orientée photo, qui comprend des albums, des filtres, des moments etc.</string>
     <string name="mastodon_description">Mastodon est une plateforme de microblogging libre et open source</string>
     <string name="peertube_description">PeerTube est un outil de partage de vidéos en ligne développé par Framasoft, un organisme à but non lucratif français.</string>
     <string name="lemmy_description">Lemmy est une plate-forme auto-hébergée de discussion et d'agrégation de liens. Elle est entièrement libre et ouverte, et non contrôlée par aucune entreprise. Cela signifie qu’il n’y a pas d'algorithmes secret, de publicité ou de tracking. Le contenu est organisé en communautés, il est donc facile de s’abonner à des sujets qui vous intéressent, et d’ignorer les autres. Le vote est utilisé pour faire remonter les sujets les plus intéressants.</string>
@@ -169,7 +169,7 @@
     <string name="select_recipient">Sélectionner un destinataire</string>
     <string name="new_direct_message">Nouveau Message Privé</string>
     <string name="warning">Avertissement</string>
-    <string name="direct_messages_encryption_description">Les messages privés sur Pixelfed ne sont pas chiffrés de bout en bout. Soyez prudent·e·s lorsque vous partagez des données sensibles.</string>
+    <string name="direct_messages_encryption_description">Les messages privés sur Federation ne sont pas chiffrés de bout en bout. Soyez prudent·e·s lorsque vous partagez des données sensibles.</string>
     <string name="confirm">Confirmer</string>
     <string name="beginning_of_chat_note">Ceci est le début de votre conversation avec cet·te utilisateur·rice. N’oubliez pas d’être respectueux.</string>
     <string name="rate_us">Évaluez-nous</string>
@@ -179,7 +179,7 @@
     <string name="share_this_collection">Partager cette collection</string>
     <string name="by">Par %1$s</string>
     <string name="new_collection">Nouvelle Collection</string>
-    <string name="collection_create_not_supported_explanation">La création de collections n'est pas encore disponible dans l’API de Pixelfed, mais une nouvelle collection peut être créée sur l’application web de Pixelfed :</string>
+    <string name="collection_create_not_supported_explanation">La création de collections n'est pas encore disponible dans l’API de Federation, mais une nouvelle collection peut être créée sur l’application web de Federation :</string>
     <string name="new_">Nouveau</string>
     <string name="collections">Collections</string>
     <string name="follows_you">Vous suit</string>
@@ -190,7 +190,7 @@
     <string name="likes_">J’aime</string>
     <string name="reposts">Contenu partagé</string>
     <string name="edit_post">Modifier cette publication</string>
-    <string name="notification_widget_description">Restez à jour avec vos dernières notifications de Pixelfed directement sur votre écran d’accueil</string>
+    <string name="notification_widget_description">Restez à jour avec vos dernières notifications de Federation directement sur votre écran d’accueil</string>
     <string name="customize_app_icon">Personnaliser l’icône de l’application</string>
     <string name="change_app_icon">Changer l’icône de l’application ?</string>
     <string name="change_app_icon_dialog_content">L’icône peut mettre un certain temps à s’afficher.</string>
@@ -200,7 +200,7 @@
     <string name="two_icons_info">Si une icône autre que celle par défaut est sélectionnée, deux icônes s’afficheront dans votre tiroir d’applications.</string>
     <string name="current_account">Compte Actif :</string>
     <string name="other_accounts">Autres comptes :</string>
-    <string name="add_pixelfed_account">Ajouter un compte Pixelfed</string>
+    <string name="add_federation_account">Ajouter un compte Federation</string>
     <string name="download_image">Télécharger l’image</string>
     <string name="profile">Profil</string>
     <string name="alerts">Boîte de réception</string>

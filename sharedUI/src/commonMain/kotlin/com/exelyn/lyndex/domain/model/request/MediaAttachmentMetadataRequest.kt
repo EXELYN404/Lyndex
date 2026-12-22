@@ -1,8 +1,8 @@
 package com.exelyn.lyndex.domain.model.request
 
 import com.exelyn.lyndex.domain.model.License
-import com.exelyn.lyndex.domain.service.pixelfed.model.PixelfedMediaAttachmentMetadataRequest
-import com.exelyn.lyndex.domain.service.vernissage.model.request.VernissageMediaAttachmentMetadataRequest
+import com.exelyn.lyndex.domain.service.federation.model.FederationMediaAttachmentMetadataRequest
+import com.exelyn.lyndex.domain.service.atelier.model.request.AtelierMediaAttachmentMetadataRequest
 import kotlin.time.Instant
 
 data class MediaAttachmentMetadataRequest(
@@ -56,14 +56,14 @@ data class FieldState<T>(
     )
 }
 
-fun MediaAttachmentMetadataRequest.toPixelfed(): PixelfedMediaAttachmentMetadataRequest {
-    return PixelfedMediaAttachmentMetadataRequest(
+fun MediaAttachmentMetadataRequest.toFederation(): FederationMediaAttachmentMetadataRequest {
+    return FederationMediaAttachmentMetadataRequest(
         description = this.description ?: ""
     )
 }
 
-fun MediaAttachmentMetadataRequest.toVernissage(): VernissageMediaAttachmentMetadataRequest {
-    return VernissageMediaAttachmentMetadataRequest(
+fun MediaAttachmentMetadataRequest.toAtelier(): AtelierMediaAttachmentMetadataRequest {
+    return AtelierMediaAttachmentMetadataRequest(
         id = this.id ?: "",
         description = this.description,
         make = this.make.valueIfIncluded,

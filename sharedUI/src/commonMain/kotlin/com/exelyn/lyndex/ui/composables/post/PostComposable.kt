@@ -78,7 +78,6 @@ import com.exelyn.lyndex.ui.composables.hashtagMentionText.HashtagsMentionsTextV
 import com.exelyn.lyndex.ui.composables.post.reply.OwnReplyState
 import com.exelyn.lyndex.ui.composables.states.ErrorComposableDialog
 import com.exelyn.lyndex.ui.composables.states.LoadingComposable
-import com.exelyn.lyndex.ui.composables.widgets.PlatformIcon
 import com.exelyn.lyndex.ui.navigation.AppNavigator
 import com.exelyn.lyndex.ui.navigation.Destination
 import com.exelyn.lyndex.utils.formatLocalized
@@ -362,7 +361,6 @@ private fun PostHeader(
                     maxLines = 1,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                PlatformIcon(post.account)
             }
             Spacer(Modifier.height(2.dp))
             Text(

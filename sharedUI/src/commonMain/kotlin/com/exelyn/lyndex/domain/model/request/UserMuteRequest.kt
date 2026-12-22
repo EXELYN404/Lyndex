@@ -1,6 +1,6 @@
 package com.exelyn.lyndex.domain.model.request
 
-import com.exelyn.lyndex.domain.service.vernissage.model.request.VernissageUserMuteRequest
+import com.exelyn.lyndex.domain.service.atelier.model.request.AtelierUserMuteRequest
 
 data class UserMuteRequest(
     val mute: Boolean? = null,
@@ -12,8 +12,8 @@ data class UserMuteRequest(
     val endDate: kotlin.time.Instant? = null
 )
 
-fun UserMuteRequest.toVernissage(): VernissageUserMuteRequest {
-    return VernissageUserMuteRequest(
+fun UserMuteRequest.toAtelier(): AtelierUserMuteRequest {
+    return AtelierUserMuteRequest(
         muteStatuses = this.muteStatuses ?: false,
         muteReblogs = this.muteReblogs ?: false,
         muteNotifications = this.muteNotifications ?: false,

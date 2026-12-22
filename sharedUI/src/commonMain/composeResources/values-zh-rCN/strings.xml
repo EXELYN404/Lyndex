@@ -123,7 +123,7 @@
     <string name="delete_reply">删除回复</string>
     <string name="reply">回复</string>
     <string name="post">帖子</string>
-    <string name="pixelfed_description">Pixelfed 是 Fediverse 上的一个照片与图片分享网络，其界面以照片为核心，并提供相册、滤镜、动态等功能。</string>
+    <string name="federation_description">Federation 是 Fediverse 上的一个照片与图片分享网络，其界面以照片为核心，并提供相册、滤镜、动态等功能。</string>
     <string name="mastodon_description">Mastodon 是一款自由、开源的微博客平台</string>
     <string name="peertube_description">PeerTube 是由法国非营利组织 Framasoft 开发的一款在线视频分享工具。</string>
     <string name="lemmy_description">Lemmy 是一个可自行部署的社交化链接聚合与讨论平台。它完全自由、开源，不受任何公司控制。这意味着平台内没有任何广告、用户追踪或秘密算法。其内容以“社区”为单位进行组织，方便您只订阅自己感兴趣的话题，而忽略其他内容。通过投票机制，最有趣的内容会被推到热门位置。</string>
@@ -165,7 +165,7 @@
     <string name="select_recipient">选择收件人</string>
     <string name="new_direct_message">新私信</string>
     <string name="warning">警告</string>
-    <string name="direct_messages_encryption_description">"Pixelfed 的私信并非端到端加密，分享敏感数据时请务必谨慎。 "</string>
+    <string name="direct_messages_encryption_description">"Federation 的私信并非端到端加密，分享敏感数据时请务必谨慎。 "</string>
     <string name="confirm">确认</string>
     <string name="beginning_of_chat_note">您与该用户的聊天即将开始。请保持礼貌。</string>
     <string name="rate_us">给我们评分</string>
@@ -175,7 +175,7 @@
     <string name="share_this_collection">分享此收藏集</string>
     <string name="by">由 %1$s</string>
     <string name="new_collection">新建收藏集</string>
-    <string name="collection_create_not_supported_explanation">Pixelfed 的应用程序接口尚不支持创建合集，但您可以在其网页应用中新建：</string>
+    <string name="collection_create_not_supported_explanation">Federation 的应用程序接口尚不支持创建合集，但您可以在其网页应用中新建：</string>
     <string name="new_">新建</string>
     <string name="collections">收藏集</string>
     <string name="follows_you">关注了你</string>
@@ -186,7 +186,7 @@
     <string name="likes_">赞</string>
     <string name="reposts">转发</string>
     <string name="edit_post">编辑此帖</string>
-    <string name="notification_widget_description">直接在你的主屏幕上随时了解来自 Pixelfed 的最新通知</string>
+    <string name="notification_widget_description">直接在你的主屏幕上随时了解来自 Federation 的最新通知</string>
     <string name="customize_app_icon">自定义应用图标</string>
     <string name="change_app_icon">更改应用图标？</string>
     <string name="change_app_icon_dialog_content">新图标可能需要一段时间才能显示。</string>
@@ -196,7 +196,7 @@
     <string name="two_icons_info">如果选择了默认图标以外的图标，则应用程序抽屉中将显示两个图标。</string>
     <string name="current_account">当前个人资料：</string>
     <string name="other_accounts">其他个人资料：</string>
-    <string name="add_pixelfed_account">添加 Pixelfed 个人资料</string>
+    <string name="add_federation_account">添加 Federation 个人资料</string>
     <string name="download_image">下载图片</string>
     <string name="profile">个人资料</string>
     <string name="alerts">收件箱</string>

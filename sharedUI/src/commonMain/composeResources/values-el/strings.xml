@@ -126,7 +126,7 @@
     <string name="delete_reply">Διαγραφή απάντησης</string>
     <string name="reply">Απάντηση</string>
     <string name="post">Ανάρτηση</string>
-    <string name="pixelfed_description">Το Pixelfed είναι ένα δίκτυο κοινής χρήσης φωτογραφιών και εικόνων στο Fediverse με μια διεπαφή που εστιάζει στις φωτογραφίες και περιλαμβάνει άλμπουμ, φίλτρα, στιγμές κλπ.</string>
+    <string name="federation_description">Το Federation είναι ένα δίκτυο κοινής χρήσης φωτογραφιών και εικόνων στο Fediverse με μια διεπαφή που εστιάζει στις φωτογραφίες και περιλαμβάνει άλμπουμ, φίλτρα, στιγμές κλπ.</string>
     <string name="mastodon_description">Το Mastodon είναι μια δωρεάν και ανοικτού κώδικα πλατφόρμα microblogging</string>
     <string name="peertube_description">Το PeerTube είναι ένα εργαλείο για κοινοποίηση online βίντεο που αναπτύχθηκε από την Framasoft, ένα γαλλικό μη κερδοσκοπικό οργανισμό.</string>
     <string name="lemmy_description">Το Lemmy είναι μια αυτοφιλοξενούμενη κοινωνική πλατφόρμα για συνάθροιση συνδέσμων και συζήτηση. Είναι εντελώς δωρεάν και ανοικτή και δεν ελέγχεται από οποιαδήποτε εταιρεία. Αυτό σημαίνει ότι δεν υπάρχει διαφήμιση, παρακολούθηση, ή μυστικοί αλγόριθμοι. Το περιεχόμενο είναι οργανωμένο σε κοινότητες, έτσι είναι εύκολο να εγγραφείς σε θέματα που σε ενδιαφέρουν και να αγνοήσεις άλλα. Η ψηφοφορία χρησιμοποιείται για να φέρει τα πιο ενδιαφέροντα στοιχεία στην κορυφή.</string>
@@ -168,7 +168,7 @@
     <string name="select_recipient">Επιλογή παραλήπτη</string>
     <string name="new_direct_message">Νέο Άμεσο Μήνυμα</string>
     <string name="warning">Προειδοποίηση</string>
-    <string name="direct_messages_encryption_description">"Τα απευθείας μηνύματα στο Pixelfed δεν είναι κρυπτογραφημένα από άκρο σε άκρο. Να προσέχεις κατά την κοινή χρήση ευαίσθητων δεδομένων. "</string>
+    <string name="direct_messages_encryption_description">"Τα απευθείας μηνύματα στο Federation δεν είναι κρυπτογραφημένα από άκρο σε άκρο. Να προσέχεις κατά την κοινή χρήση ευαίσθητων δεδομένων. "</string>
     <string name="confirm">Επιβεβαίωση</string>
     <string name="beginning_of_chat_note">Αυτή είναι η αρχή της συνομιλίας σου με αυτόν τον χρήστη. Μην ξεχνάς να δείχνεις σεβασμό.</string>
     <string name="rate_us">Αξιολόγησέ μας</string>
@@ -178,7 +178,7 @@
     <string name="share_this_collection">Κοινοποίηση της συλλογής</string>
     <string name="by">Από %1$s</string>
     <string name="new_collection">Νέα Συλλογή</string>
-    <string name="collection_create_not_supported_explanation">Η δημιουργία συλλογών δεν υποστηρίζεται ακόμη στο pixelfed api, αλλά μια νέα συλλογή μπορεί να δημιουργηθεί στην εφαρμογή ιστού pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">Η δημιουργία συλλογών δεν υποστηρίζεται ακόμη στο federation api, αλλά μια νέα συλλογή μπορεί να δημιουργηθεί στην εφαρμογή ιστού federation:</string>
     <string name="new_">Νέα</string>
     <string name="collections">Συλλογές</string>
     <string name="follows_you">Σε ακολουθεί</string>
@@ -189,7 +189,7 @@
     <string name="likes_">Μου αρέσει</string>
     <string name="reposts">Αναδημοσιεύσεις</string>
     <string name="edit_post">Επεξεργασία της ανάρτησης</string>
-    <string name="notification_widget_description">Μη χάσετε τίποτα με τις τελευταίες ειδοποιήσεις σου από το Pixelfed δεξιά στην αρχική σου οθόνη</string>
+    <string name="notification_widget_description">Μη χάσετε τίποτα με τις τελευταίες ειδοποιήσεις σου από το Federation δεξιά στην αρχική σου οθόνη</string>
     <string name="customize_app_icon">Προσαρμογή εικονιδίου εφαρμογής</string>
     <string name="change_app_icon">Αλλαγή εικονιδίου εφαρμογής;</string>
     <string name="change_app_icon_dialog_content">Μπορεί να πάρει λίγο χρόνο μέχρι να εμφανιστεί το νέο εικονίδιο.</string>
@@ -199,7 +199,7 @@
     <string name="two_icons_info">Αν επιλεγεί ένα άλλο εικονίδιο εκτός από το προεπιλεγμένο εικονίδιο, θα εμφανιστούν δύο εικονίδια στο συρτάρι εφαρμογών σου.</string>
     <string name="current_account">Τρέχον Προφίλ:</string>
     <string name="other_accounts">Άλλα Προφίλ:</string>
-    <string name="add_pixelfed_account">Προσθήκη προφίλ Pixelfed</string>
+    <string name="add_federation_account">Προσθήκη προφίλ Federation</string>
     <string name="download_image">Λήψη εικόνας</string>
     <string name="profile">Προφίλ</string>
     <string name="alerts">Εισερχόμενα</string>

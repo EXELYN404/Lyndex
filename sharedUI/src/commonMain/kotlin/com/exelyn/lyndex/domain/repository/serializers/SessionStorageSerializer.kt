@@ -61,7 +61,7 @@ object SessionStorageSerializer : OkioSerializer<SessionStorage> {
                         clientId = "",
                         clientSecret = "",
                         createdAt = "",
-                        backendType = BackendType.PIXELFED,
+                        backendType = BackendType.FEDERATION,
                         acct = it.username + "@" + it.serverUrl
                     ))
                 }

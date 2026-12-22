@@ -6,8 +6,8 @@ import com.exelyn.lyndex.domain.model.Credentials
 import com.exelyn.lyndex.domain.service.capabilities.Capabilities
 import com.exelyn.lyndex.domain.service.capabilities.LyndexCapabilities
 import com.exelyn.lyndex.domain.service.capabilities.NoCapabilities
-import com.exelyn.lyndex.domain.service.capabilities.PixelfedCapabilities
-import com.exelyn.lyndex.domain.service.capabilities.VernissageCapabilities
+import com.exelyn.lyndex.domain.service.capabilities.FederationCapabilities
+import com.exelyn.lyndex.domain.service.capabilities.AtelierCapabilities
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,12 +44,12 @@ class Session {
 
 enum class BackendType {
     LYNDEX,
-    PIXELFED,
-    VERNISSAGE
+    FEDERATION,
+    ATELIER
 }
 
 fun BackendType.toCapabilities(): Capabilities = when (this) {
     BackendType.LYNDEX     -> LyndexCapabilities
-    BackendType.PIXELFED   -> PixelfedCapabilities
-    BackendType.VERNISSAGE -> VernissageCapabilities
+    BackendType.FEDERATION   -> FederationCapabilities
+    BackendType.ATELIER -> AtelierCapabilities
 }

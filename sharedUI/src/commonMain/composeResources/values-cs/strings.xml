@@ -124,7 +124,7 @@
     <string name="delete_reply">Smazat odpověď</string>
     <string name="reply">Odpovědět</string>
     <string name="post">Publikovat</string>
-    <string name="pixelfed_description">Pixelfed je síť pro sdílení fotografií a obrázků na Fediverse s rozhraním orientovaným na fotografie, které zahrnuje alba, filtry, momentky atd.</string>
+    <string name="federation_description">Federation je síť pro sdílení fotografií a obrázků na Fediverse s rozhraním orientovaným na fotografie, které zahrnuje alba, filtry, momentky atd.</string>
     <string name="mastodon_description">Mastodon je bezplatná a open source platforma pro mikroblogování</string>
     <string name="peertube_description">PeerTube je nástroj pro sdílení online videí vyvinutý francouzskou neziskovou organizací Framasoft.</string>
     <string name="lemmy_description">Lemmy je platforma pro shromažďování sociálních odkazů a diskusní platformu s vlastním hostitelem. Je zcela zdarma a otevřená a není kontrolována žádnou společností. To znamená, že neexistují žádné reklamní, sledovací nebo tajné algoritmy. Obsah je organizován do komunit, takže je snadné přihlásit se k odběru témat, která vás zajímají, a ostatní ignorovat. Hlasování slouží k tomu, aby se nejzajímavější položky dostaly na vrchol.</string>
@@ -166,7 +166,7 @@
     <string name="select_recipient">Vybrat příjemce</string>
     <string name="new_direct_message">Nová zpráva</string>
     <string name="warning">Varování</string>
-    <string name="direct_messages_encryption_description">Přímé zprávy na Pixelfed nejsou end-to-end šifrovány. Při sdílení citlivých dat buďte opatrní.</string>
+    <string name="direct_messages_encryption_description">Přímé zprávy na Federation nejsou end-to-end šifrovány. Při sdílení citlivých dat buďte opatrní.</string>
     <string name="confirm">Potvrdit</string>
     <string name="beginning_of_chat_note">Toto je začátek vašeho chatu s tímto uživatelem. Nezapomeňte na slušnost.</string>
     <string name="rate_us">Ohodnoťte nás</string>
@@ -176,7 +176,7 @@
     <string name="share_this_collection">Sdílet tuto kolekci</string>
     <string name="by">Od %1$s</string>
     <string name="new_collection">Nová kolekce</string>
-    <string name="collection_create_not_supported_explanation">Vytváření kolekcí zatím není podporováno v pixelfed api, ale novou kolekci lze vytvořit ve webové aplikaci pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">Vytváření kolekcí zatím není podporováno v federation api, ale novou kolekci lze vytvořit ve webové aplikaci federation:</string>
     <string name="new_">Nový</string>
     <string name="collections">Kolekce</string>
     <string name="follows_you">Sleduje vás</string>
@@ -187,7 +187,7 @@
     <string name="likes_">Lajky</string>
     <string name="reposts">Reposty</string>
     <string name="edit_post">Upravit tento příspěvek</string>
-    <string name="notification_widget_description">Zůstaňte informováni o nejnovějších oznámeních z Pixelfed přímo na domovské obrazovce</string>
+    <string name="notification_widget_description">Zůstaňte informováni o nejnovějších oznámeních z Federation přímo na domovské obrazovce</string>
     <string name="customize_app_icon">Přizpůsobit ikonu aplikace</string>
     <string name="change_app_icon">Změnit ikonu aplikace?</string>
     <string name="change_app_icon_dialog_content">Může chvíli trvat než se nová ikona aplikace zobrazí.</string>
@@ -197,7 +197,7 @@
     <string name="two_icons_info">Pokud je vybraná jiná než základní ikona, ve vašem šuplíku s aplikacemi budou dvě ikony.</string>
     <string name="current_account">Momentální účet:</string>
     <string name="other_accounts">Ostatní účty:</string>
-    <string name="add_pixelfed_account">Přidat pixelfed účet</string>
+    <string name="add_federation_account">Přidat federation účet</string>
     <string name="download_image">Stáhnout obrázek</string>
     <string name="profile">Profil</string>
     <string name="alerts">Doručená pošta</string>

@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.ui.composables.states.LoadingComposable
-import com.exelyn.lyndex.ui.composables.widgets.PlatformIcon
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import lyndex.app.generated.resources.Res
@@ -104,7 +103,6 @@ private fun LikedByAccountElement(account: Account, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                PlatformIcon(account)
             }
             Text(
                 text = "${account.followersCount} " + pluralStringResource(Res.plurals.follower, account.followersCount),

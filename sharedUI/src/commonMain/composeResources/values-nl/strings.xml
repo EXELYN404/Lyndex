@@ -121,7 +121,7 @@
     <string name="delete_reply">Reactie verwijderen</string>
     <string name="reply">Reageren</string>
     <string name="post">Bericht</string>
-    <string name="pixelfed_description">Pixelfed is een netwerk om foto's en afbeeldingen te delen op de Fediverse met een foto-georiënteerde interface vol albums, filters, momenten, etc.</string>
+    <string name="federation_description">Federation is een netwerk om foto's en afbeeldingen te delen op de Fediverse met een foto-georiënteerde interface vol albums, filters, momenten, etc.</string>
     <string name="mastodon_description">Mastodon is een gratis en open source microblogging-platform</string>
     <string name="peertube_description">PeerTube is een platform voor het delen van online video's ontwikkeld door Framasoft, een Franse non-profit.</string>
     <string name="lemmy_description">Lemmy is een self-hosted platform voor discussies en het delen van links. Het is volledig vrij en open, en niet gecontroleerd door een bedrijf. Dit betekent dat er geen reclame, tracking of geheime algoritmes zijn. Inhoud is georganiseerd in gemeenschappen, dus het is makkelijk om te abonneren op onderwerpen waarin je geïnteresseerd bent en andere te negeren. Met behulp van stemmen worden de interessantste items bovenaan geplaatst.</string>
@@ -163,7 +163,7 @@
     <string name="select_recipient">Selecteer ontvanger</string>
     <string name="new_direct_message">Nieuw privébericht</string>
     <string name="warning">Waarschuwing</string>
-    <string name="direct_messages_encryption_description">"Privéberichten op Pixelfed zijn niet 'end-to-end' versleuteld. Wees voorzichtig met het delen van gevoelige gegevens. "</string>
+    <string name="direct_messages_encryption_description">"Privéberichten op Federation zijn niet 'end-to-end' versleuteld. Wees voorzichtig met het delen van gevoelige gegevens. "</string>
     <string name="confirm">Bevestigen</string>
     <string name="beginning_of_chat_note">Dit is het begin van je gesprek met deze gebruiker. Vergeet niet respectvol te zijn.</string>
     <string name="rate_us">Beoordeel ons</string>
@@ -173,7 +173,7 @@
     <string name="share_this_collection">Deel deze verzameling</string>
     <string name="by">Door %1$s</string>
     <string name="new_collection">Nieuwe verzameling</string>
-    <string name="collection_create_not_supported_explanation">Het aanmaken van verzamelingen wordt nog niet ondersteund, maar kan al wel in de Pixelfed web app:</string>
+    <string name="collection_create_not_supported_explanation">Het aanmaken van verzamelingen wordt nog niet ondersteund, maar kan al wel in de Federation web app:</string>
     <string name="new_">Nieuw</string>
     <string name="collections">Verzamelingen</string>
     <string name="follows_you">Volgt je</string>
@@ -183,7 +183,7 @@
     <string name="all">Alles</string>
     <string name="likes_">Vind-ik-leuks</string>
     <string name="edit_post">Dit bericht bewerken</string>
-    <string name="notification_widget_description">Blijf op de hoogte van je nieuwste Pixelfed-meldingen op je startscherm</string>
+    <string name="notification_widget_description">Blijf op de hoogte van je nieuwste Federation-meldingen op je startscherm</string>
     <string name="customize_app_icon">App-pictogram aanpassen</string>
     <string name="change_app_icon">App-pictogram wijzigen?</string>
     <string name="change_app_icon_dialog_content">Het kan even duren voordat het nieuwe pictogram wordt weergegeven.</string>
@@ -193,7 +193,7 @@
     <string name="two_icons_info">Als een ander pictogram dan het standaardpictogram is geselecteerd, worden er twee pictogrammen weergegeven in je app-overzicht.</string>
     <string name="current_account">Huidige gebruikersaccount:</string>
     <string name="other_accounts">Andere gebruikersaccounts:</string>
-    <string name="add_pixelfed_account">Pixelfed-gebruikersaccount toevoegen</string>
+    <string name="add_federation_account">Federation-gebruikersaccount toevoegen</string>
     <string name="download_image">Download afbeelding</string>
     <string name="profile">Profiel</string>
     <string name="alerts">Postvak in</string>

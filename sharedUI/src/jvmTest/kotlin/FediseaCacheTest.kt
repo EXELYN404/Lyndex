@@ -17,10 +17,10 @@ class FediseaCacheTest {
         .build()
     private val cache = FediseaCache(database.fediseaDao())
 
-    private val software = FediseaSoftware(identifier = "pixelfed", name = "Pixelfed", totalUsers = 5)
+    private val software = FediseaSoftware(identifier = "federation", name = "Federation", totalUsers = 5)
     private val server = FediseaInstance(
-        domain = "pixelfed.social",
-        software = "pixelfed",
+        domain = "federation.social",
+        software = "federation",
         version = "1.0",
         openRegistration = true,
         localComments = 3
@@ -31,28 +31,28 @@ class FediseaCacheTest {
 
     @Test
     fun returnsSavedEntriesIgnoringCase() = runBlocking {
-        cache.saveSoftware("Pixelfed", software)
-        cache.saveServer("Pixelfed.Social", server)
+        cache.saveSoftware("Federation", software)
+        cache.saveServer("Federation.Social", server)
 
-        assertEquals(software, cache.getSoftware("pixelfed"))
-        assertEquals(server, cache.getServer("pixelfed.social"))
+        assertEquals(software, cache.getSoftware("federation"))
+        assertEquals(server, cache.getServer("federation.social"))
     }
 
     @Test
     fun ignoresExpiredEntries() = runBlocking {
-        database.fediseaDao().saveSoftware(CachedSoftware("pixelfed", cachedAt = 0, software))
+        database.fediseaDao().saveSoftware(CachedSoftware("federation", cachedAt = 0, software))
 
-        assertNull(cache.getSoftware("pixelfed"))
+        assertNull(cache.getSoftware("federation"))
     }
 
     @Test
     fun clearCacheRemovesEverything() = runBlocking {
-        cache.saveSoftware("pixelfed", software)
-        cache.saveServer("pixelfed.social", server)
+        cache.saveSoftware("federation", software)
+        cache.saveServer("federation.social", server)
 
         cache.clearCache()
 
-        assertNull(cache.getSoftware("pixelfed"))
-        assertNull(cache.getServer("pixelfed.social"))
+        assertNull(cache.getSoftware("federation"))
+        assertNull(cache.getServer("federation.social"))
     }
 }

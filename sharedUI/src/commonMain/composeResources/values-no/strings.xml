@@ -57,7 +57,7 @@
     <string name="follows_you">Følger deg</string>
     <string name="current_account">Current Account:</string>
     <string name="other_accounts">Other Accounts:</string>
-    <string name="add_pixelfed_account">Add Pixelfed account</string>
+    <string name="add_federation_account">Add Federation account</string>
     <string name="are_you_sure_you_want_to_remove_this_account">Er du sikker på at du vil fjerne denne profilen?</string>
     <string name="remove_account">Fjern profil?</string>
     <string name="followed_hashtags">Fulgte emneknagger</string>
@@ -234,7 +234,7 @@
     <string name="view_more">se mer</string>
     <string name="delete_reply">Slett svar</string>
     <string name="post">Publiser</string>
-    <string name="pixelfed_description">Pixelfed er et nettverk for å dele foto og bilder på Allheimen med et foto-orientert brukergrensesnitt som omfatter album, filter, øyeblikk med mer.</string>
+    <string name="federation_description">Federation er et nettverk for å dele foto og bilder på Allheimen med et foto-orientert brukergrensesnitt som omfatter album, filter, øyeblikk med mer.</string>
     <string name="mastodon_description">Mastodon er en gratis mikrobloggeplattform basert på åpen kildekode</string>
     <string name="peertube_description">Peertube er et verktøy for å dele videoer på nett, og er utviklet av Framasoft som er et fransk ikke-kommersielt selskap.</string>
     <string name="what_makes_a_post_trend">Hva gjør at et innlegg trender?</string>
@@ -264,7 +264,7 @@
     <string name="no_trending_hashtags">Ingen trendende tagger</string>
     <string name="no_trending_posts">Ingen trendende innlegg</string>
     <string name="new_direct_message">Ny Direkte Melding</string>
-    <string name="direct_messages_encryption_description">Direktemeldinger på Pixelfed er ikke ende-til-ende kryptert. Vær forsiktig med hva du deler.</string>
+    <string name="direct_messages_encryption_description">Direktemeldinger på Federation er ikke ende-til-ende kryptert. Vær forsiktig med hva du deler.</string>
     <string name="rate_us">Vurder oss</string>
     <string name="share_this_collection">Del denne samlingen</string>
     <string name="muted">dempet</string>

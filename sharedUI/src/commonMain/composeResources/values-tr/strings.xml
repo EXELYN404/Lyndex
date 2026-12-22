@@ -133,7 +133,7 @@
     <string name="delete_reply">Yanıtı sil</string>
     <string name="reply">Yanıtla</string>
     <string name="post">Gönderi</string>
-    <string name="pixelfed_description">Pixelfed, Fediverse üzerinde albümler, filtreler, anlar vb. özellikler içeren, fotoğraf odaklı bir arayüze sahip fotoğraf ve görsel paylaşım ağıdır.</string>
+    <string name="federation_description">Federation, Fediverse üzerinde albümler, filtreler, anlar vb. özellikler içeren, fotoğraf odaklı bir arayüze sahip fotoğraf ve görsel paylaşım ağıdır.</string>
     <string name="mastodon_description">Mastodon, ücretsiz ve açık kaynaklı bir mikroblog platformudur</string>
     <string name="peertube_description">PeerTube, Fransız kâr amacı gütmeyen kuruluş Framasoft tarafından geliştirilen, çevrimiçi videoları paylaşmaya yarayan bir araçtır.</string>
     <string name="lemmy_description">Lemmy, kendi sunucunuzda barındırılabilen bir sosyal bağlantı toplama ve tartışma platformudur. Tamamen ücretsiz ve açıktır, hiçbir şirket tarafından kontrol edilmez. Yani reklam, takip veya gizli algoritma yoktur. İçerikler topluluklar halinde düzenlenir; böylece ilgilendiğiniz konulara kolayca abone olabilir, diğerlerini yok sayabilirsiniz. Oylama, en ilginç içeriklerin en üste çıkmasını sağlar.</string>
@@ -175,7 +175,7 @@
     <string name="select_recipient">Alıcı seç</string>
     <string name="new_direct_message">Yeni Doğrudan Mesaj</string>
     <string name="warning">Uyarı</string>
-    <string name="direct_messages_encryption_description">"Pixelfed üzerindeki doğrudan mesajlar uçtan uca şifreli değildir. Hassas verileri paylaşırken dikkatli olun. "</string>
+    <string name="direct_messages_encryption_description">"Federation üzerindeki doğrudan mesajlar uçtan uca şifreli değildir. Hassas verileri paylaşırken dikkatli olun. "</string>
     <string name="confirm">Onayla</string>
     <string name="beginning_of_chat_note">Bu, bu kullanıcıyla sohbetinizin başlangıcıdır. Saygılı olmayı unutmayın.</string>
     <string name="rate_us">Bizi değerlendirin</string>
@@ -185,7 +185,7 @@
     <string name="share_this_collection">Bu koleksiyonu paylaş</string>
     <string name="by">%1$s tarafından</string>
     <string name="new_collection">Yeni Koleksiyon</string>
-    <string name="collection_create_not_supported_explanation">Koleksiyon oluşturma henüz Pixelfed API tarafından desteklenmiyor, ancak yeni bir koleksiyon Pixelfed web uygulamasında oluşturulabilir:</string>
+    <string name="collection_create_not_supported_explanation">Koleksiyon oluşturma henüz Federation API tarafından desteklenmiyor, ancak yeni bir koleksiyon Federation web uygulamasında oluşturulabilir:</string>
     <string name="new_">Yeni</string>
     <string name="collections">Koleksiyonlar</string>
     <string name="follows_you">Sizi takip ediyor</string>
@@ -196,7 +196,7 @@
     <string name="likes_">Beğeniler</string>
     <string name="reposts">Yeniden Paylaşımlar</string>
     <string name="edit_post">Bu gönderiyi düzenle</string>
-    <string name="notification_widget_description">Pixelfed bildirimlerinizi doğrudan ana ekranınızdan takip edin</string>
+    <string name="notification_widget_description">Federation bildirimlerinizi doğrudan ana ekranınızdan takip edin</string>
     <string name="customize_app_icon">Uygulama simgesini özelleştir</string>
     <string name="change_app_icon">Uygulama simgesi değiştirilsin mi?</string>
     <string name="change_app_icon_dialog_content">Yeni simgenin görünmesi biraz zaman alabilir.</string>
@@ -206,7 +206,7 @@
     <string name="two_icons_info">Varsayılan simge dışında bir simge seçilirse, uygulama çekmecenizde iki simge görüntülenir.</string>
     <string name="current_account">Geçerli Profil:</string>
     <string name="other_accounts">Diğer Profiller:</string>
-    <string name="add_pixelfed_account">Pixelfed profili ekle</string>
+    <string name="add_federation_account">Federation profili ekle</string>
     <string name="download_image">Görseli indir</string>
     <string name="profile">Profil</string>
     <string name="alerts">Gelen Kutusu</string>

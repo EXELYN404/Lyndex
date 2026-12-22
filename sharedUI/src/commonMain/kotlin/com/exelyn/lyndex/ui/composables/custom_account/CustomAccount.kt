@@ -29,7 +29,6 @@ import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Relationship
 import com.exelyn.lyndex.ui.composables.widgets.FollowButton
-import com.exelyn.lyndex.ui.composables.widgets.PlatformIcon
 import com.exelyn.lyndex.ui.navigation.AppNavigator
 import com.exelyn.lyndex.ui.navigation.Destination
 import com.exelyn.lyndex.utils.StringFormat
@@ -119,7 +118,6 @@ fun AccountListItem(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                PlatformIcon(account)
             }
         },
         content = {
@@ -278,7 +276,6 @@ private fun AccountRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                PlatformIcon(account)
             }
         }
 

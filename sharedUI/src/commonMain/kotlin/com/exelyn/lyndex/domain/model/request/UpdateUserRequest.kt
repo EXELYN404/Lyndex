@@ -1,8 +1,8 @@
 package com.exelyn.lyndex.domain.model.request
 
-import com.exelyn.lyndex.domain.service.pixelfed.model.request.PixelfedUpdateUserRequest
-import com.exelyn.lyndex.domain.service.vernissage.model.request.VernissageUpdateFieldRequest
-import com.exelyn.lyndex.domain.service.vernissage.model.request.VernissageUpdateUserRequest
+import com.exelyn.lyndex.domain.service.federation.model.request.FederationUpdateUserRequest
+import com.exelyn.lyndex.domain.service.atelier.model.request.AtelierUpdateFieldRequest
+import com.exelyn.lyndex.domain.service.atelier.model.request.AtelierUpdateUserRequest
 
 data class UpdateUserRequest(
     val displayName: String? = null,
@@ -23,8 +23,8 @@ data class UpdateFieldRequest(
     val isVerified: Boolean? = null
 )
 
-fun UpdateUserRequest.toPixelfed(): PixelfedUpdateUserRequest {
-    return PixelfedUpdateUserRequest(
+fun UpdateUserRequest.toFederation(): FederationUpdateUserRequest {
+    return FederationUpdateUserRequest(
         displayName = this.displayName,
         note = this.note,
         website = this.website,
@@ -32,8 +32,8 @@ fun UpdateUserRequest.toPixelfed(): PixelfedUpdateUserRequest {
     )
 }
 
-fun UpdateFieldRequest.toVernissage(): VernissageUpdateFieldRequest {
-    return VernissageUpdateFieldRequest(
+fun UpdateFieldRequest.toAtelier(): AtelierUpdateFieldRequest {
+    return AtelierUpdateFieldRequest(
         id = this.id,
         key = this.key,
         value = this.value,
@@ -42,13 +42,13 @@ fun UpdateFieldRequest.toVernissage(): VernissageUpdateFieldRequest {
     )
 }
 
-fun UpdateUserRequest.toVernissage(): VernissageUpdateUserRequest {
-    return VernissageUpdateUserRequest(
+fun UpdateUserRequest.toAtelier(): AtelierUpdateUserRequest {
+    return AtelierUpdateUserRequest(
         name = this.displayName,
         bio = this.note,
         manuallyApprovesFollowers = this.manuallyAcceptNewFollowers,
         includeProfilePageInSearchEngines = this.includeProfilePageInSearchEngines,
         includePublicPostsInSearchEngines = this.includePublicPostsInSearchEngines,
-        fields = this.fields.map { it.toVernissage() }
+        fields = this.fields.map { it.toAtelier() }
     )
 }

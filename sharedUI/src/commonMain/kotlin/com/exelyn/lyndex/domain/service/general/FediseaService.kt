@@ -4,7 +4,7 @@ import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.FediseaInstance
 import com.exelyn.lyndex.domain.model.FediseaServersResponse
 import com.exelyn.lyndex.domain.model.FediseaSoftware
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.utils.loadResource
 import dev.zacsweers.metro.Inject
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 @Inject
 @SingleIn(AppScope::class)
 class FediseaService(
-    private val api: PixelfedApi,
+    private val api: FederationApi,
     private val cache: FediseaCache
 ) {
 
@@ -35,7 +35,7 @@ class FediseaService(
         backendType: BackendType,
         limit: Int
     ): Flow<Resource<FediseaServersResponse>> = loadResource {
-        val softwareName = if (backendType == BackendType.PIXELFED) "pixelfed" else "Vernissage"
+        val softwareName = if (backendType == BackendType.FEDERATION) "federation" else "Atelier"
         api.getOpenServers(search, software = softwareName, size = limit)
     }
 }

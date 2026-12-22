@@ -45,18 +45,18 @@ const now = Date.now();
 const ago = (minutes) => new Date(now - minutes * 60000).toISOString();
 
 const ACCOUNTS = {
-  nova: { id: "a1", username: "nova", display_name: "Nova Hart", avatar: "", note: "", followers_count: 4821, following_count: 312, bot: false },
-  kai: { id: "a2", username: "kai", display_name: "Kai Moreno", avatar: "", note: "", followers_count: 2190, following_count: 180, bot: false },
-  mira: { id: "a3", username: "mira", display_name: "Mira Sol", avatar: "", note: "", followers_count: 8904, following_count: 421, bot: false },
-  theo: { id: "a4", username: "theo", display_name: "Theo Lind", avatar: "", note: "", followers_count: 1560, following_count: 96, bot: false },
-  june: { id: "a5", username: "june", display_name: "June Park", avatar: "", note: "", followers_count: 3320, following_count: 240, bot: false },
+  nova: { id: "a1", username: "nova", avatar: "assets/avatars/nova.webp", display_name: "Nova Hart", note: "", followers_count: 4821, following_count: 312, bot: false },
+  kai: { id: "a2", username: "kai", avatar: "assets/avatars/kai.webp", display_name: "Kai Moreno", note: "", followers_count: 2190, following_count: 180, bot: false },
+  mira: { id: "a3", username: "mira", avatar: "assets/avatars/mira.webp", display_name: "Mira Sol", note: "", followers_count: 8904, following_count: 421, bot: false },
+  theo: { id: "a4", username: "theo", avatar: "assets/avatars/theo.webp", display_name: "Theo Lind", note: "", followers_count: 1560, following_count: 96, bot: false },
+  june: { id: "a5", username: "june", avatar: "assets/avatars/june.webp", display_name: "June Park", note: "", followers_count: 3320, following_count: 240, bot: false },
 };
 
 const RAW_ME = {
   id: "me",
   username: "ariavale",
   display_name: "Aria Vale",
-  avatar: "",
+  avatar: "assets/avatars/aria.webp",
   note: "Visual designer chasing light and grain. #film #design #landscape",
   followers_count: 1284,
   following_count: 231,
@@ -65,19 +65,19 @@ const RAW_ME = {
 
 const RAW_POSTS = [
   { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [
-    { id: "m1a", type: "image", url: "", description: "Ridge at golden hour" },
-    { id: "m1b", type: "image", url: "", description: "Pine shadow" },
-    { id: "m1c", type: "image", url: "", description: "Valley haze" },
+    { id: "m1a", type: "image", url: "assets/media/01.webp", description: "Ridge at golden hour" },
+    { id: "m1b", type: "image", url: "assets/media/02.webp", description: "Pine shadow" },
+    { id: "m1c", type: "image", url: "assets/media/03.webp", description: "Valley haze" },
   ], favourites_count: 248, reblogs_count: 18, replies_count: 12, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
-  { id: "p2", created_at: ago(96), content: "The new zine is out — 24 pages of night photography and quiet streets. #photography #zine", account: ACCOUNTS.kai, media_attachments: [{ id: "m2", type: "image", url: "", description: "Night street" }], favourites_count: 132, reblogs_count: 9, replies_count: 6, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p2", created_at: ago(96), content: "The new zine is out — 24 pages of night photography and quiet streets. #photography #zine", account: ACCOUNTS.kai, media_attachments: [{ id: "m2", type: "image", url: "assets/media/04.webp", description: "Night street" }], favourites_count: 132, reblogs_count: 9, replies_count: 6, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p3", created_at: ago(150), content: "Studio light tests with @theo. Which crop do you prefer? #portrait #studio", account: ACCOUNTS.mira, media_attachments: [
-    { id: "m3a", type: "image", url: "", description: "Studio portrait" },
-    { id: "m3b", type: "image", url: "", description: "Contact sheet" },
+    { id: "m3a", type: "image", url: "assets/media/05.webp", description: "Studio portrait" },
+    { id: "m3b", type: "image", url: "assets/media/06.webp", description: "Contact sheet" },
   ], favourites_count: 512, reblogs_count: 41, replies_count: 33, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
-  { id: "p4", created_at: ago(260), content: "Morning fog over the harbour. No edits, just a long exposure. #landscape #analog", account: ACCOUNTS.theo, media_attachments: [{ id: "m4", type: "image", url: "", description: "Foggy harbour" }], favourites_count: 187, reblogs_count: 12, replies_count: 8, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p4", created_at: ago(260), content: "Morning fog over the harbour. No edits, just a long exposure. #landscape #analog", account: ACCOUNTS.theo, media_attachments: [{ id: "m4", type: "image", url: "assets/media/07.webp", description: "Foggy harbour" }], favourites_count: 187, reblogs_count: 12, replies_count: 8, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p5", created_at: ago(410), content: "Ceramics and cyanotypes from the weekend workshop. #cyanotype #handmade", account: ACCOUNTS.june, media_attachments: [
-    { id: "m5a", type: "image", url: "", description: "Cyanotype prints" },
-    { id: "m5b", type: "image", url: "", description: "Ceramics shelf" },
+    { id: "m5a", type: "image", url: "assets/media/08.webp", description: "Cyanotype prints" },
+    { id: "m5b", type: "image", url: "assets/media/09.webp", description: "Ceramics shelf" },
   ], favourites_count: 305, reblogs_count: 27, replies_count: 15, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
 ];
 
@@ -225,6 +225,9 @@ function avatarEl(account, size) {
   const name = account?.displayName || account?.username || "?";
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
   const [a, b] = gradFor(account?.username || account?.id || name);
+  if (account?.avatar) {
+    return `<img class="avatar avatar-img" src="${esc(account.avatar)}" alt="" loading="lazy" style="width:${size}px;height:${size}px">`;
+  }
   return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.max(9, Math.round(size * 0.36))}px;--a:${a};--b:${b}">${esc(initials)}</div>`;
 }
 
@@ -285,6 +288,7 @@ function postCard(post, index) {
   const commentCount = Math.max(post.replies, state.comments[post.id]?.length || 0);
   const media = mediaCount
     ? `<div class="media art-${(index % 6) + 1}" data-post="${post.id}" role="button" tabindex="0" aria-label="Open post">
+        ${post.media[0].url ? `<img class="media-img" src="${esc(post.media[0].url)}" alt="${esc(post.media[0].description || "Photo")}" loading="lazy">` : ""}
         <span class="tag">${esc(post.media[0].description || "Photo")}</span>
         <span class="media-alt">ALT</span>
         ${mediaCount > 1 ? `<span class="media-count">1 / ${mediaCount}</span><span class="media-dots">${post.media.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</span>` : ""}
@@ -353,7 +357,7 @@ function exploreScreen() {
     <div class="section"><div class="input">${icon("search")}<input id="explore-search" placeholder="Search people or captions" value="${esc(state.search)}" spellcheck="false"></div></div>
     <div class="section"><div class="section-title"><h3>Trending tags</h3><span class="link">See all</span></div><div class="hchips">${tags.map((t) => `<button class="chip" data-action="toast:#${t}">#${t}</button>`).join("") || `<span class="faint">No tags match.</span>`}</div></div>
     <div class="section"><div class="section-title"><h3>Editors' choice</h3><span class="link">See all</span></div></div>
-    <div class="explore-grid">${Array.from({ length: 6 }, (_, i) => `<div class="tile art-${i + 1}"></div>`).join("")}</div>
+    <div class="explore-grid">${Array.from({ length: 6 }, (_, i) => `<div class="tile art-${i + 1}"><img src="assets/media/${String(i + 10).padStart(2, "0")}.webp" alt="" loading="lazy"></div>`).join("")}</div>
     <div class="section"><div class="section-title"><h3>Trending profiles</h3></div>${profiles.map((p) => profileRow(p)).join("") || `<span class="faint">No profiles match.</span>`}</div>`;
 }
 
@@ -373,7 +377,7 @@ function notifRow(n) {
   return `<button class="notif ${n.unread ? "unread" : ""}" data-action="${n.post ? `open-post:${n.post}` : "toast:Profile"}">
     <div class="notif-avatar">${avatarEl(n.account, 44)}<span class="notif-badge">${icon(notifIcon(n.type))}</span></div>
     <div class="notif-body"><div class="notif-text"><b>${esc(n.account.displayName)}</b> ${esc(n.text)}</div><div class="notif-time">${timeAgo(n.time)}</div></div>
-    ${n.post ? `<div class="notif-thumb art-${Number(n.post.slice(1)) % 6 || 1}"></div>` : ""}
+    ${n.post ? `<div class="notif-thumb art-${Number(n.post.slice(1)) % 6 || 1}"><img src="assets/media/${String(((Number(n.post.slice(1)) - 1) % 9) + 1).padStart(2, "0")}.webp" alt="" loading="lazy"></div>` : ""}
     ${n.unread ? `<span class="unread-dot"></span>` : ""}
   </button>`;
 }
@@ -416,6 +420,7 @@ function postScreen() {
         <button class="btn small ghost" data-action="follow:${esc(post.account.username)}">${state.following.has(post.account.username) ? "Following" : "Follow"}</button>
       </div>
       <div class="media art-${(index % 6) + 1} detail-media" data-post="${post.id}">
+        ${post.media[0]?.url ? `<img class="media-img" src="${esc(post.media[0].url)}" alt="${esc(post.media[0].description || "Photo")}" loading="lazy">` : ""}
         <span class="tag">${esc(post.media[0]?.description || "Photo")}</span>
         <span class="media-alt">ALT</span>
         ${post.media.length > 1 ? `<span class="media-count">1 / ${post.media.length}</span>` : ""}
@@ -441,8 +446,8 @@ function postScreen() {
 function uploadScreen() {
   return `${topbar({ back: true, title: "New post", actions: `<button class="btn small primary" data-action="publish">Publish</button>` })}
     <div class="editor">
-      <div class="preview-art art-${state.mediaIndex + 1}"><span class="tag">${esc(state.alt || "Cover photo")}</span></div>
-      <div class="thumbs">${Array.from({ length: 6 }, (_, i) => `<button class="thumb art-${i + 1} ${state.mediaIndex === i ? "selected" : ""}" data-action="media:${i}" aria-label="Photo ${i + 1}"></button>`).join("")}<button class="thumb add" data-action="toast:Add from files">${icon("plus")}</button></div>
+      <div class="preview-art art-${state.mediaIndex + 1}"><img src="assets/media/${String(state.mediaIndex + 1).padStart(2, "0")}.webp" alt="${esc(state.alt || "Cover photo")}" loading="lazy"><span class="tag">${esc(state.alt || "Cover photo")}</span></div>
+      <div class="thumbs">${Array.from({ length: 6 }, (_, i) => `<button class="thumb art-${i + 1} ${state.mediaIndex === i ? "selected" : ""}" data-action="media:${i}" aria-label="Photo ${i + 1}"><img src="assets/media/${String(i + 1).padStart(2, "0")}.webp" alt="" loading="lazy"></button>`).join("")}<button class="thumb add" data-action="toast:Add from files">${icon("plus")}</button></div>
       <div class="caption-area">
         <textarea id="caption" maxlength="500" placeholder="Write a caption…">${esc(state.caption)}</textarea>
         <div class="row"><span id="count">${state.caption.length} / 500</span><span>#hashtags</span></div>
@@ -539,7 +544,7 @@ function aboutScreen() {
         ${navRow("image", "Third-party licenses", "", "toast:Open source licenses")}
       </div>
     </div>
-    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. Original copyright notices from the GPLv3-licensed Pixelix project are preserved in the LICENSE file.</div>
+    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. Original copyright notices from the GPLv3-licensed upstream project are preserved in the NOTICE file.</div>
     <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
 }
 
@@ -548,7 +553,7 @@ const HIGHLIGHTS = [["Film", "art-1"], ["Zines", "art-2"], ["Studio", "art-3"], 
 function profileGrid() {
   const count = state.profileTab === "posts" ? 9 : state.profileTab === "media" ? 6 : 4;
   const offset = state.profileTab === "likes" ? 2 : 0;
-  return Array.from({ length: count }, (_, i) => `<div class="tile art-${((i + offset) % 6) + 1}">${state.profileTab === "likes" ? `<span class="tile-heart">${icon("heartFilled")}</span>` : ""}</div>`).join("");
+  return Array.from({ length: count }, (_, i) => `<div class="tile art-${((i + offset) % 6) + 1}"><img src="assets/media/${String(((i + offset) % 12) + 1).padStart(2, "0")}.webp" alt="" loading="lazy">${state.profileTab === "likes" ? `<span class="tile-heart">${icon("heartFilled")}</span>` : ""}</div>`).join("");
 }
 
 function profileScreen() {
@@ -571,7 +576,7 @@ const SCREENS = { login: loginScreen, home: homeScreen, notifications: notificat
 /* ------------------------------------------------------------------- nav */
 function bottomNav() {
   if (!NAV_SCREENS.includes(state.screen)) return "";
-  const items = [["home", "Home", "home"], ["explore", "Explore", "search"], ["upload", "Upload", "plus"], ["messages", "Messages", "mail"], ["profile", "Profile", "user"]];
+  const items = [["home", "Home", "home"], ["explore", "Explore", "search"], ["upload", "Create", "plus"], ["messages", "Inbox", "mail"], ["profile", "You", "user"]];
   const unread = C.unreadTotal(state.conversations);
   return items.map(([key, label, ico]) => `<button class="navitem ${state.screen === key ? "active" : ""}" data-action="go:${key}">${icon(ico)}<span>${label}</span>${key === "messages" && unread ? `<span class="badge">${unread}</span>` : ""}</button>`).join("");
 }
@@ -591,7 +596,7 @@ function panel() {
       <div class="panel-note" style="margin-top:10px">Feed parsing, Lyndex model mapping, API requests, caching and DMs run in compiled <b>.lyn</b> modules. The UI only renders what the core returns.</div>
     </div>
     <div class="panel-card"><h2>Brand · Monochrome</h2><div class="swatches"><div class="swatch" style="background:#0a0a0a;color:#f5f5f7"><span>Obsidian</span></div><div class="swatch" style="background:#3a3a3c;color:#f5f5f7"><span>Graphite</span></div><div class="swatch" style="background:#a1a1a6;color:#0a0a0a"><span>Silver</span></div><div class="swatch" style="background:#f5f5f7;color:#0a0a0a"><span>Porcelain</span></div></div></div>
-    <div class="panel-note">UI preview only — no production APK is built in this phase. Lyndex uses one account system and one backend; users never choose a server. All donation, tip-jar and sponsorship features have been removed. About shows Lyndex by Exelyn Research with the GPLv3 notice retained.</div>`;
+    <div class="panel-note">UI preview only — no production APK is built in this phase. Lyndex uses one account system and one backend; users never choose a server. About shows Lyndex by Exelyn Research with the GPLv3 notice retained.</div>`;
 }
 
 /* ---------------------------------------------------------------- render */

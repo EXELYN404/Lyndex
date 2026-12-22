@@ -17,9 +17,9 @@ import com.exelyn.lyndex.domain.model.RelatedHashtag
 import com.exelyn.lyndex.domain.model.Search
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.lyndex.LyndexExploreService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedExploreService
+import com.exelyn.lyndex.domain.service.federation.FederationExploreService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissageExploreService
+import com.exelyn.lyndex.domain.service.atelier.AtelierExploreService
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -73,16 +73,16 @@ interface ExploreService {
 @SingleIn(AppScope::class)
 class ExploreServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedExploreService,
-    private val vernissage: VernissageExploreService,
+    private val federation: FederationExploreService,
+    private val atelier: AtelierExploreService,
     private val lyndex: LyndexExploreService
 ) : ExploreService {
 
     private val current: ExploreService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
 
     override fun getTrendingAccounts(range: TrendingRange, maxId: String?): Flow<Resource<PaginatedResponse<Account>>> = current.getTrendingAccounts(range, maxId)

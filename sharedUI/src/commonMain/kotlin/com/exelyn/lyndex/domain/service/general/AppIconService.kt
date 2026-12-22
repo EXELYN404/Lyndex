@@ -1,7 +1,7 @@
 package com.exelyn.lyndex.domain.service.general
 
 import com.exelyn.lyndex.di.AppScope
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAppIconService
+import com.exelyn.lyndex.domain.service.federation.FederationAppIconService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.StateFlow
@@ -25,14 +25,14 @@ interface AppIconManager {
 @SingleIn(AppScope::class)
 class AppIconServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedAppIconService,
-    //private val vernissage: VernissageTimelineService
+    private val federation: FederationAppIconService,
+    //private val atelier: AtelierTimelineService
 ) : AppIconService {
 
     private val current: AppIconService
         get() = when (session.backendType) {
-            // BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            // BackendType.ATELIER -> atelier
+            else -> federation
         }
     override val icons: List<DrawableResource> = current.icons
     override val currentIcon: StateFlow<DrawableResource> = current.currentIcon

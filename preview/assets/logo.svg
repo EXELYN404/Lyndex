@@ -1,7 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lyndex">
-  <rect width="64" height="64" rx="16" fill="#0a0a0a"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5"/>
-  <path d="M20 14 L28 14 L28 40 L46 40 L46 48 L20 48 Z" fill="#f5f5f7"/>
-  <path d="M28 14 L38 14 L28 24 Z" fill="#8e8e93"/>
-  <path d="M28 28 L38 28 L28 38 Z" fill="#c7c7cc"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Lyndex">
+  <defs>
+    <radialGradient id="bg" cx="28%" cy="14%" r="96%">
+      <stop offset="0" stop-color="#2b2b31"/>
+      <stop offset="0.44" stop-color="#111114"/>
+      <stop offset="1" stop-color="#050506"/>
+    </radialGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.42" stop-color="#efeff2"/>
+      <stop offset="0.78" stop-color="#c9c9cf"/>
+      <stop offset="1" stop-color="#9c9ca4"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="1" y2="0.7">
+      <stop offset="0" stop-color="#fafafa"/>
+      <stop offset="0.55" stop-color="#dedee3"/>
+      <stop offset="1" stop-color="#b4b4bc"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#b9b9c1"/>
+      <stop offset="1" stop-color="#77777f"/>
+    </linearGradient>
+    <linearGradient id="seam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="28" stdDeviation="34" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="60"/>
+    </filter>
+    <clipPath id="squircle">
+      <rect width="1024" height="1024" rx="232"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <ellipse cx="350" cy="220" rx="430" ry="300" fill="#ffffff" opacity="0.10" filter="url(#glow)"/>
+    <ellipse cx="760" cy="850" rx="330" ry="260" fill="#000000" opacity="0.45" filter="url(#glow)"/>
+    <path d="M-40 790 C210 600 330 720 520 560 C690 416 830 470 1080 250" fill="none" stroke="#ffffff" stroke-opacity="0.055" stroke-width="2"/>
+    <path d="M-20 850 C230 660 360 780 560 610 C730 466 870 520 1090 320" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1.5"/>
+
+    <g filter="url(#lift)">
+      <path d="M316 246 H482 V628 H746 V792 H316 Z" fill="url(#stem)"/>
+      <path d="M316 628 H746 V792 H316 Z" fill="url(#foot)"/>
+      <path d="M482 246 H602 L482 366 Z" fill="url(#bevel)"/>
+      <path d="M482 628 L570 628 L482 716 Z" fill="#0b0b0d" opacity="0.62"/>
+      <path d="M482 246 V628 H746" fill="none" stroke="url(#seam)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M316 246 V792 H746" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+
+    <path d="M334 270 H454 V330 L334 452 Z" fill="#ffffff" opacity="0.08"/>
+    <rect x="17" y="17" width="990" height="990" rx="219" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+    <rect x="31" y="31" width="962" height="962" rx="207" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="2"/>
+  </g>
 </svg>

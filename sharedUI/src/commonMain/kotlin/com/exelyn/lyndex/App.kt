@@ -72,7 +72,6 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.di.LocalAppComponent
 import com.exelyn.lyndex.ui.composables.profile.own_profile.AccountSwitchBottomSheet
 import com.exelyn.lyndex.ui.composables.settings.preferences.prefs.PreferencesComposable
-import com.exelyn.lyndex.ui.composables.widgets.LocalServerPlatforms
 import com.exelyn.lyndex.ui.composables.widgets.ReverseModalNavigationDrawer
 import com.exelyn.lyndex.ui.events.GlobalNavigationEvent
 import com.exelyn.lyndex.ui.navigation.AppNavigator
@@ -146,14 +145,8 @@ fun App(
         }
     }
 
-    LaunchedEffect(Unit) {
-        appComponent.serverPlatformService.load()
-    }
-    val serverPlatforms by appComponent.serverPlatformService.platforms.collectAsState()
-
     CompositionLocalProvider(
         LocalAppComponent provides appComponent,
-        LocalServerPlatforms provides serverPlatforms,
         LocalMetroViewModelFactory provides appComponent.metroViewModelFactory
     ) {
         LyndexTheme {

@@ -119,7 +119,7 @@
     <string name="delete_reply">Excluir resposta</string>
     <string name="reply">Responder</string>
     <string name="post">Postagem</string>
-    <string name="pixelfed_description">Pixelfed é uma rede de compartilhamento de fotos e imagens no Fediverse com uma interface voltada para foto, que inclui álbuns, filtros, momentos, etc.</string>
+    <string name="federation_description">Federation é uma rede de compartilhamento de fotos e imagens no Fediverse com uma interface voltada para foto, que inclui álbuns, filtros, momentos, etc.</string>
     <string name="mastodon_description">Mastodon é uma plataforma gratuita e de código aberto de microblogging</string>
     <string name="peertube_description">O PeerTube é uma ferramenta para compartilhar vídeos on-line desenvolvido por Framasoft, uma organização sem fins lucrativos.</string>
     <string name="lemmy_description">O Lemmy é uma plataforma para socializar e debater. É completamente livre e aberto, e não controlado por qualquer empresa. Isso significa que não há publicidade, rastreamento ou algoritmos secretos. O conteúdo está organizado em comunidades, por isso é fácil se inscrever em tópicos que você tem interesse e ignorar outros. A votação é usada para trazer os itens mais interessantes para o topo.</string>
@@ -156,7 +156,7 @@
     <string name="select_recipient">Selecione o destinatário</string>
     <string name="new_direct_message">Nova mensagem direta</string>
     <string name="warning">Alerta</string>
-    <string name="direct_messages_encryption_description">"Mensagens diretas no Pixelfed não são criptografadas de ponta a ponta. Tome cuidado ao compartilhar dados confidenciais. "</string>
+    <string name="direct_messages_encryption_description">"Mensagens diretas no Federation não são criptografadas de ponta a ponta. Tome cuidado ao compartilhar dados confidenciais. "</string>
     <string name="confirm">Confirmar</string>
     <string name="beginning_of_chat_note">Este é o começo da conversa com este usuário. Não se esqueça de ser respeitoso.</string>
     <string name="rate_us">Avalie-nos</string>
@@ -166,7 +166,7 @@
     <string name="share_this_collection">Compartilhar esta coleção</string>
     <string name="by">Por %1$s</string>
     <string name="new_collection">Nova coleção</string>
-    <string name="collection_create_not_supported_explanation">Criar coleções ainda não é suportado na api pixelfed , mas uma nova coleção pode ser criada no aplicativo web:</string>
+    <string name="collection_create_not_supported_explanation">Criar coleções ainda não é suportado na api federation , mas uma nova coleção pode ser criada no aplicativo web:</string>
     <string name="new_">Novo</string>
     <string name="collections">Coleções</string>
     <string name="follows_you">Segue você</string>
@@ -177,7 +177,7 @@
     <string name="likes_">Curtidas</string>
     <string name="reposts">Compartilhamentos</string>
     <string name="edit_post">Editar esta postagem</string>
-    <string name="notification_widget_description">Mantenha-se atualizado com as últimas notificações do Pixelfed direto na sua tela inicial</string>
+    <string name="notification_widget_description">Mantenha-se atualizado com as últimas notificações do Federation direto na sua tela inicial</string>
     <string name="customize_app_icon">Customizar ícone do app</string>
     <string name="change_app_icon">Alterar ícone do aplicativo?</string>
     <string name="change_app_icon_dialog_content">Pode demorar um pouco até que o novo ícone seja mostrado.</string>
@@ -285,7 +285,7 @@
     <string name="registration">Registro</string>
     <string name="open">aberto</string>
     <string name="closed">fechado</string>
-    <string name="add_pixelfed_account">Adicionar perfil Pixelfed</string>
+    <string name="add_federation_account">Adicionar perfil Federation</string>
     <string name="focus_mode">Modo Foco</string>
     <string name="focus_mode_description">Esconder descrição e botões de reações e de posts.</string>
     <string name="repost_settings">Configurações de compartilhamento</string>

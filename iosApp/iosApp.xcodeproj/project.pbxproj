@@ -431,8 +431,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4FA7X6639Y;
-				ENABLE_PREVIEWS = YES;
+								ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = build/generated/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -461,8 +460,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4FA7X6639Y;
-				ENABLE_PREVIEWS = YES;
+								ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = build/generated/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -486,8 +484,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4FA7X6639Y;
-				GENERATE_INFOPLIST_FILE = NO;
+								GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "build/generated/NotificationServiceExtension-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -513,8 +510,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 4FA7X6639Y;
-				GENERATE_INFOPLIST_FILE = NO;
+								GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "build/generated/NotificationServiceExtension-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (

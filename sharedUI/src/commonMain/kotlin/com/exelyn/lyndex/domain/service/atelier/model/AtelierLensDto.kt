@@ -1,0 +1,21 @@
+package com.exelyn.lyndex.domain.service.atelier.model
+
+import com.exelyn.lyndex.domain.model.Lens
+import com.exelyn.lyndex.domain.service.general.DtoMappable
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class AtelierLensDto(
+    @SerialName("id") val id: String,
+    @SerialName("name") val name: String,
+    @SerialName("amount") val amount: Int
+): DtoMappable<Lens> {
+    override fun toDomain(): Lens {
+        return Lens(
+            id = this.id,
+            name = this.name,
+            amount = this.amount,
+        )
+    }
+}

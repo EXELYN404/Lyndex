@@ -7,11 +7,11 @@ import com.exelyn.lyndex.domain.model.PaginatedResponse
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.PostContext
 import com.exelyn.lyndex.domain.model.ReportResponse
-import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.repository.federation.FederationApi
 import com.exelyn.lyndex.domain.service.lyndex.LyndexPostService
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedPostService
+import com.exelyn.lyndex.domain.service.federation.FederationPostService
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.domain.service.vernissage.VernissagePostService
+import com.exelyn.lyndex.domain.service.atelier.AtelierPostService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
@@ -21,24 +21,24 @@ interface PostService {
     fun getPostById(postId: String): Flow<Resource<Post>>
 
     fun getOwnPosts(
-        maxPostId: String? = null, limit: Int = PixelfedApi.PROFILE_POSTS_LIMIT
+        maxPostId: String? = null, limit: Int = FederationApi.PROFILE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     /**
      * Fetches a paginated list of posts belonging to a specific account.
      *
-     * @param identifier The account identifier. For **Vernissage**, this must be the account's
-     * **username** (e.g., "username"). For **Pixelfed**, this must be the
+     * @param identifier The account identifier. For **Atelier**, this must be the account's
+     * **username** (e.g., "username"). For **Federation**, this must be the
      * unique **account ID** (e.g., "12345").
      * @param maxPostId Optional ID cursor used to fetch the next page of results for pagination.
      * If null, fetches the most recent posts (first page).
      * @param limit The maximum number of posts to retrieve in a single network request.
-     * Defaults to [PixelfedApi.PROFILE_POSTS_LIMIT].
+     * Defaults to [FederationApi.PROFILE_POSTS_LIMIT].
      * @return A [Flow] streaming the [Resource] state, wrapping a [PaginatedResponse]
      * containing the list of domain [Post] objects.
      */
     fun getPostsOfAccount(
-        accountId: String, username: String, maxPostId: String? = null, limit: Int = PixelfedApi.PROFILE_POSTS_LIMIT
+        accountId: String, username: String, maxPostId: String? = null, limit: Int = FederationApi.PROFILE_POSTS_LIMIT
     ): Flow<Resource<PaginatedResponse<Post>>>
 
     fun getLikedPosts(maxId: String? = null): Flow<Resource<PaginatedResponse<Post>>>
@@ -167,16 +167,16 @@ fun List<ReplyNode>.updatePost(nodeId: String, transform: (Post) -> Post): List<
 @SingleIn(AppScope::class)
 class PostServiceDelegate(
     private val session: Session,
-    private val pixelfed: PixelfedPostService,
-    private val vernissage: VernissagePostService,
+    private val federation: FederationPostService,
+    private val atelier: AtelierPostService,
     private val lyndex: LyndexPostService
 ) : PostService {
 
     private val current: PostService
         get() = when (session.backendType.value) {
             BackendType.LYNDEX -> lyndex
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
+            BackendType.ATELIER -> atelier
+            else -> federation
         }
 
     override fun getPostById(postId: String): Flow<Resource<Post>> = current.getPostById(postId)

@@ -132,7 +132,7 @@
     <string name="delete_reply">Видалити відповідь</string>
     <string name="reply">Відповісти</string>
     <string name="post">Опублікувати</string>
-    <string name="pixelfed_description">Pixelfed - це фотографія і мережа обміну картинками на Fediverse з фотоорієнтованим інтерфейсом, який включає альбоми, фільтри, моменти і т.д.</string>
+    <string name="federation_description">Federation - це фотографія і мережа обміну картинками на Fediverse з фотоорієнтованим інтерфейсом, який включає альбоми, фільтри, моменти і т.д.</string>
     <string name="mastodon_description">Mastodon — це безкоштовна та відкрита платформа мікроблогу</string>
     <string name="peertube_description">PeerTube - це інструмент для обміну онлайн-відео, розробленими Framasoft, френчем без прибутку.</string>
     <string name="lemmy_description">Lemmy - це наша спільна агрегація між соціальними зв’язками та дискусійною платформою. Вона абсолютно безкоштовна і відкрита, і не контролюється жодною компанією. Це означає, що немає реклами, відстеження, або секретних алгоритмів. Контент організований у громади, тому легко підписатися на теми, які вас цікавлять і ігнорують інші. Голосування використовується для виведення найцікавіших публікацій на вершину</string>
@@ -174,7 +174,7 @@
     <string name="select_recipient">Виберіть отримувача</string>
     <string name="new_direct_message">Нове приватне повідомлення</string>
     <string name="warning">Увага</string>
-    <string name="direct_messages_encryption_description">"Прямі повідомлення на Pixelfed не є наскрізним шифруванням. Будьте уважні при обміні конфіденційними даними. "</string>
+    <string name="direct_messages_encryption_description">"Прямі повідомлення на Federation не є наскрізним шифруванням. Будьте уважні при обміні конфіденційними даними. "</string>
     <string name="confirm">Підтвердити</string>
     <string name="beginning_of_chat_note">Це початок вашого чату з цим користувачем. Не забудьте бути ставитись з повагою.</string>
     <string name="rate_us">Оцінити додаток</string>
@@ -184,7 +184,7 @@
     <string name="share_this_collection">Поділитися цією колекцією</string>
     <string name="by">Від %1$s</string>
     <string name="new_collection">Нова колекція</string>
-    <string name="collection_create_not_supported_explanation">Створення колекцій ще не підтримується у api, але у веб-додатку для pixelfed може бути створено нову колекцію:</string>
+    <string name="collection_create_not_supported_explanation">Створення колекцій ще не підтримується у api, але у веб-додатку для federation може бути створено нову колекцію:</string>
     <string name="new_">Нова</string>
     <string name="collections">Колекції</string>
     <string name="follows_you">Слідкує за вами</string>
@@ -195,7 +195,7 @@
     <string name="likes_">Подобається</string>
     <string name="reposts">Репости</string>
     <string name="edit_post">Редагувати цей допис</string>
-    <string name="notification_widget_description">Залишайтеся в курсі останніх сповіщень від Pixelfed прямо на вашому робочому столі</string>
+    <string name="notification_widget_description">Залишайтеся в курсі останніх сповіщень від Federation прямо на вашому робочому столі</string>
     <string name="customize_app_icon">Налаштування піктограми програм</string>
     <string name="change_app_icon">Змінити значок застосунку?</string>
     <string name="change_app_icon_dialog_content">Може минути деякий час, доки не з’явиться новий значок.</string>
@@ -205,7 +205,7 @@
     <string name="two_icons_info">Якщо у меню програм буде встановлено іконку, що відрізняється від значка "Типово", у меню додатків буде відображатися дві піктограми.</string>
     <string name="current_account">Поточний обліковий запис</string>
     <string name="other_accounts">Інші облікові записи:</string>
-    <string name="add_pixelfed_account">Додати обліковий запис у Pixelfed</string>
+    <string name="add_federation_account">Додати обліковий запис у Federation</string>
     <string name="download_image">Завантажити зображення</string>
     <string name="profile">Обліковий запис</string>
     <string name="alerts">Вхідні</string>

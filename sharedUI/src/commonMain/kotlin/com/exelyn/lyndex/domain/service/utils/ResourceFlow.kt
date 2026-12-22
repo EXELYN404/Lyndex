@@ -4,8 +4,8 @@ import com.exelyn.lyndex.domain.model.Identifiable
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
 import com.exelyn.lyndex.domain.model.PaginatedResponse
 import com.exelyn.lyndex.domain.service.general.DtoMappable
-import com.exelyn.lyndex.domain.service.vernissage.model.VernissagePagePaginatedResponse
-import com.exelyn.lyndex.domain.service.vernissage.model.VernissagePaginatedResponse
+import com.exelyn.lyndex.domain.service.atelier.model.AtelierPagePaginatedResponse
+import com.exelyn.lyndex.domain.service.atelier.model.AtelierPaginatedResponse
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.flow.Flow
@@ -62,8 +62,8 @@ internal inline fun <reified T: Identifiable> loadPaginatedListResources(
     }
 }
 
-internal inline fun <reified DTO : DtoMappable<DOM>, reified DOM> loadVernissagePaginatedListResources(
-    crossinline call: suspend () -> VernissagePaginatedResponse<DTO>
+internal inline fun <reified DTO : DtoMappable<DOM>, reified DOM> loadAtelierPaginatedListResources(
+    crossinline call: suspend () -> AtelierPaginatedResponse<DTO>
 ): Flow<Resource<PaginatedResponse<DOM>>> = flow {
     emit(Resource.Loading())
     try {
@@ -79,7 +79,7 @@ internal inline fun <reified DTO : DtoMappable<DOM>, reified DOM> loadVernissage
 }
 
 internal inline fun <reified T: Identifiable> loadPagePaginatedListResources(
-    crossinline call: suspend () -> VernissagePagePaginatedResponse<T>
+    crossinline call: suspend () -> AtelierPagePaginatedResponse<T>
 ): Flow<Resource<PagePaginatedResponse<T>>> = flow {
     emit(Resource.Loading())
     try {

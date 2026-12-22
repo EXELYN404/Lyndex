@@ -4,7 +4,7 @@
     <style name="Theme.Lyndex" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/lyndex_splash_background</item>
         <item name="android:windowSplashScreenBackground">@color/lyndex_splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_02_foreground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/lyndex_splash_mark</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/lyndex_splash_background</item>
     </style>
 </resources>

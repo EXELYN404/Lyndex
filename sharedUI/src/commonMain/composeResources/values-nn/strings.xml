@@ -125,7 +125,7 @@
     <string name="delete_reply">Slett svaret</string>
     <string name="reply">Svar</string>
     <string name="post">Innlegg</string>
-    <string name="pixelfed_description">Pixelfed er eit nettverk for å dele fotografi og bilde i Allheimen og har eit foto-orientert grensesnitt som inkluderer album, filter, augeblikk og meir.</string>
+    <string name="federation_description">Federation er eit nettverk for å dele fotografi og bilde i Allheimen og har eit foto-orientert grensesnitt som inkluderer album, filter, augeblikk og meir.</string>
     <string name="mastodon_description">Mastodon er ei gratis plattform for mikroblogging, bygd med open kjeldekode.</string>
     <string name="peertube_description">PeerTube er eit verktøy for å dele videoar på nett. Det er utvikla av Framasoft, ein fransk ideell organisasjon.</string>
     <string name="lemmy_description">Lemmy er ei sjølvdriven sosial plattform for å dele lenker og å diskutere. Det er heilt gratis og opent, uavhengig av noko selskap. Det betyr ingen reklame, sporing eller hemmelege algoritmar. Innhaldet er delt inn i samfunn, så det er lett å abonnere på emna du er interessert i og å ignorere andre. Dei mest interessante innlegga blir framheva gjennom røysting.</string>
@@ -167,7 +167,7 @@
     <string name="select_recipient">Vel mottakar</string>
     <string name="new_direct_message">Ny personleg melding</string>
     <string name="warning">Åtvaring</string>
-    <string name="direct_messages_encryption_description">Personlege meldingar på Pixelfed er ikkje krypterte ende-til-ende. Ver varsam med å dele kjensleg informasjon.</string>
+    <string name="direct_messages_encryption_description">Personlege meldingar på Federation er ikkje krypterte ende-til-ende. Ver varsam med å dele kjensleg informasjon.</string>
     <string name="confirm">Stadfest</string>
     <string name="beginning_of_chat_note">Dette er starten av samtalen med denne brukaren. Hugs å vere høfleg.</string>
     <string name="rate_us">Vurder oss</string>
@@ -177,7 +177,7 @@
     <string name="share_this_collection">Del denne samlinga</string>
     <string name="by">Av %1$s</string>
     <string name="new_collection">Ny samling</string>
-    <string name="collection_create_not_supported_explanation">Det er ikkje mogleg å opprette samlingar frå appen enno, men du kan bruke webapplikasjonen til Pixelfed:</string>
+    <string name="collection_create_not_supported_explanation">Det er ikkje mogleg å opprette samlingar frå appen enno, men du kan bruke webapplikasjonen til Federation:</string>
     <string name="new_">Ny</string>
     <string name="collections">Samlingar</string>
     <string name="follows_you">Følger deg</string>
@@ -188,7 +188,7 @@
     <string name="likes_">Likarklikk</string>
     <string name="reposts">Framhevingar</string>
     <string name="edit_post">Rediger dette innlegget</string>
-    <string name="notification_widget_description">Hald deg oppdatert med dei nyaste varsla frå Pixelfed rett på startskjermen</string>
+    <string name="notification_widget_description">Hald deg oppdatert med dei nyaste varsla frå Federation rett på startskjermen</string>
     <string name="customize_app_icon">Tilpass app-ikonet</string>
     <string name="change_app_icon">Endre ikonet for appen?</string>
     <string name="change_app_icon_dialog_content">Det kan ta ei lita stund før det nye ikonet blir synleg.</string>
@@ -198,7 +198,7 @@
     <string name="two_icons_info">Viss du vel eit anna ikon enn standardikonet vil det bli vist to ikon i app-oversikta di.</string>
     <string name="current_account">Aktiv profil:</string>
     <string name="other_accounts">Andre profilar:</string>
-    <string name="add_pixelfed_account">Legg til ein Pixelfed-profil</string>
+    <string name="add_federation_account">Legg til ein Federation-profil</string>
     <string name="download_image">Last ned bildet</string>
     <string name="profile">Profil</string>
     <string name="alerts">Innboks</string>

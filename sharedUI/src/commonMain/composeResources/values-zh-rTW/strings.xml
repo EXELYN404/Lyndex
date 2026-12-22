@@ -147,7 +147,7 @@
     <string name="select_recipient">選擇接收者</string>
     <string name="new_direct_message">新的Direct訊息</string>
     <string name="warning">警告</string>
-    <string name="direct_messages_encryption_description">"Pixelfed 上的Direct訊息並非端對端加密。分享敏感資料時請務必謹慎。 "</string>
+    <string name="direct_messages_encryption_description">"Federation 上的Direct訊息並非端對端加密。分享敏感資料時請務必謹慎。 "</string>
     <string name="confirm">確認</string>
     <string name="beginning_of_chat_note">您與該用戶的聊天即將開始。請保持禮貌。</string>
     <string name="rate_us">評價我們</string>
@@ -157,7 +157,7 @@
     <string name="share_this_collection">分享這個收藏</string>
     <string name="by">由 %1$s</string>
     <string name="new_collection">新收藏</string>
-    <string name="collection_create_not_supported_explanation">pixelfed api中尚不支援建立收藏，但可以在pixelfed 網頁應用程式中建立新的收藏：</string>
+    <string name="collection_create_not_supported_explanation">federation api中尚不支援建立收藏，但可以在federation 網頁應用程式中建立新的收藏：</string>
     <string name="new_">新</string>
     <string name="collections">收藏</string>
     <string name="follows_you">追蹤了你</string>
@@ -168,7 +168,7 @@
     <string name="likes_">喜歡</string>
     <string name="reposts">轉發</string>
     <string name="edit_post">編輯貼文</string>
-    <string name="notification_widget_description">在主畫面隨時取得Pixelfed的最新通知</string>
+    <string name="notification_widget_description">在主畫面隨時取得Federation的最新通知</string>
     <string name="customize_app_icon">自定義應用圖示</string>
     <string name="change_app_icon">更改應用圖示?</string>
     <string name="change_app_icon_dialog_content">新圖示可能需要一段時間才會顯示</string>
@@ -177,7 +177,7 @@
     <string name="two_icons_info">如果選擇了預設以外的圖示，則應用程式抽屜將有兩個圖示</string>
     <string name="current_account">目前的個人檔案：</string>
     <string name="other_accounts">其他個人檔案：</string>
-    <string name="add_pixelfed_account">新增Pixelfed個人檔案</string>
+    <string name="add_federation_account">新增Federation個人檔案</string>
     <string name="download_image">下載圖片</string>
     <string name="profile">個人檔案</string>
 </resources>
