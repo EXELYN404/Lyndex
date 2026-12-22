@@ -268,7 +268,6 @@ function loginScreen() {
     <div class="auth-form">
       ${fields}
       <button class="btn primary wide" data-action="login">${registering ? "Create account" : "Log in"}</button>
-      ${registering ? "" : `<button class="auth-link" data-action="toast:Password reset link sent">Forgot password?</button>`}
       ${registering ? `<p class="fine" style="margin-top:2px">By creating an account you agree to the Lyndex community rules.</p>` : ""}
     </div>
     <div class="auth-or">or</div>

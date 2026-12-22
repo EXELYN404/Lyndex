@@ -13,8 +13,9 @@ sponsorship features and links have been removed.
 
 This repository is in active development. The core logic layer is being migrated
 from Kotlin to **Lyn**, a small statically-checked language and compiler that
-ships in this repository. The UI layer remains Compose Multiplatform and talks to
-the Lyn core through a bridge.
+ships in this repository. The Compose UI remains the rendering layer. The preview
+runs the compiled Lyn modules through a JavaScript bridge; the native Kotlin JNI
+contract is in place for the next migration stage.
 
 No production APK is built in this phase. UI validation happens through the web
 preview.
