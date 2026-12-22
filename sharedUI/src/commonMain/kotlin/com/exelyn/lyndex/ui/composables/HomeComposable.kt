@@ -42,6 +42,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.exelyn.lyndex.di.LocalAppComponent
+import com.exelyn.lyndex.domain.service.platform.PlatformFeatures
 import com.exelyn.lyndex.ui.composables.contribute.ContributeBottomSheet
 import com.exelyn.lyndex.ui.composables.timelines.global_timeline.GlobalTimelineComposable
 import com.exelyn.lyndex.ui.composables.timelines.home_timeline.HomeTimelineComposable
@@ -56,7 +57,7 @@ import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.add_circle
 import lyndex.app.generated.resources.app_name
-import lyndex.app.generated.resources.feedback
+import lyndex.app.generated.resources.bug
 import lyndex.app.generated.resources.global
 import lyndex.app.generated.resources.global_timeline_explained
 import lyndex.app.generated.resources.home
@@ -94,7 +95,12 @@ fun HomeComposable(
         appComponent.preferences.showNewPostButtonInNavBar
     )
 
-    if (!viewModel.hasRequestedPushPermission) {
+    val capabilities by viewModel.capabilities.collectAsState()
+    if (
+        PlatformFeatures.supportsPushNotifications &&
+        capabilities.general.supportsPushNotifications &&
+        !viewModel.hasRequestedPushPermission
+    ) {
         PushPermissionRequester {
             viewModel.markPushPermissionRequested()
         }
@@ -117,8 +123,8 @@ fun HomeComposable(
                             showContributeSheet = true
                         }) {
                             Icon(
-                                imageVector = vectorResource(Res.drawable.feedback),
-                                contentDescription = "Feedback"
+                                imageVector = vectorResource(Res.drawable.bug),
+                                contentDescription = "Report a bug"
                             )
                         }
 

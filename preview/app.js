@@ -254,6 +254,7 @@ function loginScreen() {
   const registering = state.authMode === "register";
   const fields = registering
     ? `<div class="field"><div class="input">${icon("user")}<input id="register-user" placeholder="Username" autocomplete="username" spellcheck="false"></div></div>
+       <div class="field"><div class="input">${icon("user")}<input id="register-name" placeholder="Display name" autocomplete="name" spellcheck="false"></div></div>
        <div class="field"><div class="input">${icon("mail")}<input id="register-email" type="email" placeholder="Email" autocomplete="email" spellcheck="false"></div></div>
        <div class="field"><div class="input">${icon("lock")}<input id="register-pass" type="password" placeholder="Password" autocomplete="new-password"></div></div>`
     : `<div class="field"><div class="input">${icon("mail")}<input id="login-user" type="email" placeholder="Email" autocomplete="email" spellcheck="false"></div></div>
@@ -268,6 +269,7 @@ function loginScreen() {
       ${fields}
       <button class="btn primary wide" data-action="login">${registering ? "Create account" : "Log in"}</button>
       ${registering ? "" : `<button class="auth-link" data-action="toast:Password reset link sent">Forgot password?</button>`}
+      ${registering ? `<p class="fine" style="margin-top:2px">By creating an account you agree to the Lyndex community rules.</p>` : ""}
     </div>
     <div class="auth-or">or</div>
     <button class="btn ghost wide" data-action="auth-mode:${registering ? "login" : "register"}">${registering ? "I already have an account" : "Create new account"}</button>
@@ -817,7 +819,7 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     sendComment();
   }
-  if (event.key === "Enter" && ["login-user", "login-pass", "register-user", "register-email", "register-pass"].includes(event.target.id)) {
+  if (event.key === "Enter" && ["login-user", "login-pass", "register-user", "register-name", "register-email", "register-pass"].includes(event.target.id)) {
     event.preventDefault();
     signIn();
   }
