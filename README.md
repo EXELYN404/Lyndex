@@ -43,7 +43,7 @@ not produce a production APK.
 
 | Light and dark | Navigation | Composer |
 | --- | --- | --- |
-| The theme switch is live and persists locally. | Home, Explore, Upload, Messages, Profile. | Media picker, alt text, audience and draft state. |
+| The theme switch is live and persists locally. | Home, Explore, Create, Inbox, You. | Media picker, alt text, audience and draft state. |
 
 ## Screens
 
