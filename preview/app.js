@@ -19,6 +19,7 @@ const ICONS = {
   back: '<path d="m15 6-6 6 6 6"/>',
   verified: '<path d="m12 2 2.2 2 3-.3.8 2.9 2.6 1.6-1.3 2.8 1.3 2.8-2.6 1.6-.8 2.9-3-.3L12 22l-2.2-2-3 .3-.8-2.9-2.6-1.6 1.3-2.8L3.4 10l2.6-1.6.8-2.9 3 .3z" fill="currentColor" stroke="none"/><path d="m8.6 12 2.2 2.2 4.6-4.5" stroke="var(--bg)" stroke-width="1.8" fill="none"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   lock: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
   code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
@@ -63,15 +64,62 @@ const RAW_ME = {
 };
 
 const RAW_POSTS = [
-  { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [{ id: "m1", type: "image", url: "", description: "Ridge at golden hour" }], favourites_count: 248, reblogs_count: 18, replies_count: 12, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [
+    { id: "m1a", type: "image", url: "", description: "Ridge at golden hour" },
+    { id: "m1b", type: "image", url: "", description: "Pine shadow" },
+    { id: "m1c", type: "image", url: "", description: "Valley haze" },
+  ], favourites_count: 248, reblogs_count: 18, replies_count: 12, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p2", created_at: ago(96), content: "The new zine is out — 24 pages of night photography and quiet streets. #photography #zine", account: ACCOUNTS.kai, media_attachments: [{ id: "m2", type: "image", url: "", description: "Night street" }], favourites_count: 132, reblogs_count: 9, replies_count: 6, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
-  { id: "p3", created_at: ago(150), content: "Studio light tests with @theo. Which crop do you prefer? #portrait #studio", account: ACCOUNTS.mira, media_attachments: [{ id: "m3", type: "image", url: "", description: "Studio portrait" }], favourites_count: 512, reblogs_count: 41, replies_count: 33, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p3", created_at: ago(150), content: "Studio light tests with @theo. Which crop do you prefer? #portrait #studio", account: ACCOUNTS.mira, media_attachments: [
+    { id: "m3a", type: "image", url: "", description: "Studio portrait" },
+    { id: "m3b", type: "image", url: "", description: "Contact sheet" },
+  ], favourites_count: 512, reblogs_count: 41, replies_count: 33, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p4", created_at: ago(260), content: "Morning fog over the harbour. No edits, just a long exposure. #landscape #analog", account: ACCOUNTS.theo, media_attachments: [{ id: "m4", type: "image", url: "", description: "Foggy harbour" }], favourites_count: 187, reblogs_count: 12, replies_count: 8, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
-  { id: "p5", created_at: ago(410), content: "Ceramics and cyanotypes from the weekend workshop. #cyanotype #handmade", account: ACCOUNTS.june, media_attachments: [{ id: "m5", type: "image", url: "", description: "Cyanotype prints" }], favourites_count: 305, reblogs_count: 27, replies_count: 15, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p5", created_at: ago(410), content: "Ceramics and cyanotypes from the weekend workshop. #cyanotype #handmade", account: ACCOUNTS.june, media_attachments: [
+    { id: "m5a", type: "image", url: "", description: "Cyanotype prints" },
+    { id: "m5b", type: "image", url: "", description: "Ceramics shelf" },
+  ], favourites_count: 305, reblogs_count: 27, replies_count: 15, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
 ];
+
+const PLACES = { p1: "Ridge, Norway", p2: "Oslo", p3: "Studio 4", p4: "Harbour", p5: "Workshop" };
+
+const RAW_COMMENTS = {
+  p1: [
+    { id: "cm1", account: ACCOUNTS.mira, content: "The grain here is unreal.", created_at: ago(20), likes: 8 },
+    { id: "cm2", account: ACCOUNTS.kai, content: "That ridge light is worth the climb.", created_at: ago(16), likes: 3 },
+    { id: "cm3", account: ACCOUNTS.june, content: "Portra always knows.", created_at: ago(9), likes: 2 },
+  ],
+  p2: [
+    { id: "cm4", account: ACCOUNTS.nova, content: "Saving this for the next zine swap.", created_at: ago(70), likes: 5 },
+    { id: "cm5", account: ACCOUNTS.theo, content: "The night tones are perfect.", created_at: ago(50), likes: 1 },
+  ],
+  p3: [
+    { id: "cm6", account: ACCOUNTS.theo, content: "Second crop, without question.", created_at: ago(120), likes: 12 },
+    { id: "cm7", account: ACCOUNTS.nova, content: "That falloff is beautiful.", created_at: ago(100), likes: 4 },
+  ],
+  p4: [
+    { id: "cm8", account: ACCOUNTS.mira, content: "Long exposure was the right call.", created_at: ago(180), likes: 6 },
+  ],
+  p5: [
+    { id: "cm9", account: ACCOUNTS.kai, content: "The cyanotype texture is so good.", created_at: ago(300), likes: 9 },
+  ],
+};
+
+const COMMENTS = Object.fromEntries(Object.entries(RAW_COMMENTS).map(([key, list]) => [key, list.map((c) => ({ ...c, account: C.accountFromJson(c.account) }))]));
+
+const NOTIFICATIONS = [
+  { id: "n1", type: "like", account: ACCOUNTS.mira, text: "liked your photo.", time: ago(8), post: "p1", unread: true },
+  { id: "n2", type: "comment", account: ACCOUNTS.kai, text: "commented: “That ridge light is worth the climb.”", time: ago(16), post: "p1", unread: true },
+  { id: "n3", type: "follow", account: ACCOUNTS.june, text: "started following you.", time: ago(52), post: null, unread: true },
+  { id: "n4", type: "like", account: ACCOUNTS.theo, text: "liked your photo.", time: ago(140), post: "p3", unread: false },
+  { id: "n5", type: "mention", account: ACCOUNTS.nova, text: "mentioned you in a post.", time: ago(310), post: "p5", unread: false },
+  { id: "n6", type: "like", account: ACCOUNTS.june, text: "and 12 others liked your photo.", time: ago(520), post: "p3", unread: false },
+  { id: "n7", type: "follow", account: ACCOUNTS.kai, text: "started following you.", time: ago(880), post: null, unread: false },
+].map((n) => ({ ...n, account: C.accountFromJson(n.account) }));
 
 const TAGS = ["film", "landscape", "portrait", "analog", "cyanotype", "street", "zine", "architecture"];
 const PROFILES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
+const STORIES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
 
 const RAW_CONVERSATIONS = [
   { id: "c1", unread: true, folder: "primary", updated_at: ago(12), accounts: [ACCOUNTS.nova], last_status: { content: "<p>The prints arrived! Sending yours tomorrow.</p>", created_at: ago(12) } },
@@ -86,6 +134,7 @@ const RAW_MESSAGES = {
     { id: "c1m1", content: "Hey Aria! The zine trade finally worked out.", created_at: ago(80), account: { id: "a1" }, sensitive: false },
     { id: "c1m2", content: "That's great news. Did the corners survive shipping?", created_at: ago(70), account: { id: "me" }, sensitive: false },
     { id: "c1m3", content: "Barely — one bent corner, still readable. The prints arrived! Sending yours tomorrow.", created_at: ago(12), account: { id: "a1" }, sensitive: false },
+    { id: "c1m4", content: "Perfect — I'll keep an eye out for it.", created_at: ago(4), account: { id: "me" }, sensitive: false },
   ],
   c2: [
     { id: "c2m1", content: "Darkroom session this week?", created_at: ago(160), account: { id: "me" }, sensitive: false },
@@ -106,6 +155,7 @@ const RAW_MESSAGES = {
 const storedTheme = localStorage.getItem("lyndex-theme") || "dark";
 const state = {
   screen: "login",
+  authMode: "login",
   tab: "home",
   theme: storedTheme,
   back: "home",
@@ -122,15 +172,22 @@ const state = {
   alt: "",
   audience: "public",
   search: "",
-  toggles: { sensitive: false, comments: true, hideSensitive: true, focusMode: false, blurMedia: false, autoplay: true },
+  toggles: { sensitive: false, comments: true, hideSensitive: true, focusMode: false, blurMedia: false, autoplay: true, privateAccount: false, activity: true },
   me: C.accountFromJson(RAW_ME),
+  notifications: NOTIFICATIONS,
+  notifFilter: "all",
+  activePost: "p1",
+  comments: Object.fromEntries(Object.entries(COMMENTS).map(([key, list]) => [key, [...list]])),
+  profileTab: "posts",
 };
 
 const NAV_SCREENS = ["home", "explore", "upload", "messages", "profile", "settings"];
 const SCREEN_LINKS = [
   ["login", "Login / Register"],
   ["home", "Timeline"],
+  ["notifications", "Notifications"],
   ["explore", "Explore"],
+  ["post", "Post detail"],
   ["upload", "Upload media"],
   ["messages", "Direct messages"],
   ["settings", "Settings"],
@@ -194,24 +251,43 @@ function navRow(iconName, label, value, action) {
 
 /* ---------------------------------------------------------------- screens */
 function loginScreen() {
+  const registering = state.authMode === "register";
+  const fields = registering
+    ? `<div class="field"><div class="input">${icon("user")}<input id="register-user" placeholder="Username" autocomplete="username" spellcheck="false"></div></div>
+       <div class="field"><div class="input">${icon("mail")}<input id="register-email" type="email" placeholder="Email" autocomplete="email" spellcheck="false"></div></div>
+       <div class="field"><div class="input">${icon("lock")}<input id="register-pass" type="password" placeholder="Password" autocomplete="new-password"></div></div>`
+    : `<div class="field"><div class="input">${icon("mail")}<input id="login-user" type="email" placeholder="Email" autocomplete="email" spellcheck="false"></div></div>
+       <div class="field"><div class="input">${icon("lock")}<input id="login-pass" type="password" placeholder="Password" autocomplete="current-password"></div></div>`;
   return `<div class="auth">
-    <img class="mark" src="assets/logo.svg" alt="Lyndex">
-    <h1>Lyndex</h1>
-    <p class="lead">A calmer way to share photos on the Fediverse. Connect to any Pixelfed or Vernissage server.</p>
-    <div class="field"><label>Server URL</label><div class="input">${icon("globe")}<input id="server" value="pixelfed.social" spellcheck="false"></div></div>
-    <button class="btn primary wide" data-action="login">Continue</button>
-    <div class="divider">or</div>
-    <button class="btn ghost wide" data-action="login">Create a new account</button>
-    <div class="chips">${["pixelfed.social", "vernissage.photos", "mastodon.social"].map((s) => `<button class="chip" data-action="pick-server:${s}">${s}</button>`).join("")}</div>
-    <p class="fine">Lyndex is free software under the GNU GPLv3. Your server, your rules. No tracking, no ads, no donations.</p>
+    <div class="auth-head">
+      <img class="mark" src="assets/logo.svg" alt="Lyndex">
+      <h1>Lyndex</h1>
+      <p class="lead">${registering ? "Create your account and start sharing quiet, beautiful moments." : "A calmer way to share photos. Sign in to your Lyndex account."}</p>
+    </div>
+    <div class="auth-form">
+      ${fields}
+      <button class="btn primary wide" data-action="login">${registering ? "Create account" : "Log in"}</button>
+      ${registering ? "" : `<button class="auth-link" data-action="toast:Password reset link sent">Forgot password?</button>`}
+    </div>
+    <div class="auth-or">or</div>
+    <button class="btn ghost wide" data-action="auth-mode:${registering ? "login" : "register"}">${registering ? "I already have an account" : "Create new account"}</button>
+    <p class="fine">One Lyndex account works everywhere you install Lyndex. Free software under the GNU GPLv3. No tracking, no ads.</p>
   </div>`;
 }
 
 function postCard(post, index) {
   const liked = state.liked.has(post.id);
   const saved = state.bookmarked.has(post.id);
-  const media = post.media.length
-    ? `<div class="media art-${(index % 6) + 1}"><span class="tag">${esc(post.media[0].description || "Photo")}</span></div>`
+  const mediaCount = post.media.length;
+  const place = PLACES[post.id];
+  const firstComment = state.comments[post.id]?.[0];
+  const commentCount = Math.max(post.replies, state.comments[post.id]?.length || 0);
+  const media = mediaCount
+    ? `<div class="media art-${(index % 6) + 1}" data-post="${post.id}" role="button" tabindex="0" aria-label="Open post">
+        <span class="tag">${esc(post.media[0].description || "Photo")}</span>
+        <span class="media-alt">ALT</span>
+        ${mediaCount > 1 ? `<span class="media-count">1 / ${mediaCount}</span><span class="media-dots">${post.media.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</span>` : ""}
+      </div>`
     : "";
   return `<article class="post" style="animation-delay:${index * 45}ms">
     <div class="post-head">
@@ -224,16 +300,32 @@ function postCard(post, index) {
     </div>
     ${media}
     <div class="post-actions">
-      <button class="action ${liked ? "liked" : ""}" data-action="like:${post.id}">${icon(liked ? "heartFilled" : "heart")}<span>${post.likes + (liked ? 1 : 0)}</span></button>
-      <button class="action" data-action="toast:Comments">${icon("comment")}<span>${post.replies}</span></button>
-      <button class="action" data-action="toast:Share sheet">${icon("share")}</button>
+      <button class="action ${liked ? "liked" : ""}" data-action="like:${post.id}" aria-label="Like">${icon(liked ? "heartFilled" : "heart")}<span>${post.likes + (liked ? 1 : 0)}</span></button>
+      <button class="action" data-action="open-post:${post.id}" aria-label="Comments">${icon("comment")}<span>${post.replies}</span></button>
+      <button class="action" data-action="toast:Share sheet" aria-label="Share">${icon("share")}</button>
       <button class="action push ${saved ? "bookmarked" : ""}" data-action="bookmark:${post.id}" aria-label="Bookmark">${icon(saved ? "bookmarkFilled" : "bookmark")}</button>
     </div>
     <div class="post-body">
       <div class="likes">${post.likes + (liked ? 1 : 0)} likes</div>
       <div class="caption"><b>${esc(post.account.username)}</b> ${linkify(post.content)}</div>
+      ${place ? `<div class="post-place">${icon("pin")}<span>${esc(place)}</span></div>` : ""}
+      ${firstComment ? `<button class="comment-preview" data-action="open-post:${post.id}"><b>${esc(firstComment.account.username)}</b> ${esc(firstComment.content)}</button>` : ""}
+      ${commentCount ? `<button class="view-comments" data-action="open-post:${post.id}">View all ${commentCount} comments</button>` : ""}
     </div>
   </article>`;
+}
+
+function storiesRow() {
+  return `<div class="stories">
+    <button class="story add" data-action="toast:Add to your story">
+      <div class="story-ring add">${icon("plus")}</div>
+      <span class="story-name">Your story</span>
+    </button>
+    ${STORIES.map((a, i) => `<button class="story ${i === 3 ? "seen" : ""}" data-action="toast:Story from @${esc(a.username)}">
+      <div class="story-ring">${avatarEl(a, 54)}</div>
+      <span class="story-name">${esc(a.displayName.split(" ")[0])}</span>
+    </button>`).join("")}
+  </div>`;
 }
 
 function timelineFor(tab) {
@@ -244,7 +336,9 @@ function timelineFor(tab) {
 }
 
 function homeScreen() {
-  return `${topbar({ brand: true, actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button><button class="iconbtn" data-action="go:settings">${icon("settings")}</button>` })}
+  const unread = state.notifications.filter((n) => n.unread).length;
+  return `${topbar({ brand: true, actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button><button class="iconbtn ${unread ? "has-dot" : ""}" data-action="go:notifications" aria-label="Notifications">${icon("bell")}${unread ? `<span class="dot-badge">${unread}</span>` : ""}</button><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button>` })}
+    ${storiesRow()}
     <div class="tabs">${["home", "local", "global"].map((t) => `<button class="tab ${state.tab === t ? "active" : ""}" data-action="tab:${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
     <div class="compose-strip">${avatarEl(state.me, 34)}<div class="hint">Share a new moment…</div><button class="plus" data-action="go:upload" aria-label="New post">${icon("plus")}</button></div>
     <div class="feed">${timelineFor(state.tab).map(postCard).join("")}</div>`;
@@ -255,7 +349,7 @@ function exploreScreen() {
   const tags = TAGS.filter((t) => t.includes(q));
   const profiles = PROFILES.filter((p) => (p.username + p.displayName).toLowerCase().includes(q));
   return `${topbar({ title: "Explore", actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button>` })}
-    <div class="section"><div class="input">${icon("search")}<input id="explore-search" placeholder="Search tags, people, places" value="${esc(state.search)}" spellcheck="false"></div></div>
+    <div class="section"><div class="input">${icon("search")}<input id="explore-search" placeholder="Search people or captions" value="${esc(state.search)}" spellcheck="false"></div></div>
     <div class="section"><div class="section-title"><h3>Trending tags</h3><span class="link">See all</span></div><div class="hchips">${tags.map((t) => `<button class="chip" data-action="toast:#${t}">#${t}</button>`).join("") || `<span class="faint">No tags match.</span>`}</div></div>
     <div class="section"><div class="section-title"><h3>Editors' choice</h3><span class="link">See all</span></div></div>
     <div class="explore-grid">${Array.from({ length: 6 }, (_, i) => `<div class="tile art-${i + 1}"></div>`).join("")}</div>
@@ -268,8 +362,83 @@ function profileRow(account) {
   return `<div class="profile-row">${avatarEl(account, 42)}<div class="who"><div class="name">${esc(account.displayName)}</div><div class="handle">@${esc(account.username)} · ${followers.toLocaleString()} followers</div></div><button class="btn small ${following ? "ghost" : "primary"}" data-action="follow:${account.username}">${following ? "Following" : "Follow"}</button></div>`;
 }
 
+function notifIcon(type) {
+  if (type === "like") return "heartFilled";
+  if (type === "comment" || type === "mention") return "comment";
+  return "user";
+}
+
+function notifRow(n) {
+  return `<button class="notif ${n.unread ? "unread" : ""}" data-action="${n.post ? `open-post:${n.post}` : "toast:Profile"}">
+    <div class="notif-avatar">${avatarEl(n.account, 44)}<span class="notif-badge">${icon(notifIcon(n.type))}</span></div>
+    <div class="notif-body"><div class="notif-text"><b>${esc(n.account.displayName)}</b> ${esc(n.text)}</div><div class="notif-time">${timeAgo(n.time)}</div></div>
+    ${n.post ? `<div class="notif-thumb art-${Number(n.post.slice(1)) % 6 || 1}"></div>` : ""}
+    ${n.unread ? `<span class="unread-dot"></span>` : ""}
+  </button>`;
+}
+
+function notificationsScreen() {
+  const list = state.notifications.filter((n) =>
+    state.notifFilter === "all" ? true : state.notifFilter === "mentions" ? n.type === "comment" || n.type === "mention" : n.type === "follow",
+  );
+  const today = list.slice(0, 3);
+  const week = list.slice(3);
+  return `${topbar({ back: true, title: "Notifications", actions: `<button class="btn small ghost" data-action="mark-read">Mark all read</button>` })}
+    <div class="notif-tabs">${[["all", "All"], ["mentions", "Mentions"], ["follows", "Follows"]].map(([k, l]) => `<button class="chip ${state.notifFilter === k ? "active" : ""}" data-action="notif-filter:${k}">${l}</button>`).join("")}</div>
+    <div class="notif-group-title">Today</div>
+    <div class="notif-list">${today.map(notifRow).join("") || `<div class="faint" style="padding:20px;text-align:center">Nothing here yet.</div>`}</div>
+    ${week.length ? `<div class="notif-group-title">This week</div><div class="notif-list">${week.map(notifRow).join("")}</div>` : ""}`;
+}
+
+function commentRow(c) {
+  return `<div class="comment">${avatarEl(c.account, 34)}
+    <div class="comment-body">
+      <div class="comment-head"><b>${esc(c.account.displayName)}</b><span>${timeAgo(c.created_at)}</span></div>
+      <div class="comment-text">${linkify(c.content)}</div>
+      <button class="comment-like" data-action="toast:Comment liked">${icon("heart")}<span>${c.likes ?? 0}</span></button>
+    </div>
+  </div>`;
+}
+
+function postScreen() {
+  const post = state.posts.find((p) => p.id === state.activePost) || state.posts[0];
+  const index = Math.max(0, state.posts.findIndex((p) => p.id === post.id));
+  const liked = state.liked.has(post.id);
+  const saved = state.bookmarked.has(post.id);
+  const comments = state.comments[post.id] || [];
+  const place = PLACES[post.id];
+  return `${topbar({ back: true, title: "Post", actions: `<button class="iconbtn" data-action="toast:Post options">${icon("more")}</button>` })}
+    <article class="post detail">
+      <div class="post-head">
+        ${avatarEl(post.account, 38)}
+        <div class="who"><div class="name">${esc(post.account.displayName)} <span class="verified">${icon("verified")}</span></div><div class="handle">@${esc(post.account.username)}</div></div>
+        <button class="btn small ghost" data-action="follow:${esc(post.account.username)}">${state.following.has(post.account.username) ? "Following" : "Follow"}</button>
+      </div>
+      <div class="media art-${(index % 6) + 1} detail-media" data-post="${post.id}">
+        <span class="tag">${esc(post.media[0]?.description || "Photo")}</span>
+        <span class="media-alt">ALT</span>
+        ${post.media.length > 1 ? `<span class="media-count">1 / ${post.media.length}</span>` : ""}
+      </div>
+      <div class="post-actions">
+        <button class="action ${liked ? "liked" : ""}" data-action="like:${post.id}">${icon(liked ? "heartFilled" : "heart")}<span>${post.likes + (liked ? 1 : 0)}</span></button>
+        <button class="action" data-action="toast:Comments">${icon("comment")}<span>${post.replies}</span></button>
+        <button class="action" data-action="toast:Share sheet">${icon("share")}</button>
+        <button class="action push ${saved ? "bookmarked" : ""}" data-action="bookmark:${post.id}">${icon(saved ? "bookmarkFilled" : "bookmark")}</button>
+      </div>
+      <div class="post-body">
+        <div class="likes">${post.likes + (liked ? 1 : 0)} likes</div>
+        <div class="caption"><b>${esc(post.account.username)}</b> ${linkify(post.content)}</div>
+        ${place ? `<div class="post-place">${icon("pin")}<span>${esc(place)}</span></div>` : ""}
+      </div>
+      <div class="post-stamp">${timeAgo(post.createdAt)} ago · ${esc(post.visibility)}</div>
+    </article>
+    <div class="comments-head"><h3>Comments</h3><span>${comments.length}</span></div>
+    <div class="comment-list">${comments.map(commentRow).join("") || `<div class="empty-comments">No comments yet. Start the conversation.</div>`}</div>
+    <div class="comment-compose"><div class="input">${avatarEl(state.me, 30)}<input id="comment-input" placeholder="Add a comment…" autocomplete="off"></div><button class="send" data-action="send-comment" aria-label="Send">${icon("send")}</button></div>`;
+}
+
 function uploadScreen() {
-  return `${topbar({ back: true, title: "New post", actions: `<button class="iconbtn" data-action="toast:Drafts">${icon("more")}</button>` })}
+  return `${topbar({ back: true, title: "New post", actions: `<button class="btn small primary" data-action="publish">Publish</button>` })}
     <div class="editor">
       <div class="preview-art art-${state.mediaIndex + 1}"><span class="tag">${esc(state.alt || "Cover photo")}</span></div>
       <div class="thumbs">${Array.from({ length: 6 }, (_, i) => `<button class="thumb art-${i + 1} ${state.mediaIndex === i ? "selected" : ""}" data-action="media:${i}" aria-label="Photo ${i + 1}"></button>`).join("")}<button class="thumb add" data-action="toast:Add from files">${icon("plus")}</button></div>
@@ -283,14 +452,13 @@ function uploadScreen() {
         ${toggleRow("Mark as sensitive", "Blur media until tapped", "sensitive")}
         ${toggleRow("Allow comments", "Let people reply to this post", "comments")}
       </div>
-      <button class="btn primary wide" data-action="publish">Publish post</button>
     </div>`;
 }
 
 function messagesScreen() {
   const list = C.sortConversations(C.filterFolder(state.conversations, state.folder));
   return `${topbar({ title: "Messages", actions: `<button class="iconbtn" data-action="toast:New message">${icon("plus")}</button>` })}
-    <div class="folder-tabs">${[["primary", "Inbox"], ["requests", "Requests"], ["hidden", "Hidden"]].map(([k, l]) => `<button class="chip ${state.folder === k ? "active" : ""}" data-action="folder:${k}">${l}${k === "primary" ? ` · ${C.unreadCountFor(state.conversations, "primary")}` : ""}</button>`).join("")}</div>
+    <div class="folder-tabs">${[["primary", "Inbox"]].map(([k, l]) => `<button class="chip ${state.folder === k ? "active" : ""}" data-action="folder:${k}">${l}${k === "primary" ? ` · ${C.unreadCountFor(state.conversations, "primary")}` : ""}</button>`).join("")}</div>
     <div class="conv-list">${list.map(conversationRow).join("") || `<div class="faint" style="padding:24px;text-align:center">No conversations here.</div>`}</div>`;
 }
 
@@ -307,7 +475,7 @@ function chatScreen() {
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
   return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">online</div></div><div class="grow"></div><button class="iconbtn" data-action="toast:Conversation options">${icon("more")}</button></div>
-    <div class="chat-scroll">${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}</span></div>`).join("")}</div>
+    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}</span></div>`).join("")}${messages.length && messages[messages.length - 1].accountId === "me" ? `<div class="chat-receipt">Delivered</div>` : ""}</div>
     <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
 
@@ -331,9 +499,19 @@ function settingsScreen() {
       <div class="group-title">Account</div>
       <div class="group">
         ${navRow("user", "Edit profile", "", "toast:Edit profile")}
-        ${navRow("bell", "Notifications", "On", "toast:Notifications")}
+        ${navRow("bell", "Notifications", state.notifications.filter((n) => n.unread).length ? `${state.notifications.filter((n) => n.unread).length} new` : "On", "go:notifications")}
         ${navRow("lock", "Blocked profiles", "", "toast:Blocked profiles")}
         ${navRow("shield", "Muted profiles", "", "toast:Muted profiles")}
+      </div>
+      <div class="group-title">Privacy</div>
+      <div class="group">
+        ${toggleRow("Private account", "Approve new followers manually", "privateAccount")}
+        ${toggleRow("Activity status", "Show when you are online", "activity")}
+      </div>
+      <div class="group-title">Storage</div>
+      <div class="group">
+        ${navRow("image", "Storage & cache", "248 MB", "toast:Cache cleared")}
+        ${navRow("user", "Switch account", "@ariavale", "toast:Accounts")}
       </div>
       <div class="group-title">About</div>
       <div class="group">
@@ -341,7 +519,7 @@ function settingsScreen() {
         ${navRow("globe", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
       </div>
-      <div class="legal">Lyndex 1.0.0 (preview) · Exelyn Research · GPLv3<br>No donations, no ads, no tracking.</div>
+      <div class="legal">Lyndex 1.0.0 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -356,7 +534,6 @@ function aboutScreen() {
     <div class="about-links">
       <div class="group">
         ${navRow("code", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
-        ${navRow("globe", "Website", "lyndex.exelyn.dev", "toast:lyndex.exelyn.dev")}
         ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
         ${navRow("image", "Third-party licenses", "", "toast:Open source licenses")}
       </div>
@@ -365,21 +542,30 @@ function aboutScreen() {
     <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
 }
 
-function profileScreen() {
-  return `<div class="profile-cover"><div class="profile-top"><button class="iconbtn" data-action="go:settings">${icon("settings")}</button></div></div>
-    <div class="profile-head">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}<button class="btn small ghost" data-action="toast:Share profile">${icon("share")}</button></div>
-      <div class="name">${esc(state.me.displayName)}</div>
-      <div class="handle">@${esc(state.me.username)}@pixelfed.social</div>
-      <div class="bio">${linkify(state.me.note)}</div>
-      <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
-      <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="toast:Edit profile">Edit profile</button></div>
-    </div>
-    <div class="profile-tabs"><button class="active">Posts</button><button>Media</button><button>Likes</button></div>
-    <div class="profile-grid">${Array.from({ length: 9 }, (_, i) => `<div class="tile art-${(i % 6) + 1}"></div>`).join("")}</div>`;
+const HIGHLIGHTS = [["Film", "art-1"], ["Zines", "art-2"], ["Studio", "art-3"], ["Travel", "art-4"]];
+
+function profileGrid() {
+  const count = state.profileTab === "posts" ? 9 : state.profileTab === "media" ? 6 : 4;
+  const offset = state.profileTab === "likes" ? 2 : 0;
+  return Array.from({ length: count }, (_, i) => `<div class="tile art-${((i + offset) % 6) + 1}">${state.profileTab === "likes" ? `<span class="tile-heart">${icon("heartFilled")}</span>` : ""}</div>`).join("");
 }
 
-const SCREENS = { login: loginScreen, home: homeScreen, explore: exploreScreen, upload: uploadScreen, messages: messagesScreen, chat: chatScreen, settings: settingsScreen, about: aboutScreen, profile: profileScreen };
+function profileScreen() {
+  return `<div class="profile-cover"><div class="profile-top"><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button></div></div>
+    <div class="profile-head">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}<button class="btn small ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
+      <div class="name">${esc(state.me.displayName)}</div>
+      <div class="handle">@${esc(state.me.username)}</div>
+      <div class="bio">${linkify(state.me.note)}</div>
+      <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
+      <div class="highlights">${HIGHLIGHTS.map(([label, art]) => `<button class="highlight" data-action="toast:Highlight ${label}"><div class="highlight-ring ${art}"><b>${label[0]}</b></div><span>${label}</span></button>`).join("")}</div>
+      <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="toast:Edit profile">Edit profile</button><button class="btn ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
+    </div>
+    <div class="profile-tabs">${[["posts", "Posts"], ["media", "Media"], ["likes", "Likes"]].map(([k, l]) => `<button class="${state.profileTab === k ? "active" : ""}" data-action="ptab:${k}">${l}</button>`).join("")}</div>
+    <div class="profile-grid">${profileGrid()}</div>`;
+}
+
+const SCREENS = { login: loginScreen, home: homeScreen, notifications: notificationsScreen, explore: exploreScreen, post: postScreen, upload: uploadScreen, messages: messagesScreen, chat: chatScreen, settings: settingsScreen, about: aboutScreen, profile: profileScreen };
 
 /* ------------------------------------------------------------------- nav */
 function bottomNav() {
@@ -393,7 +579,7 @@ function bottomNav() {
 function panel() {
   const exports = Object.keys(C).length;
   const active = state.screen === "chat" ? "messages" : state.screen;
-  return `<div class="panel-brand"><img src="assets/logo.svg" alt=""><div><h1>Lyndex</h1><p>UI Preview · Exelyn Research</p></div></div>
+  return `<div class="panel-brand"><img src="assets/logo.svg" alt=""><div><h1>Lyndex</h1><p>Single network · Exelyn Research</p></div></div>
     <div class="panel-card"><h2>Theme</h2><div class="theme-seg"><button class="${state.theme === "dark" ? "active" : ""}" data-action="theme:dark">${icon("moon")} Dark</button><button class="${state.theme === "light" ? "active" : ""}" data-action="theme:light">${icon("sun")} Light</button></div></div>
     <div class="panel-card"><h2>Screens</h2><div class="screen-list">${SCREEN_LINKS.map(([key, label]) => `<button class="screen-btn ${active === key ? "active" : ""}" data-action="go:${key}"><span class="dot"></span>${label}</button>`).join("")}</div></div>
     <div class="panel-card"><h2>Lyn core</h2>
@@ -401,10 +587,10 @@ function panel() {
       <div class="kv"><span class="k">Assertions</span><span class="v">48 / 48</span></div>
       <div class="kv"><span class="k">Bridge exports</span><span class="v">${exports}</span></div>
       <div class="kv"><span class="k">Status</span><span class="v"><span class="status-ok"><span class="pulse"></span>live</span></span></div>
-      <div class="panel-note" style="margin-top:10px">Feed parsing, ActivityPub mapping, API requests, caching and DMs run in compiled <b>.lyn</b> modules. The UI only renders what the core returns.</div>
+      <div class="panel-note" style="margin-top:10px">Feed parsing, Lyndex model mapping, API requests, caching and DMs run in compiled <b>.lyn</b> modules. The UI only renders what the core returns.</div>
     </div>
     <div class="panel-card"><h2>Brand · Monochrome</h2><div class="swatches"><div class="swatch" style="background:#0a0a0a;color:#f5f5f7"><span>Obsidian</span></div><div class="swatch" style="background:#3a3a3c;color:#f5f5f7"><span>Graphite</span></div><div class="swatch" style="background:#a1a1a6;color:#0a0a0a"><span>Silver</span></div><div class="swatch" style="background:#f5f5f7;color:#0a0a0a"><span>Porcelain</span></div></div></div>
-    <div class="panel-note">Preview only — no production APK is built in this phase. All donation, tip-jar and sponsorship features have been removed. About shows Lyndex by Exelyn Research with the GPLv3 notice retained.</div>`;
+    <div class="panel-note">UI preview only — no production APK is built in this phase. Lyndex uses one account system and one backend; users never choose a server. All donation, tip-jar and sponsorship features have been removed. About shows Lyndex by Exelyn Research with the GPLv3 notice retained.</div>`;
 }
 
 /* ---------------------------------------------------------------- render */
@@ -418,6 +604,7 @@ function render() {
   screenEl.innerHTML = SCREENS[state.screen]();
   screenEl.classList.toggle("no-nav", !NAV_SCREENS.includes(state.screen));
   screenEl.classList.toggle("chat-mode", state.screen === "chat");
+  screenEl.classList.toggle("post-mode", state.screen === "post");
   navEl.innerHTML = bottomNav();
   navEl.style.display = NAV_SCREENS.includes(state.screen) ? "flex" : "none";
   panelEl.innerHTML = panel();
@@ -437,6 +624,16 @@ function go(screen) {
   state.screen = screen;
   render();
   screenEl.scrollTop = 0;
+  screenEl.animate(
+    [{ opacity: 0, transform: "translateY(7px)" }, { opacity: 1, transform: "none" }],
+    { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" },
+  );
+}
+
+function signIn() {
+  state.screen = "home";
+  render();
+  toast("Signed in to Lyndex");
 }
 
 function sendMessage() {
@@ -448,6 +645,18 @@ function sendMessage() {
   state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? C.mergeMessage(c, message) : c)));
   render();
   screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+function sendComment() {
+  const input = document.getElementById("comment-input");
+  const value = (input?.value || "").trim();
+  const post = state.posts.find((p) => p.id === state.activePost);
+  if (!value || !post) return;
+  const comment = { id: `cm${Date.now()}`, account: state.me, content: value, created_at: new Date().toISOString(), likes: 0 };
+  state.comments[post.id] = [...(state.comments[post.id] || []), comment];
+  render();
+  screenEl.scrollTop = screenEl.scrollHeight;
+  toast("Comment added");
 }
 
 function publish() {
@@ -491,18 +700,35 @@ document.addEventListener("click", (event) => {
       go(state.back || "home");
       break;
     case "login":
-      state.screen = "home";
+      signIn();
+      break;
+    case "auth-mode":
+      state.authMode = arg;
       render();
-      toast("Signed in to pixelfed.social");
       break;
-    case "pick-server": {
-      const input = document.getElementById("server");
-      if (input) input.value = arg;
-      break;
-    }
     case "tab":
       state.tab = arg;
       render();
+      break;
+    case "open-post":
+      state.activePost = arg;
+      go("post");
+      break;
+    case "ptab":
+      state.profileTab = arg;
+      render();
+      break;
+    case "notif-filter":
+      state.notifFilter = arg;
+      render();
+      break;
+    case "mark-read":
+      state.notifications = state.notifications.map((n) => ({ ...n, unread: false }));
+      render();
+      toast("All caught up");
+      break;
+    case "send-comment":
+      sendComment();
       break;
     case "like":
       state.liked.has(arg) ? state.liked.delete(arg) : state.liked.add(arg);
@@ -586,6 +812,30 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.id === "chat-input") {
     event.preventDefault();
     sendMessage();
+  }
+  if (event.key === "Enter" && event.target.id === "comment-input") {
+    event.preventDefault();
+    sendComment();
+  }
+  if (event.key === "Enter" && ["login-user", "login-pass", "register-user", "register-email", "register-pass"].includes(event.target.id)) {
+    event.preventDefault();
+    signIn();
+  }
+});
+
+screenEl.addEventListener("dblclick", (event) => {
+  const media = event.target.closest(".media[data-post]");
+  if (!media) return;
+  const id = media.dataset.post;
+  if (!state.liked.has(id)) state.liked.add(id);
+  render();
+  const fresh = screenEl.querySelector(`.media[data-post="${id}"]`);
+  if (fresh) {
+    const burst = document.createElement("div");
+    burst.className = "heart-burst";
+    burst.innerHTML = icon("heartFilled");
+    fresh.appendChild(burst);
+    setTimeout(() => burst.remove(), 850);
   }
 });
 

@@ -52,6 +52,7 @@ import com.exelyn.lyndex.domain.service.general.TimelineService
 import com.exelyn.lyndex.domain.service.general.TimelineServiceDelegate
 import com.exelyn.lyndex.domain.service.general.WidgetService
 import com.exelyn.lyndex.domain.service.general.WidgetServiceDelegate
+import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAuthInterceptor
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
 import com.exelyn.lyndex.domain.service.vernissage.VernissageAuthInterceptor
@@ -198,6 +199,10 @@ abstract class AppComponent : ViewModelGraph {
     @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
     annotation class SimpleClient
 
+    @Qualifier
+    @Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.VALUE_PARAMETER)
+    annotation class LyndexClient
+
     @Provides
     @SingleIn(AppScope::class)
     @PixelfedClient
@@ -318,6 +323,29 @@ abstract class AppComponent : ViewModelGraph {
         return HttpClient {
             install(NetworkProxyPlugin)
             expectSuccess = true
+        }
+    }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    @LyndexClient
+    fun provideLyndexHttpClient(json: Json): HttpClient {
+        return HttpClient {
+            expectSuccess = false
+            install(ContentNegotiation) { json(json) }
+            install(HttpTimeout) {
+                requestTimeoutMillis = 60000
+                socketTimeoutMillis = 60000
+                connectTimeoutMillis = 60000
+            }
+            install(Logging) {
+                logger = object : io.ktor.client.plugins.logging.Logger {
+                    override fun log(message: String) {
+                        Logger.v(tag = "LyndexBackend") { message }
+                    }
+                }
+                level = if (AppBuildConfig.isDebug) LogLevel.INFO else LogLevel.NONE
+            }
         }
     }
 

@@ -8,6 +8,7 @@ import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
+import com.exelyn.lyndex.domain.service.lyndex.LyndexDirectMessagesService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedDirectMessagesService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissageDirectMessagesService
@@ -68,11 +69,13 @@ class DirectMessagesServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedDirectMessagesService,
     private val vernissage: VernissageDirectMessagesService,
+    private val lyndex: LyndexDirectMessagesService,
     private val readTracker: DirectMessagesReadTracker
 ) : DirectMessagesService {
 
     private val current: DirectMessagesService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

@@ -49,7 +49,6 @@
          </BuildableReference>
       </BuildableProductRunnable>
       <StoreKitConfigurationFileReference
-         identifier = "../../iosApp/TipJar.storekit">
       </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction

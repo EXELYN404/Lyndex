@@ -8,6 +8,7 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.PostContext
 import com.exelyn.lyndex.domain.model.ReportResponse
 import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.service.lyndex.LyndexPostService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedPostService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissagePostService
@@ -167,11 +168,13 @@ fun List<ReplyNode>.updatePost(nodeId: String, transform: (Post) -> Post): List<
 class PostServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedPostService,
-    private val vernissage: VernissagePostService
+    private val vernissage: VernissagePostService,
+    private val lyndex: LyndexPostService
 ) : PostService {
 
     private val current: PostService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

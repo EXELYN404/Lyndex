@@ -4,8 +4,7 @@ import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Credentials
 import com.exelyn.lyndex.domain.model.SessionStorage
 import com.exelyn.lyndex.domain.service.capabilities.Capabilities
-import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAuthService
-import com.exelyn.lyndex.domain.service.vernissage.VernissageAuthService
+import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.ktor.http.Url
@@ -23,6 +22,16 @@ interface AuthService {
     val activeUserName: Flow<String?>
 
     suspend fun auth(host: String)
+
+    suspend fun login(email: String, password: String) {
+        throw UnsupportedOperationException("This backend does not support email login")
+    }
+
+    suspend fun register(
+        email: String, password: String, username: String, displayName: String
+    ) {
+        throw UnsupportedOperationException("This backend does not support email registration")
+    }
 
     suspend fun openSessionIfExist(key: String? = null)
 
@@ -46,30 +55,29 @@ interface AuthService {
 @Inject
 @SingleIn(AppScope::class)
 class AuthServiceDelegate(
-    private val session: Session,
-    private val pixelfed: PixelfedAuthService,
-    private val vernissage: VernissageAuthService
+    private val lyndex: LyndexAuthService
 ) : AuthService {
 
-    private val current: AuthService
-        get() = when (session.backendType.value) {
-            BackendType.VERNISSAGE -> vernissage
-            else -> pixelfed
-        }
-    override val activeUser: Flow<String?> = current.activeUser
-    override val activeUserName: Flow<String?> = current.activeUserName
+    override val activeUser: Flow<String?> = lyndex.activeUser
+    override val activeUserName: Flow<String?> = lyndex.activeUserName
 
-    override suspend fun auth(host: String) = current.auth(host)
+    override suspend fun auth(host: String) = lyndex.auth(host)
 
-    override suspend fun openSessionIfExist(key: String?) = current.openSessionIfExist(key)
+    override suspend fun login(email: String, password: String) = lyndex.login(email, password)
 
-    override suspend fun deleteSession(keyParam: String?) = current.deleteSession(keyParam)
+    override suspend fun register(
+        email: String, password: String, username: String, displayName: String
+    ) = lyndex.register(email, password, username, displayName)
 
-    override suspend fun getAvailableSessions(): SessionStorage = current.getAvailableSessions()
+    override suspend fun openSessionIfExist(key: String?) = lyndex.openSessionIfExist(key)
+
+    override suspend fun deleteSession(keyParam: String?) = lyndex.deleteSession(keyParam)
+
+    override suspend fun getAvailableSessions(): SessionStorage = lyndex.getAvailableSessions()
 
     override suspend fun updateSessionAvatar(accountId: String, avatarUrl: String) =
-        current.updateSessionAvatar(accountId, avatarUrl)
+        lyndex.updateSessionAvatar(accountId, avatarUrl)
 
-    override fun getCurrentSession(): Credentials? = current.getCurrentSession()
-    override fun getCurrentCapabilities(): Capabilities = current.getCurrentCapabilities()
+    override fun getCurrentSession(): Credentials? = lyndex.getCurrentSession()
+    override fun getCurrentCapabilities(): Capabilities = lyndex.getCurrentCapabilities()
 }

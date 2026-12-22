@@ -3,6 +3,7 @@ package com.exelyn.lyndex.domain.service.general
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Instance
 import com.exelyn.lyndex.domain.model.NodeInfo
+import com.exelyn.lyndex.domain.service.lyndex.LyndexInstanceService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedInstanceService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissageInstanceService
@@ -22,11 +23,13 @@ interface InstanceService {
 class InstanceServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedInstanceService,
-    private val vernissage: VernissageInstanceService
+    private val vernissage: VernissageInstanceService,
+    private val lyndex: LyndexInstanceService
 ) : InstanceService {
 
     private val current: InstanceService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

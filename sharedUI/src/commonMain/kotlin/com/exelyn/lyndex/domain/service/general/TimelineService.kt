@@ -4,6 +4,7 @@ import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.PaginatedResponse
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.repository.pixelfed.PixelfedApi
+import com.exelyn.lyndex.domain.service.lyndex.LyndexTimelineService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedTimelineService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissageTimelineService
@@ -68,11 +69,13 @@ interface TimelineService {
 class TimelineServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedTimelineService,
-    private val vernissage: VernissageTimelineService
+    private val vernissage: VernissageTimelineService,
+    private val lyndex: LyndexTimelineService
 ) : TimelineService {
 
     private val current: TimelineService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

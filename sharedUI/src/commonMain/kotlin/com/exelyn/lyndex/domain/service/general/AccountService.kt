@@ -10,6 +10,7 @@ import com.exelyn.lyndex.domain.model.Settings
 import com.exelyn.lyndex.domain.model.request.UpdateUserRequest
 import com.exelyn.lyndex.domain.model.request.UserBlockRequest
 import com.exelyn.lyndex.domain.model.request.UserMuteRequest
+import com.exelyn.lyndex.domain.service.lyndex.LyndexAccountService
 import com.exelyn.lyndex.domain.service.pixelfed.PixelfedAccountService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.service.vernissage.VernissageAccountService
@@ -68,11 +69,13 @@ interface AccountService {
 class AccountServiceDelegate(
     private val session: Session,
     private val pixelfed: PixelfedAccountService,
-    private val vernissage: VernissageAccountService
+    private val vernissage: VernissageAccountService,
+    private val lyndex: LyndexAccountService
 ) : AccountService {
 
     private val current: AccountService
         get() = when (session.backendType.value) {
+            BackendType.LYNDEX -> lyndex
             BackendType.VERNISSAGE -> vernissage
             else -> pixelfed
         }

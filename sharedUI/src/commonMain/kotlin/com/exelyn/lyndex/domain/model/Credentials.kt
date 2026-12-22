@@ -16,7 +16,8 @@ data class Credentials(
     val clientId: String,
     val clientSecret: String,
     val createdAt: String,
-    val backendType: BackendType
+    val backendType: BackendType,
+    val expiresAtEpochSeconds: Long = 0
 ) {
     fun key(): String {
         val cleanUrl =

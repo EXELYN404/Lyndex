@@ -31,7 +31,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.about_lyndex
-import lyndex.app.generated.resources.browser
 import lyndex.app.generated.resources.code
 import lyndex.app.generated.resources.developed_by
 import lyndex.app.generated.resources.license_label
@@ -41,7 +40,6 @@ import lyndex.app.generated.resources.version_commit_hash
 import lyndex.app.generated.resources.version_name
 
 private const val SOURCE_URL = "https://github.com/EXELYN404/Lyndex"
-private const val WEBSITE_URL = "https://lyndex.exelyn.dev"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 @Composable
@@ -79,6 +77,12 @@ fun AboutLyndexComposable(
                     )
 
                     Text(
+                        text = "by Exelyn Research",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Text(
                         text = "Version ${stringResource(Res.string.version_name)} (${stringResource(Res.string.version_code)})",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.secondary
@@ -100,12 +104,6 @@ fun AboutLyndexComposable(
                     text = "Source Code",
                     smallText = SOURCE_URL,
                     onClick = { viewModel.openUrl(SOURCE_URL) })
-
-                ButtonRowElement(
-                    icon = Res.drawable.browser,
-                    text = "Website",
-                    smallText = WEBSITE_URL,
-                    onClick = { viewModel.openUrl(WEBSITE_URL) })
 
                 ButtonRowElement(
                     icon = Res.drawable.shield,
