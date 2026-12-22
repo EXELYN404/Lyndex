@@ -521,11 +521,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "1.0.0", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.0", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
       </div>
-      <div class="legal">Lyndex 1.0.0 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.0 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -534,7 +534,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 1.0.0 (preview)</div>
+      <div class="ver">Version 0.1.0 (preview)</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
