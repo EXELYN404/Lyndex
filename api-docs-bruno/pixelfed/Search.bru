@@ -1,0 +1,19 @@
+meta {
+  name: Search
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v2/search?q=hiebeler&_pe=1&resolve=true
+  body: none
+  auth: inherit
+}
+
+params:query {
+  q: hiebeler
+  _pe: 1
+  resolve: true
+  ~type: statuses
+  ~limit: 5
+}

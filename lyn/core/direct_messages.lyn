@@ -1,0 +1,46 @@
+// Direct message helpers migrated to Lyn.
+module lyndex.direct_messages
+
+import { text, arr, sortByDesc } from "lyn_rt"
+
+fn conversationTitle(conversation: Json) -> string {
+  let accounts = arr(conversation && conversation.accounts)
+  if (!accounts.length) return "Unknown"
+  let first = accounts[0] ?? {}
+  return text(first.displayName, text(first.username, "Unknown"))
+}
+
+fn messagePreview(conversation: Json) -> string {
+  let preview = text(conversation && conversation.lastMessage)
+  return preview.length > 80 ? preview.slice(0, 77) + "..." : preview
+}
+
+fn sortConversations(list: Json) -> Json {
+  return sortByDesc(arr(list), (conversation) => text(conversation.updatedAt))
+}
+
+fn filterFolder(list: Json, folder: string) -> Json {
+  let key = text(folder, "primary")
+  if (key === "all") return arr(list)
+  return arr(list).filter((conversation) => text(conversation.folder, "primary") === key)
+}
+
+fn unreadTotal(list: Json) -> number {
+  let total = 0
+  for (const conversation of arr(list)) {
+    if (conversation.unread) total += 1
+  }
+  return total
+}
+
+fn unreadCountFor(list: Json, folder: string) -> number {
+  return unreadTotal(filterFolder(list, folder))
+}
+
+fn mergeMessage(conversation: Json, message: Json) -> Json {
+  let next = Object.assign({}, conversation ?? {})
+  next.lastMessage = text(message && message.content)
+  next.updatedAt = text(message && message.createdAt, text(next.updatedAt))
+  next.unread = false
+  return next
+}

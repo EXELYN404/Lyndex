@@ -1,0 +1,21 @@
+meta {
+  name: Hashtag Timeline
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/timelines/tag/:tag?limit=20
+  body: none
+  auth: inherit
+}
+
+params:query {
+  limit: 20
+  ~_pe: 1
+  ~max_id: 
+}
+
+params:path {
+  tag: vienna
+}

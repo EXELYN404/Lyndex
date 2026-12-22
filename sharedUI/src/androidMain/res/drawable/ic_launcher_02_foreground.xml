@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lyndex monochrome monogram: a beveled L prism. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M36,26 L52,26 L52,64 L80,64 L80,80 L36,80 Z"
+        android:fillColor="#F5F5F7" />
+    <path
+        android:pathData="M52,26 L68,26 L52,42 Z"
+        android:fillColor="#8E8E93" />
+    <path
+        android:pathData="M52,48 L68,48 L52,64 Z"
+        android:fillColor="#C7C7CC" />
+</vector>

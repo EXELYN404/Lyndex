@@ -1,0 +1,594 @@
+import { LyndexCore as C } from "./lyn-bridge.js";
+
+/* ------------------------------------------------------------------ icons */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>',
+  heartFilled: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" fill="currentColor" stroke="none"/>',
+  comment: '<path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M12 3v13M8 7l4-4 4 4"/>',
+  bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
+  bookmarkFilled: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor" stroke="none"/>',
+  more: '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
+  verified: '<path d="m12 2 2.2 2 3-.3.8 2.9 2.6 1.6-1.3 2.8 1.3 2.8-2.6 1.6-.8 2.9-3-.3L12 22l-2.2-2-3 .3-.8-2.9-2.6-1.6 1.3-2.8L3.4 10l2.6-1.6.8-2.9 3 .3z" fill="currentColor" stroke="none"/><path d="m8.6 12 2.2 2.2 4.6-4.5" stroke="var(--bg)" stroke-width="1.8" fill="none"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',
+  palette: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="16" cy="9" r="1.2" fill="currentColor" stroke="none"/><path d="M12 21c-1.5-2 .5-4 2.5-4H18a3 3 0 0 0 3-3"/>',
+  type: '<path d="M4 6h16M9 6v14M15 6v14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+
+/* ------------------------------------------------------------------- data */
+const now = Date.now();
+const ago = (minutes) => new Date(now - minutes * 60000).toISOString();
+
+const ACCOUNTS = {
+  nova: { id: "a1", username: "nova", display_name: "Nova Hart", avatar: "", note: "", followers_count: 4821, following_count: 312, bot: false },
+  kai: { id: "a2", username: "kai", display_name: "Kai Moreno", avatar: "", note: "", followers_count: 2190, following_count: 180, bot: false },
+  mira: { id: "a3", username: "mira", display_name: "Mira Sol", avatar: "", note: "", followers_count: 8904, following_count: 421, bot: false },
+  theo: { id: "a4", username: "theo", display_name: "Theo Lind", avatar: "", note: "", followers_count: 1560, following_count: 96, bot: false },
+  june: { id: "a5", username: "june", display_name: "June Park", avatar: "", note: "", followers_count: 3320, following_count: 240, bot: false },
+};
+
+const RAW_ME = {
+  id: "me",
+  username: "ariavale",
+  display_name: "Aria Vale",
+  avatar: "",
+  note: "Visual designer chasing light and grain. #film #design #landscape",
+  followers_count: 1284,
+  following_count: 231,
+  bot: false,
+};
+
+const RAW_POSTS = [
+  { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [{ id: "m1", type: "image", url: "", description: "Ridge at golden hour" }], favourites_count: 248, reblogs_count: 18, replies_count: 12, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p2", created_at: ago(96), content: "The new zine is out — 24 pages of night photography and quiet streets. #photography #zine", account: ACCOUNTS.kai, media_attachments: [{ id: "m2", type: "image", url: "", description: "Night street" }], favourites_count: 132, reblogs_count: 9, replies_count: 6, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p3", created_at: ago(150), content: "Studio light tests with @theo. Which crop do you prefer? #portrait #studio", account: ACCOUNTS.mira, media_attachments: [{ id: "m3", type: "image", url: "", description: "Studio portrait" }], favourites_count: 512, reblogs_count: 41, replies_count: 33, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p4", created_at: ago(260), content: "Morning fog over the harbour. No edits, just a long exposure. #landscape #analog", account: ACCOUNTS.theo, media_attachments: [{ id: "m4", type: "image", url: "", description: "Foggy harbour" }], favourites_count: 187, reblogs_count: 12, replies_count: 8, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p5", created_at: ago(410), content: "Ceramics and cyanotypes from the weekend workshop. #cyanotype #handmade", account: ACCOUNTS.june, media_attachments: [{ id: "m5", type: "image", url: "", description: "Cyanotype prints" }], favourites_count: 305, reblogs_count: 27, replies_count: 15, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+];
+
+const TAGS = ["film", "landscape", "portrait", "analog", "cyanotype", "street", "zine", "architecture"];
+const PROFILES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
+
+const RAW_CONVERSATIONS = [
+  { id: "c1", unread: true, folder: "primary", updated_at: ago(12), accounts: [ACCOUNTS.nova], last_status: { content: "<p>The prints arrived! Sending yours tomorrow.</p>", created_at: ago(12) } },
+  { id: "c2", unread: false, folder: "primary", updated_at: ago(140), accounts: [ACCOUNTS.kai], last_status: { content: "<p>Let's meet at the darkroom around six.</p>", created_at: ago(140) } },
+  { id: "c3", unread: true, folder: "requests", updated_at: ago(60), accounts: [ACCOUNTS.mira], last_status: { content: "<p>Hi! Loved your ridge series — can we feature it?</p>", created_at: ago(60) } },
+  { id: "c4", unread: false, folder: "hidden", updated_at: ago(600), accounts: [ACCOUNTS.theo], last_status: { content: "<p>Thanks for the lens recommendation.</p>", created_at: ago(600) } },
+  { id: "c5", unread: false, folder: "primary", updated_at: ago(320), accounts: [ACCOUNTS.june], last_status: { content: "<p>The cyanotype workshop has two spots left.</p>", created_at: ago(320) } },
+];
+
+const RAW_MESSAGES = {
+  c1: [
+    { id: "c1m1", content: "Hey Aria! The zine trade finally worked out.", created_at: ago(80), account: { id: "a1" }, sensitive: false },
+    { id: "c1m2", content: "That's great news. Did the corners survive shipping?", created_at: ago(70), account: { id: "me" }, sensitive: false },
+    { id: "c1m3", content: "Barely — one bent corner, still readable. The prints arrived! Sending yours tomorrow.", created_at: ago(12), account: { id: "a1" }, sensitive: false },
+  ],
+  c2: [
+    { id: "c2m1", content: "Darkroom session this week?", created_at: ago(160), account: { id: "me" }, sensitive: false },
+    { id: "c2m2", content: "Let's meet at the darkroom around six.", created_at: ago(140), account: { id: "a2" }, sensitive: false },
+  ],
+  c3: [
+    { id: "c3m1", content: "Hi! Loved your ridge series — can we feature it?", created_at: ago(60), account: { id: "a3" }, sensitive: false },
+  ],
+  c4: [
+    { id: "c4m1", content: "Thanks for the lens recommendation.", created_at: ago(600), account: { id: "a4" }, sensitive: false },
+  ],
+  c5: [
+    { id: "c5m1", content: "The cyanotype workshop has two spots left.", created_at: ago(320), account: { id: "a5" }, sensitive: false },
+  ],
+};
+
+/* ------------------------------------------------------------------ state */
+const storedTheme = localStorage.getItem("lyndex-theme") || "dark";
+const state = {
+  screen: "login",
+  tab: "home",
+  theme: storedTheme,
+  back: "home",
+  liked: new Set(["p3"]),
+  bookmarked: new Set(),
+  following: new Set(["mira"]),
+  posts: C.timelinePageFromJson(RAW_POSTS).posts,
+  conversations: C.sortConversations(RAW_CONVERSATIONS.map((c) => C.conversationFromJson(c))),
+  messages: Object.fromEntries(Object.entries(RAW_MESSAGES).map(([k, v]) => [k, v.map((m) => C.messageFromJson(m))])),
+  activeConv: null,
+  folder: "primary",
+  mediaIndex: 0,
+  caption: "",
+  alt: "",
+  audience: "public",
+  search: "",
+  toggles: { sensitive: false, comments: true, hideSensitive: true, focusMode: false, blurMedia: false, autoplay: true },
+  me: C.accountFromJson(RAW_ME),
+};
+
+const NAV_SCREENS = ["home", "explore", "upload", "messages", "profile", "settings"];
+const SCREEN_LINKS = [
+  ["login", "Login / Register"],
+  ["home", "Timeline"],
+  ["explore", "Explore"],
+  ["upload", "Upload media"],
+  ["messages", "Direct messages"],
+  ["settings", "Settings"],
+  ["profile", "Profile"],
+  ["about", "About"],
+];
+
+/* --------------------------------------------------------------- helpers */
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function linkify(value) {
+  return esc(value).replace(/(^|[\s(])([#@][A-Za-z0-9_@.]+)/g, (m, pre, token) => `${pre}<span class="taglink">${token}</span>`);
+}
+
+function timeAgo(iso) {
+  const diff = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (diff < 60) return "now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}d`;
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+const PALETTES = [["#d1d1d6", "#3a3a3c"], ["#f5f5f7", "#6e6e73"], ["#a1a1a6", "#1c1c1e"], ["#e5e5ea", "#48484a"], ["#c7c7cc", "#2c2c2e"], ["#ffffff", "#8e8e93"]];
+
+function gradFor(seed) {
+  let hash = 0;
+  for (const ch of String(seed)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETTES[hash % PALETTES.length];
+}
+
+function avatarEl(account, size) {
+  const name = account?.displayName || account?.username || "?";
+  const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  const [a, b] = gradFor(account?.username || account?.id || name);
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.max(9, Math.round(size * 0.36))}px;--a:${a};--b:${b}">${esc(initials)}</div>`;
+}
+
+function avatarStack(accounts, size) {
+  return `<div class="avatar-stack">${accounts.slice(0, 2).map((a) => avatarEl(a, size)).join("")}</div>`;
+}
+
+function topbar(opts) {
+  const left = opts.back
+    ? `<button class="iconbtn" data-action="back" aria-label="Back">${icon("back")}</button>${opts.title ? `<div class="title">${esc(opts.title)}</div>` : ""}`
+    : opts.brand
+      ? `<div class="brandrow"><img src="assets/logo.svg" alt=""><span class="word">Lyndex</span></div>`
+      : `<div class="title">${esc(opts.title || "")}</div>`;
+  return `<div class="topbar">${left}<div class="grow"></div>${opts.actions || ""}</div>`;
+}
+
+function toggleRow(label, desc, key) {
+  return `<div class="setting-row"><div class="label">${esc(label)}${desc ? `<div class="desc">${esc(desc)}</div>` : ""}</div><button class="toggle ${state.toggles[key] ? "on" : ""}" data-action="toggle:${key}" aria-label="${esc(label)}"></button></div>`;
+}
+
+function navRow(iconName, label, value, action) {
+  return `<button class="nav-row" data-action="${action}"><span class="ico">${icon(iconName)}</span><span class="label">${esc(label)}</span>${value ? `<span class="value">${esc(value)}</span>` : ""}<span class="chev">${icon("chevron")}</span></button>`;
+}
+
+/* ---------------------------------------------------------------- screens */
+function loginScreen() {
+  return `<div class="auth">
+    <img class="mark" src="assets/logo.svg" alt="Lyndex">
+    <h1>Lyndex</h1>
+    <p class="lead">A calmer way to share photos on the Fediverse. Connect to any Pixelfed or Vernissage server.</p>
+    <div class="field"><label>Server URL</label><div class="input">${icon("globe")}<input id="server" value="pixelfed.social" spellcheck="false"></div></div>
+    <button class="btn primary wide" data-action="login">Continue</button>
+    <div class="divider">or</div>
+    <button class="btn ghost wide" data-action="login">Create a new account</button>
+    <div class="chips">${["pixelfed.social", "vernissage.photos", "mastodon.social"].map((s) => `<button class="chip" data-action="pick-server:${s}">${s}</button>`).join("")}</div>
+    <p class="fine">Lyndex is free software under the GNU GPLv3. Your server, your rules. No tracking, no ads, no donations.</p>
+  </div>`;
+}
+
+function postCard(post, index) {
+  const liked = state.liked.has(post.id);
+  const saved = state.bookmarked.has(post.id);
+  const media = post.media.length
+    ? `<div class="media art-${(index % 6) + 1}"><span class="tag">${esc(post.media[0].description || "Photo")}</span></div>`
+    : "";
+  return `<article class="post" style="animation-delay:${index * 45}ms">
+    <div class="post-head">
+      ${avatarEl(post.account, 38)}
+      <div class="who">
+        <div class="name">${esc(post.account.displayName)} <span class="verified">${icon("verified")}</span></div>
+        <div class="handle">@${esc(post.account.username)} · ${timeAgo(post.createdAt)}</div>
+      </div>
+      <button class="iconbtn" data-action="toast:Post options" aria-label="More">${icon("more")}</button>
+    </div>
+    ${media}
+    <div class="post-actions">
+      <button class="action ${liked ? "liked" : ""}" data-action="like:${post.id}">${icon(liked ? "heartFilled" : "heart")}<span>${post.likes + (liked ? 1 : 0)}</span></button>
+      <button class="action" data-action="toast:Comments">${icon("comment")}<span>${post.replies}</span></button>
+      <button class="action" data-action="toast:Share sheet">${icon("share")}</button>
+      <button class="action push ${saved ? "bookmarked" : ""}" data-action="bookmark:${post.id}" aria-label="Bookmark">${icon(saved ? "bookmarkFilled" : "bookmark")}</button>
+    </div>
+    <div class="post-body">
+      <div class="likes">${post.likes + (liked ? 1 : 0)} likes</div>
+      <div class="caption"><b>${esc(post.account.username)}</b> ${linkify(post.content)}</div>
+    </div>
+  </article>`;
+}
+
+function timelineFor(tab) {
+  const local = new Set(["nova", "kai", "june"]);
+  if (tab === "local") return state.posts.filter((p) => local.has(p.account.username));
+  if (tab === "global") return [...state.posts].sort((a, b) => b.likes - a.likes);
+  return state.posts;
+}
+
+function homeScreen() {
+  return `${topbar({ brand: true, actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button><button class="iconbtn" data-action="go:settings">${icon("settings")}</button>` })}
+    <div class="tabs">${["home", "local", "global"].map((t) => `<button class="tab ${state.tab === t ? "active" : ""}" data-action="tab:${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
+    <div class="compose-strip">${avatarEl(state.me, 34)}<div class="hint">Share a new moment…</div><button class="plus" data-action="go:upload" aria-label="New post">${icon("plus")}</button></div>
+    <div class="feed">${timelineFor(state.tab).map(postCard).join("")}</div>`;
+}
+
+function exploreScreen() {
+  const q = state.search.toLowerCase();
+  const tags = TAGS.filter((t) => t.includes(q));
+  const profiles = PROFILES.filter((p) => (p.username + p.displayName).toLowerCase().includes(q));
+  return `${topbar({ title: "Explore", actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button>` })}
+    <div class="section"><div class="input">${icon("search")}<input id="explore-search" placeholder="Search tags, people, places" value="${esc(state.search)}" spellcheck="false"></div></div>
+    <div class="section"><div class="section-title"><h3>Trending tags</h3><span class="link">See all</span></div><div class="hchips">${tags.map((t) => `<button class="chip" data-action="toast:#${t}">#${t}</button>`).join("") || `<span class="faint">No tags match.</span>`}</div></div>
+    <div class="section"><div class="section-title"><h3>Editors' choice</h3><span class="link">See all</span></div></div>
+    <div class="explore-grid">${Array.from({ length: 6 }, (_, i) => `<div class="tile art-${i + 1}"></div>`).join("")}</div>
+    <div class="section"><div class="section-title"><h3>Trending profiles</h3></div>${profiles.map((p) => profileRow(p)).join("") || `<span class="faint">No profiles match.</span>`}</div>`;
+}
+
+function profileRow(account) {
+  const following = state.following.has(account.username);
+  const followers = account.followers ?? account.followers_count ?? 0;
+  return `<div class="profile-row">${avatarEl(account, 42)}<div class="who"><div class="name">${esc(account.displayName)}</div><div class="handle">@${esc(account.username)} · ${followers.toLocaleString()} followers</div></div><button class="btn small ${following ? "ghost" : "primary"}" data-action="follow:${account.username}">${following ? "Following" : "Follow"}</button></div>`;
+}
+
+function uploadScreen() {
+  return `${topbar({ back: true, title: "New post", actions: `<button class="iconbtn" data-action="toast:Drafts">${icon("more")}</button>` })}
+    <div class="editor">
+      <div class="preview-art art-${state.mediaIndex + 1}"><span class="tag">${esc(state.alt || "Cover photo")}</span></div>
+      <div class="thumbs">${Array.from({ length: 6 }, (_, i) => `<button class="thumb art-${i + 1} ${state.mediaIndex === i ? "selected" : ""}" data-action="media:${i}" aria-label="Photo ${i + 1}"></button>`).join("")}<button class="thumb add" data-action="toast:Add from files">${icon("plus")}</button></div>
+      <div class="caption-area">
+        <textarea id="caption" maxlength="500" placeholder="Write a caption…">${esc(state.caption)}</textarea>
+        <div class="row"><span id="count">${state.caption.length} / 500</span><span>#hashtags</span></div>
+      </div>
+      <div class="field"><label>Alt text</label><div class="input">${icon("image")}<input id="alt" value="${esc(state.alt)}" placeholder="Describe this photo"></div></div>
+      <div class="seg">${[["public", "Public"], ["unlisted", "Unlisted"], ["followers", "Followers"]].map(([k, l]) => `<button class="${state.audience === k ? "active" : ""}" data-action="audience:${k}">${l}</button>`).join("")}</div>
+      <div class="group" style="padding:0 14px;margin-bottom:14px">
+        ${toggleRow("Mark as sensitive", "Blur media until tapped", "sensitive")}
+        ${toggleRow("Allow comments", "Let people reply to this post", "comments")}
+      </div>
+      <button class="btn primary wide" data-action="publish">Publish post</button>
+    </div>`;
+}
+
+function messagesScreen() {
+  const list = C.sortConversations(C.filterFolder(state.conversations, state.folder));
+  return `${topbar({ title: "Messages", actions: `<button class="iconbtn" data-action="toast:New message">${icon("plus")}</button>` })}
+    <div class="folder-tabs">${[["primary", "Inbox"], ["requests", "Requests"], ["hidden", "Hidden"]].map(([k, l]) => `<button class="chip ${state.folder === k ? "active" : ""}" data-action="folder:${k}">${l}${k === "primary" ? ` · ${C.unreadCountFor(state.conversations, "primary")}` : ""}</button>`).join("")}</div>
+    <div class="conv-list">${list.map(conversationRow).join("") || `<div class="faint" style="padding:24px;text-align:center">No conversations here.</div>`}</div>`;
+}
+
+function conversationRow(conv) {
+  return `<button class="conv" data-action="conv:${conv.id}">
+    ${avatarStack(conv.accounts, 46)}
+    <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc(C.messagePreview(conv))}</div></div>
+    ${conv.unread ? `<span class="unread-dot"></span>` : ""}
+  </button>`;
+}
+
+function chatScreen() {
+  const conv = state.conversations.find((c) => c.id === state.activeConv);
+  if (!conv) return messagesScreen();
+  const messages = state.messages[conv.id] || [];
+  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">online</div></div><div class="grow"></div><button class="iconbtn" data-action="toast:Conversation options">${icon("more")}</button></div>
+    <div class="chat-scroll">${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}</span></div>`).join("")}</div>
+    <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
+}
+
+function settingsScreen() {
+  return `${topbar({ title: "Settings", actions: `<button class="iconbtn" data-action="toast:Search settings">${icon("search")}</button>` })}
+    <div class="settings">
+      <button class="acct-card" data-action="go:profile">${avatarEl(state.me, 48)}<div><div class="name">${esc(state.me.displayName)}</div><div class="handle">@${esc(state.me.username)}</div></div><div class="grow"></div><span class="chev">${icon("chevron")}</span></button>
+      <div class="group-title">Preferences</div>
+      <div class="group">
+        ${navRow("moon", "Theme", state.theme === "dark" ? "Dark" : "Light", "theme:toggle")}
+        ${navRow("palette", "Accent color", "Monochrome", "toast:Monochrome")}
+        ${navRow("type", "Text size", "Normal", "toast:Text size")}
+      </div>
+      <div class="group-title">Content</div>
+      <div class="group">
+        ${toggleRow("Hide sensitive content", "Keep NSFW media behind a tap", "hideSensitive")}
+        ${toggleRow("Focus mode", "Hide likes and actions in the feed", "focusMode")}
+        ${toggleRow("Blur media", "Blur photos until tapped", "blurMedia")}
+        ${toggleRow("Autoplay videos", "Play videos as they scroll into view", "autoplay")}
+      </div>
+      <div class="group-title">Account</div>
+      <div class="group">
+        ${navRow("user", "Edit profile", "", "toast:Edit profile")}
+        ${navRow("bell", "Notifications", "On", "toast:Notifications")}
+        ${navRow("lock", "Blocked profiles", "", "toast:Blocked profiles")}
+        ${navRow("shield", "Muted profiles", "", "toast:Muted profiles")}
+      </div>
+      <div class="group-title">About</div>
+      <div class="group">
+        ${navRow("code", "About Lyndex", "1.0.0", "go:about")}
+        ${navRow("globe", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
+        ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
+      </div>
+      <div class="legal">Lyndex 1.0.0 (preview) · Exelyn Research · GPLv3<br>No donations, no ads, no tracking.</div>
+    </div>`;
+}
+
+function aboutScreen() {
+  return `${topbar({ back: true, title: "About Lyndex" })}
+    <div class="about-hero">
+      <img src="assets/logo.svg" alt="Lyndex">
+      <h2>Lyndex</h2>
+      <div class="ver">Version 1.0.0 (preview)</div>
+      <div class="by">by Exelyn Research</div>
+    </div>
+    <div class="about-links">
+      <div class="group">
+        ${navRow("code", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
+        ${navRow("globe", "Website", "lyndex.exelyn.dev", "toast:lyndex.exelyn.dev")}
+        ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
+        ${navRow("image", "Third-party licenses", "", "toast:Open source licenses")}
+      </div>
+    </div>
+    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. Original copyright notices from the GPLv3-licensed Pixelix project are preserved in the LICENSE file.</div>
+    <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
+}
+
+function profileScreen() {
+  return `<div class="profile-cover"><div class="profile-top"><button class="iconbtn" data-action="go:settings">${icon("settings")}</button></div></div>
+    <div class="profile-head">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}<button class="btn small ghost" data-action="toast:Share profile">${icon("share")}</button></div>
+      <div class="name">${esc(state.me.displayName)}</div>
+      <div class="handle">@${esc(state.me.username)}@pixelfed.social</div>
+      <div class="bio">${linkify(state.me.note)}</div>
+      <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
+      <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="toast:Edit profile">Edit profile</button></div>
+    </div>
+    <div class="profile-tabs"><button class="active">Posts</button><button>Media</button><button>Likes</button></div>
+    <div class="profile-grid">${Array.from({ length: 9 }, (_, i) => `<div class="tile art-${(i % 6) + 1}"></div>`).join("")}</div>`;
+}
+
+const SCREENS = { login: loginScreen, home: homeScreen, explore: exploreScreen, upload: uploadScreen, messages: messagesScreen, chat: chatScreen, settings: settingsScreen, about: aboutScreen, profile: profileScreen };
+
+/* ------------------------------------------------------------------- nav */
+function bottomNav() {
+  if (!NAV_SCREENS.includes(state.screen)) return "";
+  const items = [["home", "Home", "home"], ["explore", "Explore", "search"], ["upload", "Upload", "plus"], ["messages", "Messages", "mail"], ["profile", "Profile", "user"]];
+  const unread = C.unreadTotal(state.conversations);
+  return items.map(([key, label, ico]) => `<button class="navitem ${state.screen === key ? "active" : ""}" data-action="go:${key}">${icon(ico)}<span>${label}</span>${key === "messages" && unread ? `<span class="badge">${unread}</span>` : ""}</button>`).join("");
+}
+
+/* ----------------------------------------------------------------- panel */
+function panel() {
+  const exports = Object.keys(C).length;
+  const active = state.screen === "chat" ? "messages" : state.screen;
+  return `<div class="panel-brand"><img src="assets/logo.svg" alt=""><div><h1>Lyndex</h1><p>UI Preview · Exelyn Research</p></div></div>
+    <div class="panel-card"><h2>Theme</h2><div class="theme-seg"><button class="${state.theme === "dark" ? "active" : ""}" data-action="theme:dark">${icon("moon")} Dark</button><button class="${state.theme === "light" ? "active" : ""}" data-action="theme:light">${icon("sun")} Light</button></div></div>
+    <div class="panel-card"><h2>Screens</h2><div class="screen-list">${SCREEN_LINKS.map(([key, label]) => `<button class="screen-btn ${active === key ? "active" : ""}" data-action="go:${key}"><span class="dot"></span>${label}</button>`).join("")}</div></div>
+    <div class="panel-card"><h2>Lyn core</h2>
+      <div class="kv"><span class="k">Modules migrated</span><span class="v">5</span></div>
+      <div class="kv"><span class="k">Assertions</span><span class="v">48 / 48</span></div>
+      <div class="kv"><span class="k">Bridge exports</span><span class="v">${exports}</span></div>
+      <div class="kv"><span class="k">Status</span><span class="v"><span class="status-ok"><span class="pulse"></span>live</span></span></div>
+      <div class="panel-note" style="margin-top:10px">Feed parsing, ActivityPub mapping, API requests, caching and DMs run in compiled <b>.lyn</b> modules. The UI only renders what the core returns.</div>
+    </div>
+    <div class="panel-card"><h2>Brand · Monochrome</h2><div class="swatches"><div class="swatch" style="background:#0a0a0a;color:#f5f5f7"><span>Obsidian</span></div><div class="swatch" style="background:#3a3a3c;color:#f5f5f7"><span>Graphite</span></div><div class="swatch" style="background:#a1a1a6;color:#0a0a0a"><span>Silver</span></div><div class="swatch" style="background:#f5f5f7;color:#0a0a0a"><span>Porcelain</span></div></div></div>
+    <div class="panel-note">Preview only — no production APK is built in this phase. All donation, tip-jar and sponsorship features have been removed. About shows Lyndex by Exelyn Research with the GPLv3 notice retained.</div>`;
+}
+
+/* ---------------------------------------------------------------- render */
+const screenEl = document.getElementById("screen");
+const navEl = document.getElementById("bottomnav");
+const panelEl = document.getElementById("panel");
+const toastEl = document.getElementById("toast");
+
+function render() {
+  document.documentElement.dataset.theme = state.theme;
+  screenEl.innerHTML = SCREENS[state.screen]();
+  screenEl.classList.toggle("no-nav", !NAV_SCREENS.includes(state.screen));
+  screenEl.classList.toggle("chat-mode", state.screen === "chat");
+  navEl.innerHTML = bottomNav();
+  navEl.style.display = NAV_SCREENS.includes(state.screen) ? "flex" : "none";
+  panelEl.innerHTML = panel();
+  if (state.screen === "chat") screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+let toastTimer = null;
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+}
+
+function go(screen) {
+  state.back = state.screen;
+  state.screen = screen;
+  render();
+  screenEl.scrollTop = 0;
+}
+
+function sendMessage() {
+  const input = document.getElementById("chat-input");
+  const value = (input?.value || "").trim();
+  if (!value || !state.activeConv) return;
+  const message = C.messageFromJson({ id: `m${Date.now()}`, content: value, created_at: new Date().toISOString(), account: { id: "me" } });
+  state.messages[state.activeConv] = [...(state.messages[state.activeConv] || []), message];
+  state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? C.mergeMessage(c, message) : c)));
+  render();
+  screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+function publish() {
+  const raw = {
+    id: `p${Date.now()}`,
+    created_at: new Date().toISOString(),
+    content: state.caption || "A new moment from Lyndex.",
+    account: RAW_ME,
+    media_attachments: [{ id: `m${Date.now()}`, type: "image", url: "", description: state.alt || "New photo" }],
+    favourites_count: 0,
+    reblogs_count: 0,
+    replies_count: 0,
+    sensitive: state.toggles.sensitive,
+    url: "",
+    visibility: state.audience,
+    application: { name: "Lyndex" },
+  };
+  state.posts = [C.postFromJson(raw), ...state.posts];
+  state.caption = "";
+  state.alt = "";
+  state.mediaIndex = 0;
+  state.screen = "home";
+  state.tab = "home";
+  state.back = "upload";
+  render();
+  screenEl.scrollTop = 0;
+  toast("Post published");
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener("click", (event) => {
+  const el = event.target.closest("[data-action]");
+  if (!el) return;
+  const [action, arg] = el.dataset.action.split(":");
+  switch (action) {
+    case "go":
+      if (arg === "messages") state.folder = "primary";
+      go(arg);
+      break;
+    case "back":
+      go(state.back || "home");
+      break;
+    case "login":
+      state.screen = "home";
+      render();
+      toast("Signed in to pixelfed.social");
+      break;
+    case "pick-server": {
+      const input = document.getElementById("server");
+      if (input) input.value = arg;
+      break;
+    }
+    case "tab":
+      state.tab = arg;
+      render();
+      break;
+    case "like":
+      state.liked.has(arg) ? state.liked.delete(arg) : state.liked.add(arg);
+      render();
+      break;
+    case "bookmark":
+      state.bookmarked.has(arg) ? state.bookmarked.delete(arg) : state.bookmarked.add(arg);
+      render();
+      break;
+    case "follow": {
+      const following = state.following.has(arg);
+      following ? state.following.delete(arg) : state.following.add(arg);
+      render();
+      toast(following ? `Unfollowed @${arg}` : `Following @${arg}`);
+      break;
+    }
+    case "folder":
+      state.folder = arg;
+      render();
+      break;
+    case "conv": {
+      state.activeConv = arg;
+      state.conversations = state.conversations.map((c) => (c.id === arg ? { ...c, unread: false } : c));
+      state.screen = "chat";
+      state.back = "messages";
+      render();
+      break;
+    }
+    case "send":
+      sendMessage();
+      break;
+    case "media":
+      state.mediaIndex = Number(arg);
+      render();
+      break;
+    case "audience":
+      state.audience = arg;
+      render();
+      break;
+    case "toggle": {
+      state.toggles[arg] = !state.toggles[arg];
+      render();
+      toast(`${arg} ${state.toggles[arg] ? "enabled" : "disabled"}`);
+      break;
+    }
+    case "theme":
+      state.theme = arg;
+      localStorage.setItem("lyndex-theme", arg);
+      render();
+      break;
+    case "publish":
+      publish();
+      break;
+    case "toast":
+      toast(arg);
+      break;
+    default:
+      break;
+  }
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.id === "explore-search") {
+    state.search = event.target.value;
+    render();
+    const input = document.getElementById("explore-search");
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  } else if (event.target.id === "caption") {
+    state.caption = event.target.value;
+    const count = document.getElementById("count");
+    if (count) count.textContent = `${state.caption.length} / 500`;
+  } else if (event.target.id === "alt") {
+    state.alt = event.target.value;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.id === "chat-input") {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+/* ------------------------------------------------------------------ init */
+document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+render();
