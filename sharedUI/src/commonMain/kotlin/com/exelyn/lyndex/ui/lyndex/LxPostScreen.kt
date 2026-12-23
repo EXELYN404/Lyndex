@@ -399,9 +399,13 @@ fun LxPostScreen(
                                 )
                                 Text(relativeTime(reply.createdAt), color = p.muted, fontSize = 10.5.sp)
                             }
-                            reply.inReplyToId?.let(replyById::get)?.let { parent ->
+                            val parentAccount = reply.inReplyToId?.let { parentId ->
+                                replyById[parentId]?.account
+                                    ?: current?.takeIf { it.id == parentId }?.account
+                            }
+                            parentAccount?.let { parent ->
                                 Text(
-                                    "Replying to @${parent.account.username}",
+                                    "Replying to @${parent.username}",
                                     color = p.muted,
                                     fontSize = 10.5.sp,
                                     modifier = Modifier.padding(top = 2.dp),

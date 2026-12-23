@@ -4,6 +4,12 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.10] - 2026-12-23
+
+### Fixed
+
+- Reply context resolves against the timeline post as well as nested replies.
+
 ## [0.1.9] - 2026-12-23
 
 ### Fixed
