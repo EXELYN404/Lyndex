@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -473,21 +474,42 @@ fun LxPostScreen(
                 } else {
                 commentReplyTo?.let { target ->
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(p.fill.copy(alpha = 0.72f))
+                            .padding(start = 10.dp, end = 7.dp, top = 7.dp, bottom = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            "Replying to @${target.account.username}",
-                            color = p.muted,
-                            fontSize = 11.sp,
-                            modifier = Modifier.weight(1f),
+                        Box(
+                            Modifier.width(2.5.dp).height(28.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(p.accent)
                         )
+                        Spacer(Modifier.width(9.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Replying to",
+                                color = p.muted,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.3.sp,
+                            )
+                            Text(
+                                "@${target.account.username}",
+                                color = p.text,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                        }
                         Text(
                             "Cancel",
                             color = p.accent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { commentReplyTo = null },
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                                .clickable { commentReplyTo = null }
+                                .padding(horizontal = 7.dp, vertical = 5.dp),
                         )
                     }
                 }

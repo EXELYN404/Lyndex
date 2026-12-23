@@ -14,10 +14,13 @@ object NetworkProxy {
         if (base.isEmpty() || !originalUrl.startsWith("http://", ignoreCase = true) &&
             !originalUrl.startsWith("https://", ignoreCase = true)
         ) return originalUrl
-        if (Url(originalUrl).host == Url(base).host) return originalUrl
+        val host = Url(originalUrl).host
+        if (host == Url(base).host || host in DIRECT_HOSTS) return originalUrl
         // Encode the whole URL so ?, #, % and duplicate query parameters survive routing.
         return "$base/${originalUrl.encodeURLParameter()}"
     }
+
+    private val DIRECT_HOSTS = setOf("api.github.com")
 }
 
 // Runs immediately before the engine: session host selection and auth/refresh logic

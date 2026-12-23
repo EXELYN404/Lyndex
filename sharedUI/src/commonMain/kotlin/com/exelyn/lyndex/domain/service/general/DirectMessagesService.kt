@@ -1,5 +1,6 @@
 package com.exelyn.lyndex.domain.service.general
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Chat
@@ -87,6 +88,10 @@ interface DirectMessagesService {
 
     fun updateGroup(
         conversationId: String, title: String?, avatarUrl: String?
+    ): Flow<Resource<Unit>> = unsupported("Groups are not available on this backend")
+
+    fun updateGroupAvatar(
+        conversationId: String, avatar: ImageBitmap?
     ): Flow<Resource<Unit>> = unsupported("Groups are not available on this backend")
 
     fun getGroupCandidates(): Flow<Resource<List<Account>>> =
@@ -271,6 +276,10 @@ class DirectMessagesServiceDelegate(
     override fun updateGroup(
         conversationId: String, title: String?, avatarUrl: String?
     ): Flow<Resource<Unit>> = current.updateGroup(conversationId, title, avatarUrl)
+
+    override fun updateGroupAvatar(
+        conversationId: String, avatar: ImageBitmap?
+    ): Flow<Resource<Unit>> = current.updateGroupAvatar(conversationId, avatar)
 
     override fun getGroupCandidates(): Flow<Resource<List<Account>>> =
         current.getGroupCandidates()

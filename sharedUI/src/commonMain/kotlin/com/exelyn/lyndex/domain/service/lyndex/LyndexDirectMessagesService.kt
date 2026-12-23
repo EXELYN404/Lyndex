@@ -1,5 +1,6 @@
 package com.exelyn.lyndex.domain.service.lyndex
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Chat
@@ -12,15 +13,20 @@ import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
 import com.exelyn.lyndex.domain.model.PendingMessage
 import com.exelyn.lyndex.domain.service.general.ConversationFilter
+import com.exelyn.lyndex.domain.service.file.FileService
 import com.exelyn.lyndex.domain.service.general.DirectMessagesService
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.KmpUri
+import com.exelyn.lyndex.utils.encodeToPngBytes
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import io.github.vinceglb.filekit.ImageFormat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonArray
@@ -36,7 +42,8 @@ import kotlin.time.Instant
 @SingleIn(AppScope::class)
 class LyndexDirectMessagesService(
     private val api: LyndexApi,
-    private val outbox: DirectMessageOutbox
+    private val outbox: DirectMessageOutbox,
+    private val fileService: FileService
 ) : DirectMessagesService {
     private var lastOutboxFlush = 0L
     private val sendLock = Mutex()
@@ -301,6 +308,32 @@ class LyndexDirectMessagesService(
                 put("p_conversation", conversationId)
                 if (title != null) put("p_title", title)
                 if (avatarUrl != null) put("p_avatar_url", avatarUrl)
+            }
+        )
+        Unit
+    }
+
+    override fun updateGroupAvatar(
+        conversationId: String, avatar: ImageBitmap?
+    ): Flow<Resource<Unit>> = flowResult {
+        if (avatar == null) return@flowResult
+        val raw = withContext(Dispatchers.Default) { avatar.encodeToPngBytes(90) }
+            ?: error("Could not read the selected image")
+        val compressed = fileService.compressImage(
+            bytes = raw,
+            quality = 85,
+            maxWidth = 1000,
+            maxHeight = 1000,
+            imageFormat = ImageFormat.PNG,
+        )
+        val path = "${api.currentUserId()}/group-$conversationId-" +
+            "${Clock.System.now().toEpochMilliseconds()}.png"
+        val url = api.uploadObject(path, compressed, "image/png")
+        api.rpc(
+            "update_group_conversation",
+            buildJsonObject {
+                put("p_conversation", conversationId)
+                put("p_avatar_url", url)
             }
         )
         Unit

@@ -35,17 +35,23 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.AppThemeMode
 import com.exelyn.lyndex.domain.model.credentialsToAccount
+import com.exelyn.lyndex.domain.service.update.AppRelease
+import com.exelyn.lyndex.domain.service.update.isNewerThan
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.chevron_right
 import lyndex.app.generated.resources.code
+import lyndex.app.generated.resources.download
 import lyndex.app.generated.resources.globe
 import lyndex.app.generated.resources.license
 import lyndex.app.generated.resources.notifications
 import lyndex.app.generated.resources.theme
 import lyndex.app.generated.resources.user_group
+import lyndex.app.generated.resources.version_name
 
 @Composable
 fun LxSettingsScreen(
@@ -66,6 +72,25 @@ fun LxSettingsScreen(
     var me by remember {
         mutableStateOf<Account?>(appComponent.authService.getCurrentSession()?.let { credentialsToAccount(it) })
     }
+    val currentVersion = stringResource(Res.string.version_name)
+    var latestRelease by remember { mutableStateOf<AppRelease?>(null) }
+    var checkingUpdate by remember { mutableStateOf(true) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    val updateAvailable = latestRelease?.tag?.isNewerThan(currentVersion) == true
+
+    suspend fun checkForUpdate() {
+        checkingUpdate = true
+        updateError = null
+        try {
+            latestRelease = appComponent.updateService.latestRelease()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            updateError = error.message ?: "Could not reach GitHub"
+        } finally {
+            checkingUpdate = false
+        }
+    }
 
     LaunchedEffect(Unit) {
         val storage = appComponent.authService.getAvailableSessions()
@@ -76,6 +101,7 @@ fun LxSettingsScreen(
             if (it is Resource.Success) me = it.data
         }
     }
+    LaunchedEffect(Unit) { checkForUpdate() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(p.bg),
@@ -119,6 +145,37 @@ fun LxSettingsScreen(
                 })
             }
         }
+        item { LxGroupTitle("Updates") }
+        item {
+            LxGroup(Modifier.padding(horizontal = 16.dp)) {
+                LxNavRow(
+                    Res.drawable.download,
+                    "Update app",
+                    when {
+                        checkingUpdate -> "Checking…"
+                        updateError != null -> "Tap to retry"
+                        updateAvailable -> "${latestRelease?.tag} available"
+                        latestRelease != null -> "Up to date"
+                        else -> "Check now"
+                    },
+                ) {
+                    val release = latestRelease
+                    if (updateAvailable && release != null) {
+                        uriHandler.openUri(release.url)
+                    } else if (!checkingUpdate) {
+                        scope.launch { checkForUpdate() }
+                    }
+                }
+                if (updateError != null) {
+                    Text(
+                        updateError ?: "",
+                        color = p.danger,
+                        fontSize = 11.5.sp,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
+            }
+        }
         item { LxGroupTitle("Account") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
@@ -151,7 +208,7 @@ fun LxSettingsScreen(
         item { LxGroupTitle("About") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.6", onOpenAbout)
+                LxNavRow(Res.drawable.code, "About Lyndex", "v$currentVersion", onOpenAbout)
                 LxDivider()
                 LxNavRow(Res.drawable.globe, "Source code", "GitHub") {
                     uriHandler.openUri("https://github.com/EXELYN404/Lyndex")
@@ -170,7 +227,7 @@ fun LxSettingsScreen(
                 LxButton("Log out", primary = false, onClick = onLogout)
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Lyndex 0.1.6 · Exelyn Research · GPLv3\nNo ads, no tracking.",
+                    "Lyndex $currentVersion · Exelyn Research · GPLv3\nNo ads, no tracking.",
                     color = p.faint,
                     fontSize = 10.5.sp,
                     lineHeight = 16.sp,

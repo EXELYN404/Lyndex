@@ -573,10 +573,16 @@ fun relativeTime(iso: String): String {
 }
 
 @Composable
-fun LxGroupAvatar(accounts: List<Account>, size: Dp = 46.dp) {
+fun LxGroupAvatar(
+    accounts: List<Account>,
+    size: Dp = 46.dp,
+    avatarUrl: String? = null,
+    name: String? = null,
+) {
     val p = LocalLxPalette.current
     Box(Modifier.size(size).clip(CircleShape).background(p.fill)) {
         when {
+            !avatarUrl.isNullOrBlank() -> LxAvatar(name = name ?: "Group", url = avatarUrl, size = size)
             accounts.isEmpty() -> LxAvatar(name = "Group", size = size)
             accounts.size == 1 -> LxAvatar(accounts.first(), size = size)
             else -> {

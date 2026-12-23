@@ -245,13 +245,13 @@ fun LxEditProfileScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
-    avatarCropper.cropState?.let { LxCropOverlay(it, AspectRatio(1, 1)) }
-    headerCropper.cropState?.let { LxCropOverlay(it, AspectRatio(3, 1)) }
+    avatarCropper.cropState?.let { LxImageCropOverlay(it, AspectRatio(1, 1)) }
+    headerCropper.cropState?.let { LxImageCropOverlay(it, AspectRatio(3, 1)) }
     }
 }
 
 @Composable
-private fun LxCropOverlay(state: CropState, aspect: AspectRatio) {
+internal fun LxImageCropOverlay(state: CropState, aspect: AspectRatio) {
     val style = cropperStyle(aspects = listOf(aspect))
     LaunchedEffect(state) {
         state.setInitialState(style)

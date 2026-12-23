@@ -2,7 +2,6 @@ package com.exelyn.lyndex.ui.lyndex
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
@@ -327,7 +327,12 @@ fun LxChatScreen(
             }
             Box(Modifier.clip(CircleShape).clickable(onClick = openHeader)) {
                 if (chat?.isGroup == true) {
-                    LxGroupAvatar(chat?.accounts.orEmpty(), size = 36.dp)
+                    LxGroupAvatar(
+                        chat?.accounts.orEmpty(),
+                        size = 36.dp,
+                        avatarUrl = chat?.avatar,
+                        name = chat?.name,
+                    )
                 } else {
                     LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
                 }
@@ -573,44 +578,47 @@ private fun LxReplyQuote(
 ) {
     val p = LocalLxPalette.current
     val dark = p.bg.luminance() < 0.5f
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(9.dp)
     val container = when {
-        mine && dark -> p.bg.copy(alpha = 0.78f)
-        mine -> Color.White.copy(alpha = 0.18f)
-        else -> p.surface3
-    }
-    val outline = when {
-        mine && !dark -> Color.White.copy(alpha = 0.20f)
-        dark -> Color.White.copy(alpha = 0.08f)
-        else -> Color.Black.copy(alpha = 0.08f)
+        mine && dark -> Color.White.copy(alpha = 0.08f)
+        mine -> Color.White.copy(alpha = 0.16f)
+        dark -> Color.Black.copy(alpha = 0.20f)
+        else -> p.bg.copy(alpha = 0.55f)
     }
     val lightOnBubble = mine && !dark
     val barColor = if (lightOnBubble) p.accentContrast else p.accent
-    val labelColor = if (lightOnBubble) p.accentContrast.copy(alpha = 0.92f) else p.text.copy(alpha = 0.92f)
-    val previewColor = if (lightOnBubble) p.accentContrast.copy(alpha = 0.66f) else p.text.copy(alpha = 0.62f)
+    val labelColor = when {
+        lightOnBubble -> p.accentContrast.copy(alpha = 0.92f)
+        mine -> Color.White.copy(alpha = 0.92f)
+        else -> p.accent
+    }
+    val previewColor = if (lightOnBubble) {
+        p.accentContrast.copy(alpha = 0.68f)
+    } else {
+        p.text.copy(alpha = 0.66f)
+    }
 
     Row(
         modifier.fillMaxWidth().padding(bottom = bottomPadding)
             .clip(shape)
             .background(container)
-            .border(1.dp, outline, shape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(start = 9.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.width(3.dp).height(30.dp)
+            Modifier.width(2.5.dp).height(30.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(barColor)
+                .background(Brush.verticalGradient(listOf(barColor, barColor.copy(alpha = 0.35f))))
         )
-        Spacer(Modifier.width(9.dp))
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 label,
                 color = labelColor,
-                fontSize = 10.5.sp,
-                lineHeight = 12.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.2.sp,
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.3.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -618,8 +626,8 @@ private fun LxReplyQuote(
             Text(
                 preview,
                 color = previewColor,
-                fontSize = 12.5.sp,
-                lineHeight = 16.5.sp,
+                fontSize = 12.sp,
+                lineHeight = 15.5.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

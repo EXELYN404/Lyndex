@@ -57,6 +57,8 @@ import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
 import com.exelyn.lyndex.domain.service.federation.FederationAuthInterceptor
 import com.exelyn.lyndex.domain.service.platform.Platform
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
+import com.exelyn.lyndex.domain.service.update.GithubUpdateService
+import com.exelyn.lyndex.domain.service.update.UpdateService
 import com.exelyn.lyndex.domain.service.atelier.AtelierAuthInterceptor
 import com.exelyn.lyndex.ui.events.AccountIntentHandler
 import com.exelyn.lyndex.ui.events.BackToTopTrigger
@@ -145,6 +147,7 @@ abstract class AppComponent : ViewModelGraph {
     abstract val notificationBadgeState: NotificationBadgeState
     abstract val directMessagesBadgeState: DirectMessagesBadgeState
     abstract val pushSubscriptionService: PushSubscriptionService
+    abstract val updateService: UpdateService
 
     @Binds
     abstract val GlobalNavigatorImpl.bindGlobalNavigator: GlobalNavigator
@@ -190,6 +193,9 @@ abstract class AppComponent : ViewModelGraph {
 
     @Binds
     abstract val PushSubscriptionServiceDelegate.provideDirectMessagesService: PushSubscriptionService
+
+    @Binds
+    abstract val GithubUpdateService.bindUpdateService: UpdateService
 
     @Provides
     @SingleIn(AppScope::class)

@@ -153,7 +153,11 @@ fun LxInboxScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (conversation.isGroup) {
-                        LxGroupAvatar(conversation.accounts)
+                        LxGroupAvatar(
+                            conversation.accounts,
+                            avatarUrl = conversation.avatarUrl,
+                            name = conversation.title,
+                        )
                     } else {
                         Box(
                             Modifier.size(46.dp).clip(CircleShape).clickable {
