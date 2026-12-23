@@ -68,7 +68,7 @@ const RAW_ME = {
 };
 
 const RAW_POSTS = [
-  { id: "p0", created_at: ago(18), content: "Lyndex 0.1.13 is taking shape: quieter chats, photo-first messages and a verified developer account. #lyndex #build", account: RAW_ME, media_attachments: [{ id: "m0", type: "image", url: "assets/media/10.webp", description: "Lyndex preview" }], favourites_count: 96, reblogs_count: 7, replies_count: 3, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p0", created_at: ago(18), content: "Lyndex 0.1.14 is taking shape: quieter chats, photo-first messages, Lyn Kata and verified accounts. #lyndex #build", account: RAW_ME, media_attachments: [{ id: "m0", type: "image", url: "assets/media/10.webp", description: "Lyndex preview" }], favourites_count: 96, reblogs_count: 7, replies_count: 3, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [
     { id: "m1a", type: "image", url: "assets/media/01.webp", description: "Ridge at golden hour" },
     { id: "m1b", type: "image", url: "assets/media/02.webp", description: "Pine shadow" },
@@ -596,11 +596,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.13", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.14", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.13 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.14 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -618,7 +618,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.13</div>
+      <div class="ver">Version 0.1.14</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">

@@ -96,6 +96,7 @@ import lyndex.app.generated.resources.close
 import lyndex.app.generated.resources.clock
 import lyndex.app.generated.resources.copy
 import lyndex.app.generated.resources.error
+import lyndex.app.generated.resources.gamepad
 import lyndex.app.generated.resources.heart
 import lyndex.app.generated.resources.heart_filled
 import lyndex.app.generated.resources.photo
@@ -126,6 +127,7 @@ fun LxChatScreen(
     var typingUsers by remember { mutableStateOf<List<Account>>(emptyList()) }
     var loadingEarlier by remember { mutableStateOf(false) }
     var removedMessageIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var playOpen by remember { mutableStateOf(false) }
 
     suspend fun load() {
         val previous = chat
@@ -324,6 +326,7 @@ fun LxChatScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            LxIconButton(Res.drawable.gamepad, "Buka Lyn Play", onClick = { playOpen = true })
         }
         LxDivider()
         LazyColumn(
@@ -548,6 +551,22 @@ fun LxChatScreen(
     }
     viewerUrl?.let { url ->
         LxChatImageViewer(url = url, onDismiss = { viewerUrl = null })
+    }
+    if (playOpen) {
+        val hostAccount = chat?.accounts?.firstOrNull()
+        LxLynKataSheet(
+            hostName = hostAccount?.displayname ?: chat?.name.orEmpty(),
+            hostUsername = hostAccount?.username ?: chat?.username,
+            hostAvatar = hostAccount?.avatar ?: chat?.avatar,
+            isGroup = chat?.isGroup == true,
+            extraPlayers = if (chat?.isGroup == true) {
+                chat?.accounts.orEmpty().drop(1).take(2)
+                    .map { (it.displayname ?: it.username) to it.avatar }
+            } else {
+                emptyList()
+            },
+            onDismiss = { playOpen = false },
+        )
     }
 }
 

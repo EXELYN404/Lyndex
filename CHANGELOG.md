@@ -4,6 +4,15 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.14] - 2026-12-23
+
+### Added
+
+- Lyn Kata, a local in-chat word game. Open it from the gamepad button in a
+  direct or group chat, join the room, ready up, then play five timed rounds.
+  The clue giver alternates every round; the secret word and forbidden hints
+  are validated before a clue can be sent.
+
 ## [0.1.13] - 2026-12-23
 
 ### Added
