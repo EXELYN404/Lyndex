@@ -107,10 +107,6 @@ fun LxHomeScreen(
         }
     }
 
-    val stories = remember(posts, me) {
-        (listOfNotNull(me) + posts.map { it.account }).distinctBy { it.id }.take(6)
-    }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(p.bg),
         contentPadding = PaddingValues(bottom = 102.dp),
@@ -144,50 +140,7 @@ fun LxHomeScreen(
             })
         }
 
-        item {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            Modifier.size(58.dp).clip(CircleShape).background(p.surface)
-                                .border(1.dp, p.stroke, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                vectorResource(Res.drawable.add_circle),
-                                contentDescription = "Your story",
-                                tint = p.muted,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        Text("Your story", color = p.muted, fontSize = 9.5.sp, modifier = Modifier.padding(top = 5.dp))
-                    }
-                }
-                items(stories) { account ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            Modifier.size(58.dp).clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(p.faint, p.text)))
-                                .padding(2.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            LxAvatar(account, size = 54.dp)
-                        }
-                        Text(
-                            (account.displayname ?: account.username).substringBefore(" "),
-                            color = p.muted,
-                            fontSize = 9.5.sp,
-                            modifier = Modifier.padding(top = 5.dp),
-                        )
-                    }
-                }
-            }
-        }
-
-        item { Spacer(Modifier.height(12.dp)) }
+        item { Spacer(Modifier.height(8.dp)) }
 
         item {
             Row(
@@ -268,8 +221,12 @@ fun LxHomeScreen(
                                 if (result is Resource.Error) toast(result.message.orEmpty())
                             }
                         },
-                        onShare = { toast("Share sheet") },
-                        onMore = { toast("Post options") },
+                        onShare = {
+                            appComponent.platform.shareText(
+                                "${post.content}\n\n@${post.account.username} on Lyndex".trim()
+                            )
+                        },
+                        onMore = null,
                     )
                 }
             }

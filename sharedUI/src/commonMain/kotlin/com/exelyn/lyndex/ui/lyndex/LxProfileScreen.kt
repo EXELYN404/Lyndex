@@ -51,11 +51,13 @@ import lyndex.app.generated.resources.share
 fun LxProfileScreen(
     appComponent: AppComponent,
     onOpenSettings: () -> Unit,
+    onEditProfile: () -> Unit,
     onOpenPost: (String) -> Unit,
 ) {
     val p = LocalLxPalette.current
-    val toast = LocalLxToast.current
-    var me by remember { mutableStateOf<Account?>(null) }
+    var me by remember {
+        mutableStateOf<Account?>(appComponent.authService.getCurrentSession()?.let { credentialsToAccount(it) })
+    }
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var likedPosts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var tab by remember { mutableIntStateOf(0) }
@@ -72,9 +74,6 @@ fun LxProfileScreen(
         appComponent.postService.getLikedPosts().collect {
             if (it is Resource.Success) likedPosts = it.data.data
         }
-    }
-    if (me == null) {
-        appComponent.authService.getCurrentSession()?.let { me = credentialsToAccount(it) }
     }
     val account = me ?: Account.unknown()
     val shown = when (tab) {
@@ -148,38 +147,16 @@ fun LxProfileScreen(
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    listOf("Film", "Zines", "Studio", "Travel").forEach { label ->
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.clickable { toast("Highlight $label") },
-                        ) {
-                            Box(
-                                Modifier.size(54.dp).clip(RoundedCornerShape(999.dp))
-                                    .background(Brush.linearGradient(listOf(p.faint, p.surface3, p.text)))
-                                    .padding(2.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Box(
-                                    Modifier.fillMaxSize().clip(RoundedCornerShape(999.dp)).background(p.bg2),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(label.first().toString(), color = p.text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                }
-                            }
-                            Text(label, color = p.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 5.dp))
-                        }
-                    }
-                }
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    LxButton("Edit profile", modifier = Modifier.weight(1f), onClick = { toast("Edit profile") })
+                    LxButton("Edit profile", modifier = Modifier.weight(1f), onClick = onEditProfile)
                     Box(
                         Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(p.fill)
-                            .clickable { toast("Share profile") },
+                            .clickable {
+                                appComponent.platform.shareText(
+                                    "Follow @${account.username} on Lyndex"
+                                )
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(

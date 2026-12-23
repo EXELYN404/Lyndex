@@ -42,9 +42,9 @@ import lyndex.app.generated.resources.add_circle
 fun LxInboxScreen(
     appComponent: AppComponent,
     onOpenChat: (String) -> Unit,
+    onNewMessage: () -> Unit,
 ) {
     val p = LocalLxPalette.current
-    val toast = LocalLxToast.current
     var conversations by remember { mutableStateOf<List<Conversation>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
 
@@ -61,7 +61,7 @@ fun LxInboxScreen(
     ) {
         item {
             LxTopBar(title = "Messages", actions = {
-                LxIconButton(Res.drawable.add_circle, "New message", { toast("New message") })
+                LxIconButton(Res.drawable.add_circle, "New message", onNewMessage)
             })
         }
         item {

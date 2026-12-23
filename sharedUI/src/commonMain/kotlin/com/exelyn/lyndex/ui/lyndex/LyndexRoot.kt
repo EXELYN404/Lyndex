@@ -68,6 +68,9 @@ sealed interface LxRoute {
     data object Settings : LxRoute
     data object Notifications : LxRoute
     data object About : LxRoute
+    data object EditProfile : LxRoute
+    data object NewMessage : LxRoute
+    data class AccountProfile(val accountId: String, val username: String) : LxRoute
     data class Post(val id: String) : LxRoute
     data class Chat(val conversationId: String) : LxRoute
 }
@@ -201,7 +204,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                     LxRoute.Explore -> LxExploreScreen(
                         appComponent = appComponent,
                         onOpenPost = { go(LxRoute.Post(it)) },
-                        onOpenProfile = { go(LxRoute.Profile) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     LxRoute.Create -> LxCreateScreen(
@@ -214,11 +217,13 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                     LxRoute.Inbox -> LxInboxScreen(
                         appComponent = appComponent,
                         onOpenChat = { go(LxRoute.Chat(it)) },
+                        onNewMessage = { go(LxRoute.NewMessage) },
                     )
 
                     LxRoute.Profile -> LxProfileScreen(
                         appComponent = appComponent,
                         onOpenSettings = { go(LxRoute.Settings) },
+                        onEditProfile = { go(LxRoute.EditProfile) },
                         onOpenPost = { go(LxRoute.Post(it)) },
                     )
 
@@ -228,6 +233,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         onOpenAbout = { go(LxRoute.About) },
                         onOpenNotifications = { go(LxRoute.Notifications) },
                         onOpenProfile = { go(LxRoute.Profile) },
+                        onEditProfile = { go(LxRoute.EditProfile) },
                         onLogout = {
                             scope.launch {
                                 appComponent.authService.deleteSession()
@@ -243,11 +249,30 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
 
                     LxRoute.About -> LxAboutScreen(onBack = back)
 
+                    LxRoute.EditProfile -> LxEditProfileScreen(
+                        appComponent = appComponent,
+                        onBack = back,
+                    )
+
+                    LxRoute.NewMessage -> LxNewMessageScreen(
+                        appComponent = appComponent,
+                        onBack = back,
+                        onOpenChat = { go(LxRoute.Chat(it)) },
+                    )
+
+                    is LxRoute.AccountProfile -> LxAccountProfileScreen(
+                        appComponent = appComponent,
+                        accountId = current.accountId,
+                        username = current.username,
+                        onBack = back,
+                        onOpenPost = { go(LxRoute.Post(it)) },
+                    )
+
                     is LxRoute.Post -> LxPostScreen(
                         appComponent = appComponent,
                         postId = current.id,
                         onBack = back,
-                        onOpenProfile = { go(LxRoute.Profile) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     is LxRoute.Chat -> LxChatScreen(

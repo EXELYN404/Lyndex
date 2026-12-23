@@ -53,6 +53,7 @@ import com.exelyn.lyndex.domain.service.general.WidgetService
 import com.exelyn.lyndex.domain.service.general.WidgetServiceDelegate
 import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
 import com.exelyn.lyndex.domain.service.federation.FederationAuthInterceptor
+import com.exelyn.lyndex.domain.service.platform.Platform
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
 import com.exelyn.lyndex.domain.service.atelier.AtelierAuthInterceptor
 import com.exelyn.lyndex.ui.events.AccountIntentHandler
@@ -115,6 +116,7 @@ abstract class AppComponent : ViewModelGraph {
     abstract val iconManager: AppIconManager
     abstract val systemUrlHandler: SystemUrlHandler
     abstract val systemFileShare: SystemFileShare
+    abstract val platform: Platform
 
     abstract val accountIntentHandler: AccountIntentHandler
     abstract val pushNotificationIntentHandler: PushNotificationIntentHandler

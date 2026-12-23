@@ -178,13 +178,6 @@ fun LxCreateScreen(
                 ) {
                     Icon(vectorResource(Res.drawable.add_circle), contentDescription = "Add photo", tint = p.faint, modifier = Modifier.size(22.dp))
                 }
-                Box(
-                    Modifier.size(54.dp).clip(RoundedCornerShape(11.dp)).background(p.fill)
-                        .clickable { toast("Camera") },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(vectorResource(Res.drawable.photo), contentDescription = "Camera", tint = p.faint, modifier = Modifier.size(22.dp))
-                }
             }
             Spacer(Modifier.height(12.dp))
             Column(

@@ -39,7 +39,9 @@ class LyndexDirectMessagesService(
                 total = 0
             )
         }
-        val items = conversations().map { it.toConversation() }
+        val items = conversations()
+            .map { it.toConversation() }
+            .sortedByDescending { it.lastActivityAt.orEmpty() }
         PagePaginatedResponse(
             data = items,
             currentPage = page,
@@ -88,7 +90,9 @@ class LyndexDirectMessagesService(
             avatar = conversation.other?.avatarUrl.orEmpty(),
             id = conversation.id,
             isLocal = true,
-            messages = messages.map { it.toMessage(api.currentUserId()) },
+            messages = messages
+                .map { it.toMessage(api.currentUserId()) }
+                .sortedBy { it.timestamp },
             muted = false,
             name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
             timeAgo = conversation.updatedAt,

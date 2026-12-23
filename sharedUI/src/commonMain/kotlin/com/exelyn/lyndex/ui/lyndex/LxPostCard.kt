@@ -53,7 +53,7 @@ fun LxPostCard(
     onBookmark: (Boolean) -> Unit,
     onComment: () -> Unit = onOpen,
     onShare: () -> Unit = {},
-    onMore: () -> Unit = {},
+    onMore: (() -> Unit)? = null,
 ) {
     val p = LocalLxPalette.current
     var liked by remember(post.id, post.favourited) { mutableStateOf(post.favourited) }
@@ -83,7 +83,9 @@ fun LxPostCard(
                         maxLines = 1,
                     )
                 }
-                LxIconButton(Res.drawable.more_menu, "Post options", onMore, tint = p.muted, size = 19.dp)
+                if (onMore != null) {
+                    LxIconButton(Res.drawable.more_menu, "Post options", onMore, tint = p.muted, size = 19.dp)
+                }
             }
 
             val media = post.mediaAttachments.firstOrNull()

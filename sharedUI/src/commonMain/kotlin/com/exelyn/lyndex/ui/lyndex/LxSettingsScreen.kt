@@ -32,27 +32,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
-import com.exelyn.lyndex.domain.model.AppAccentColor
-import com.exelyn.lyndex.domain.model.AppTextSize
 import com.exelyn.lyndex.domain.model.AppThemeMode
-import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.model.credentialsToAccount
+import com.exelyn.lyndex.domain.service.utils.Resource
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
-import lyndex.app.generated.resources.blocked
 import lyndex.app.generated.resources.chevron_right
 import lyndex.app.generated.resources.code
-import lyndex.app.generated.resources.download
-import lyndex.app.generated.resources.font_size
 import lyndex.app.generated.resources.globe
 import lyndex.app.generated.resources.license
-import lyndex.app.generated.resources.lock
-import lyndex.app.generated.resources.muted
 import lyndex.app.generated.resources.notifications
-import lyndex.app.generated.resources.shield
 import lyndex.app.generated.resources.theme
 import lyndex.app.generated.resources.user_group
-import lyndex.app.generated.resources.user_switch
 
 @Composable
 fun LxSettingsScreen(
@@ -61,28 +52,21 @@ fun LxSettingsScreen(
     onOpenAbout: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenProfile: () -> Unit,
+    onEditProfile: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val p = LocalLxPalette.current
-    val toast = LocalLxToast.current
     val prefs = appComponent.preferences
     val isDark = LocalLxIsDark.current
     val uriHandler = LocalUriHandler.current
-    var me by remember { mutableStateOf<Account?>(null) }
-    var focusMode by remember { mutableStateOf(false) }
-    var privateAccount by remember { mutableStateOf(false) }
-    var activityStatus by remember { mutableStateOf(true) }
-    var hideSensitive by remember { mutableStateOf(prefs.hideSensitiveContent) }
-    var blurMedia by remember { mutableStateOf(prefs.blurSensitiveContent) }
-    var autoplay by remember { mutableStateOf(prefs.autoplayVideo) }
+    var me by remember {
+        mutableStateOf<Account?>(appComponent.authService.getCurrentSession()?.let { credentialsToAccount(it) })
+    }
 
     LaunchedEffect(Unit) {
         appComponent.accountService.getOwnAccount().collect {
             if (it is Resource.Success) me = it.data
         }
-    }
-    if (me == null) {
-        appComponent.authService.getCurrentSession()?.let { me = credentialsToAccount(it) }
     }
 
     LazyColumn(
@@ -125,88 +109,20 @@ fun LxSettingsScreen(
                 LxNavRow(Res.drawable.theme, "Theme", if (isDark) "Dark" else "Light", {
                     prefs.appThemeMode = if (isDark) AppThemeMode.LIGHT else AppThemeMode.DARK
                 })
-                LxDivider()
-                LxNavRow(Res.drawable.theme, "Accent color", "Monochrome", {
-                    prefs.accentColor = AppAccentColor.LYNDEX.name
-                    prefs.useDynamicColors = false
-                    toast("Monochrome")
-                })
-                LxDivider()
-                LxNavRow(
-                    Res.drawable.font_size,
-                    "Text size",
-                    when (prefs.appTextSize) {
-                        AppTextSize.SMALL -> "Small"
-                        AppTextSize.LARGE -> "Large"
-                        AppTextSize.EXTRA_LARGE -> "Extra large"
-                        else -> "Normal"
-                    },
-                    {
-                        prefs.appTextSize = when (prefs.appTextSize) {
-                            AppTextSize.SMALL -> AppTextSize.NORMAL
-                            AppTextSize.NORMAL -> AppTextSize.LARGE
-                            AppTextSize.LARGE -> AppTextSize.EXTRA_LARGE
-                            else -> AppTextSize.SMALL
-                        }
-                    },
-                )
-            }
-        }
-        item { LxGroupTitle("Content") }
-        item {
-            LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxSettingRow("Hide sensitive content", "Keep NSFW media behind a tap", hideSensitive) {
-                    hideSensitive = it
-                    prefs.hideSensitiveContent = it
-                }
-                LxDivider()
-                LxSettingRow("Focus mode", "Hide likes and actions in the feed", focusMode) { focusMode = it }
-                LxDivider()
-                LxSettingRow("Blur media", "Blur photos until tapped", blurMedia) {
-                    blurMedia = it
-                    prefs.blurSensitiveContent = it
-                }
-                LxDivider()
-                LxSettingRow("Autoplay videos", "Play videos as they scroll into view", autoplay) {
-                    autoplay = it
-                    prefs.autoplayVideo = it
-                }
             }
         }
         item { LxGroupTitle("Account") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.user_group, "Edit profile", "") { toast("Edit profile") }
+                LxNavRow(Res.drawable.user_group, "Edit profile", "", onEditProfile)
                 LxDivider()
                 LxNavRow(Res.drawable.notifications, "Notifications", "", onOpenNotifications)
-                LxDivider()
-                LxNavRow(Res.drawable.blocked, "Blocked profiles", "") { toast("Blocked profiles") }
-                LxDivider()
-                LxNavRow(Res.drawable.muted, "Muted profiles", "") { toast("Muted profiles") }
-            }
-        }
-        item { LxGroupTitle("Privacy") }
-        item {
-            LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxSettingRow("Private account", "Approve new followers manually", privateAccount) { privateAccount = it }
-                LxDivider()
-                LxSettingRow("Activity status", "Show when you are online", activityStatus) { activityStatus = it }
-            }
-        }
-        item { LxGroupTitle("Storage") }
-        item {
-            LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.download, "Storage & cache", "248 MB") { toast("Cache cleared") }
-                LxDivider()
-                LxNavRow(Res.drawable.user_switch, "Switch account", "@${me?.username.orEmpty()}") {
-                    toast("Accounts")
-                }
             }
         }
         item { LxGroupTitle("About") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.0", onOpenAbout)
+                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.1", onOpenAbout)
                 LxDivider()
                 LxNavRow(Res.drawable.globe, "Source code", "GitHub") {
                     uriHandler.openUri("https://github.com/EXELYN404/Lyndex")
@@ -225,7 +141,7 @@ fun LxSettingsScreen(
                 LxButton("Log out", primary = false, onClick = onLogout)
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Lyndex 0.1.0 · Exelyn Research · GPLv3\nNo ads, no tracking.",
+                    "Lyndex 0.1.1 · Exelyn Research · GPLv3\nNo ads, no tracking.",
                     color = p.faint,
                     fontSize = 10.5.sp,
                     lineHeight = 16.sp,

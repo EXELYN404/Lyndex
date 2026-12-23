@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,8 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.launch
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.search
 
@@ -48,15 +51,18 @@ import lyndex.app.generated.resources.search
 fun LxExploreScreen(
     appComponent: AppComponent,
     onOpenPost: (String) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
+    val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var tags by remember { mutableStateOf<List<Tag>>(emptyList()) }
     var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var followingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var followBusyIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     LaunchedEffect(Unit) {
         appComponent.exploreService.getTrendingHashtags(TrendingRange.DAILY).collect {
@@ -83,11 +89,21 @@ fun LxExploreScreen(
         }
     }
 
+    LaunchedEffect(accounts) {
+        val ids = accounts.map { it.id }.distinct()
+        if (ids.isEmpty()) return@LaunchedEffect
+        appComponent.accountService.getRelationships(ids).collect { result ->
+            if (result is Resource.Success) {
+                followingIds = result.data.filter { it.following }.map { it.id }.toSet()
+            }
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(p.bg),
         contentPadding = PaddingValues(bottom = 102.dp),
     ) {
-        item { LxTopBar(title = "Explore", actions = { LxIconButton(Res.drawable.search, "Search", {}) }) }
+        item { LxTopBar(title = "Explore") }
         item {
             LxField(
                 icon = Res.drawable.search,
@@ -97,7 +113,7 @@ fun LxExploreScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        item { LxSectionTitle("Trending tags", action = "See all", onAction = { toast("Trending tags") }) }
+        item { LxSectionTitle("Trending tags") }
         item {
             if (tags.isEmpty()) {
                 Text("No tags yet.", color = p.faint, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
@@ -112,7 +128,7 @@ fun LxExploreScreen(
                 }
             }
         }
-        item { LxSectionTitle("Editors' choice", action = "See all", onAction = { toast("Editors' choice") }) }
+        item { LxSectionTitle("Editors' choice") }
         item {
             val media = posts.flatMap { it.mediaAttachments }.take(6)
             if (media.isEmpty()) {
@@ -150,8 +166,9 @@ fun LxExploreScreen(
         item { LxSectionTitle("Trending profiles") }
         if (loading) item { LxLoading() }
         items(accounts.take(10), key = { it.id }) { account ->
+            val following = account.id in followingIds
             Row(
-                Modifier.fillMaxWidth().clickable(onClick = onOpenProfile)
+                Modifier.fillMaxWidth().clickable { onOpenAccount(account.id, account.username) }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(11.dp),
@@ -170,7 +187,33 @@ fun LxExploreScreen(
                         fontSize = 11.5.sp,
                     )
                 }
-                LxButton("Follow", primary = true, onClick = { toast("Follow @${account.username}") })
+                LxButton(
+                    if (following) "Following" else "Follow",
+                    primary = !following,
+                    enabled = account.id !in followBusyIds,
+                    onClick = {
+                        followBusyIds = followBusyIds + account.id
+                        scope.launch {
+                            val flow = if (following) {
+                                appComponent.accountService.unfollowAccount(account.id, account.username)
+                            } else {
+                                appComponent.accountService.followAccount(account.id, account.username)
+                            }
+                            when (val result = flow.last()) {
+                                is Resource.Success -> {
+                                    followingIds = if (result.data.following) {
+                                        followingIds + account.id
+                                    } else {
+                                        followingIds - account.id
+                                    }
+                                }
+                                is Resource.Error -> toast(result.message.orEmpty())
+                                is Resource.Loading -> Unit
+                            }
+                            followBusyIds = followBusyIds - account.id
+                        }
+                    },
+                )
             }
         }
         if (tags.isEmpty() && accounts.isEmpty() && posts.isEmpty() && !loading) {

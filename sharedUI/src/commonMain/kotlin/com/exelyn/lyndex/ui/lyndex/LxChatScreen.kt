@@ -74,7 +74,8 @@ fun LxChatScreen(
     LaunchedEffect(conversationId) { load() }
     LaunchedEffect(chat?.messages?.size) {
         val size = chat?.messages?.size ?: 0
-        if (size > 0) listState.animateScrollToItem(size - 1)
+        // Item 0 is the day label, so the last message is at index size.
+        if (size > 0) listState.animateScrollToItem(size)
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
@@ -87,7 +88,7 @@ fun LxChatScreen(
             LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
             Column(Modifier.weight(1f)) {
                 Text(chat?.name.orEmpty(), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("online", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Direct message", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         LxDivider()

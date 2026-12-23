@@ -119,7 +119,6 @@ const NOTIFICATIONS = [
 
 const TAGS = ["film", "landscape", "portrait", "analog", "cyanotype", "street", "zine", "architecture"];
 const PROFILES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
-const STORIES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
 
 const RAW_CONVERSATIONS = [
   { id: "c1", unread: true, folder: "primary", updated_at: ago(12), accounts: [ACCOUNTS.nova], last_status: { content: "<p>The prints arrived! Sending yours tomorrow.</p>", created_at: ago(12) } },
@@ -172,6 +171,8 @@ const state = {
   alt: "",
   audience: "public",
   search: "",
+  editName: RAW_ME.display_name,
+  editBio: RAW_ME.note,
   toggles: { sensitive: false, comments: true, hideSensitive: true, focusMode: false, blurMedia: false, autoplay: true, privateAccount: false, activity: true },
   me: C.accountFromJson(RAW_ME),
   notifications: NOTIFICATIONS,
@@ -192,6 +193,7 @@ const SCREEN_LINKS = [
   ["messages", "Direct messages"],
   ["settings", "Settings"],
   ["profile", "Profile"],
+  ["edit-profile", "Edit profile"],
   ["about", "About"],
 ];
 
@@ -301,7 +303,6 @@ function postCard(post, index) {
         <div class="name">${esc(post.account.displayName)} <span class="verified">${icon("verified")}</span></div>
         <div class="handle">@${esc(post.account.username)} · ${timeAgo(post.createdAt)}</div>
       </div>
-      <button class="iconbtn" data-action="toast:Post options" aria-label="More">${icon("more")}</button>
     </div>
     ${media}
     <div class="post-actions">
@@ -320,19 +321,6 @@ function postCard(post, index) {
   </article>`;
 }
 
-function storiesRow() {
-  return `<div class="stories">
-    <button class="story add" data-action="toast:Add to your story">
-      <div class="story-ring add">${icon("plus")}</div>
-      <span class="story-name">Your story</span>
-    </button>
-    ${STORIES.map((a, i) => `<button class="story ${i === 3 ? "seen" : ""}" data-action="toast:Story from @${esc(a.username)}">
-      <div class="story-ring">${avatarEl(a, 54)}</div>
-      <span class="story-name">${esc(a.displayName.split(" ")[0])}</span>
-    </button>`).join("")}
-  </div>`;
-}
-
 function timelineFor(tab) {
   const local = new Set(["nova", "kai", "june"]);
   if (tab === "local") return state.posts.filter((p) => local.has(p.account.username));
@@ -342,8 +330,7 @@ function timelineFor(tab) {
 
 function homeScreen() {
   const unread = state.notifications.filter((n) => n.unread).length;
-  return `${topbar({ brand: true, actions: `<button class="iconbtn" data-action="toast:Search">${icon("search")}</button><button class="iconbtn ${unread ? "has-dot" : ""}" data-action="go:notifications" aria-label="Notifications">${icon("bell")}${unread ? `<span class="dot-badge">${unread}</span>` : ""}</button><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button>` })}
-    ${storiesRow()}
+  return `${topbar({ brand: true, actions: `<button class="iconbtn" data-action="go:explore" aria-label="Search">${icon("search")}</button><button class="iconbtn ${unread ? "has-dot" : ""}" data-action="go:notifications" aria-label="Notifications">${icon("bell")}${unread ? `<span class="dot-badge">${unread}</span>` : ""}</button><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button>` })}
     <div class="tabs">${["home", "local", "global"].map((t) => `<button class="tab ${state.tab === t ? "active" : ""}" data-action="tab:${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>
     <div class="compose-strip">${avatarEl(state.me, 34)}<div class="hint">Share a new moment…</div><button class="plus" data-action="go:upload" aria-label="New post">${icon("plus")}</button></div>
     <div class="feed">${timelineFor(state.tab).map(postCard).join("")}</div>`;
@@ -412,7 +399,7 @@ function postScreen() {
   const saved = state.bookmarked.has(post.id);
   const comments = state.comments[post.id] || [];
   const place = PLACES[post.id];
-  return `${topbar({ back: true, title: "Post", actions: `<button class="iconbtn" data-action="toast:Post options">${icon("more")}</button>` })}
+  return `${topbar({ back: true, title: "Post" })}
     <article class="post detail">
       <div class="post-head">
         ${avatarEl(post.account, 38)}
@@ -480,52 +467,40 @@ function chatScreen() {
   const conv = state.conversations.find((c) => c.id === state.activeConv);
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
-  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">online</div></div><div class="grow"></div><button class="iconbtn" data-action="toast:Conversation options">${icon("more")}</button></div>
+  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
     <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}</span></div>`).join("")}${messages.length && messages[messages.length - 1].accountId === "me" ? `<div class="chat-receipt">Delivered</div>` : ""}</div>
     <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
 
 function settingsScreen() {
-  return `${topbar({ title: "Settings", actions: `<button class="iconbtn" data-action="toast:Search settings">${icon("search")}</button>` })}
+  return `${topbar({ title: "Settings" })}
     <div class="settings">
       <button class="acct-card" data-action="go:profile">${avatarEl(state.me, 48)}<div><div class="name">${esc(state.me.displayName)}</div><div class="handle">@${esc(state.me.username)}</div></div><div class="grow"></div><span class="chev">${icon("chevron")}</span></button>
       <div class="group-title">Preferences</div>
       <div class="group">
         ${navRow("moon", "Theme", state.theme === "dark" ? "Dark" : "Light", "theme:toggle")}
-        ${navRow("palette", "Accent color", "Monochrome", "toast:Monochrome")}
-        ${navRow("type", "Text size", "Normal", "toast:Text size")}
-      </div>
-      <div class="group-title">Content</div>
-      <div class="group">
-        ${toggleRow("Hide sensitive content", "Keep NSFW media behind a tap", "hideSensitive")}
-        ${toggleRow("Focus mode", "Hide likes and actions in the feed", "focusMode")}
-        ${toggleRow("Blur media", "Blur photos until tapped", "blurMedia")}
-        ${toggleRow("Autoplay videos", "Play videos as they scroll into view", "autoplay")}
       </div>
       <div class="group-title">Account</div>
       <div class="group">
-        ${navRow("user", "Edit profile", "", "toast:Edit profile")}
+        ${navRow("user", "Edit profile", "", "edit-profile")}
         ${navRow("bell", "Notifications", state.notifications.filter((n) => n.unread).length ? `${state.notifications.filter((n) => n.unread).length} new` : "On", "go:notifications")}
-        ${navRow("lock", "Blocked profiles", "", "toast:Blocked profiles")}
-        ${navRow("shield", "Muted profiles", "", "toast:Muted profiles")}
-      </div>
-      <div class="group-title">Privacy</div>
-      <div class="group">
-        ${toggleRow("Private account", "Approve new followers manually", "privateAccount")}
-        ${toggleRow("Activity status", "Show when you are online", "activity")}
-      </div>
-      <div class="group-title">Storage</div>
-      <div class="group">
-        ${navRow("image", "Storage & cache", "248 MB", "toast:Cache cleared")}
-        ${navRow("user", "Switch account", "@ariavale", "toast:Accounts")}
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.0", "go:about")}
-        ${navRow("globe", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
-        ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
+        ${navRow("code", "About Lyndex", "0.1.1", "go:about")}
+        ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
+        ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.0 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.1 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+    </div>`;
+}
+
+function editProfileScreen() {
+  return `${topbar({ back: true, title: "Edit profile", actions: `<button class="btn small primary" data-action="save-profile">Save</button>` })}
+    <div class="editor">
+      <div class="field"><label>Display name</label><div class="input">${icon("user")}<input id="edit-name" value="${esc(state.editName)}" placeholder="Your name" autocomplete="name"></div></div>
+      <div class="field"><label>Bio</label><div class="caption-area"><textarea id="edit-bio" maxlength="500" placeholder="Tell people about you">${esc(state.editBio)}</textarea></div></div>
+      <div class="legal" style="padding:0 4px">Profile photos are uploaded from the Android app. This preview edits your name and bio only.</div>
     </div>`;
 }
 
@@ -534,21 +509,19 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.0</div>
+      <div class="ver">Version 0.1.1</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
       <div class="group">
-        ${navRow("code", "Source code", "GitHub", "toast:github.com/EXELYN404/Lyndex")}
-        ${navRow("shield", "License", "GPLv3", "toast:GNU GPLv3")}
-        ${navRow("image", "Third-party licenses", "", "toast:Open source licenses")}
+        ${navRow("code", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
+        ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
+        ${navRow("image", "Third-party licenses", "", "open-url:https://github.com/EXELYN404/Lyndex/blob/lyndex/NOTICE")}
       </div>
     </div>
     <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.</div>
     <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
 }
-
-const HIGHLIGHTS = [["Film", "art-1"], ["Zines", "art-2"], ["Studio", "art-3"], ["Travel", "art-4"]];
 
 function profileGrid() {
   const count = state.profileTab === "posts" ? 9 : state.profileTab === "media" ? 6 : 4;
@@ -564,14 +537,13 @@ function profileScreen() {
       <div class="handle">@${esc(state.me.username)}</div>
       <div class="bio">${linkify(state.me.note)}</div>
       <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
-      <div class="highlights">${HIGHLIGHTS.map(([label, art]) => `<button class="highlight" data-action="toast:Highlight ${label}"><div class="highlight-ring ${art}"><b>${label[0]}</b></div><span>${label}</span></button>`).join("")}</div>
-      <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="toast:Edit profile">Edit profile</button><button class="btn ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
+      <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="edit-profile">Edit profile</button><button class="btn ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
     </div>
     <div class="profile-tabs">${[["posts", "Posts"], ["media", "Media"], ["likes", "Likes"]].map(([k, l]) => `<button class="${state.profileTab === k ? "active" : ""}" data-action="ptab:${k}">${l}</button>`).join("")}</div>
     <div class="profile-grid">${profileGrid()}</div>`;
 }
 
-const SCREENS = { login: loginScreen, home: homeScreen, notifications: notificationsScreen, explore: exploreScreen, post: postScreen, upload: uploadScreen, messages: messagesScreen, chat: chatScreen, settings: settingsScreen, about: aboutScreen, profile: profileScreen };
+const SCREENS = { login: loginScreen, home: homeScreen, notifications: notificationsScreen, explore: exploreScreen, post: postScreen, upload: uploadScreen, messages: messagesScreen, chat: chatScreen, settings: settingsScreen, "edit-profile": editProfileScreen, about: aboutScreen, profile: profileScreen };
 
 /* ------------------------------------------------------------------- nav */
 function bottomNav() {
@@ -696,7 +668,10 @@ function publish() {
 document.addEventListener("click", (event) => {
   const el = event.target.closest("[data-action]");
   if (!el) return;
-  const [action, arg] = el.dataset.action.split(":");
+  const raw = el.dataset.action;
+  const split = raw.indexOf(":");
+  const action = split === -1 ? raw : raw.slice(0, split);
+  const arg = split === -1 ? "" : raw.slice(split + 1);
   switch (action) {
     case "go":
       if (arg === "messages") state.folder = "primary";
@@ -711,6 +686,17 @@ document.addEventListener("click", (event) => {
     case "auth-mode":
       state.authMode = arg;
       render();
+      break;
+    case "edit-profile":
+      state.editName = state.me.displayName;
+      state.editBio = state.me.note;
+      go("edit-profile");
+      break;
+    case "save-profile":
+      state.me = { ...state.me, displayName: state.editName.trim() || state.me.username, note: state.editBio.trim() };
+      state.back = "profile";
+      go("profile");
+      toast("Profile updated");
       break;
     case "tab":
       state.tab = arg;
@@ -788,6 +774,9 @@ document.addEventListener("click", (event) => {
     case "publish":
       publish();
       break;
+    case "open-url":
+      if (arg) window.open(arg, "_blank", "noopener");
+      break;
     case "toast":
       toast(arg);
       break;
@@ -809,6 +798,10 @@ document.addEventListener("input", (event) => {
     state.caption = event.target.value;
     const count = document.getElementById("count");
     if (count) count.textContent = `${state.caption.length} / 500`;
+  } else if (event.target.id === "edit-name") {
+    state.editName = event.target.value;
+  } else if (event.target.id === "edit-bio") {
+    state.editBio = event.target.value;
   } else if (event.target.id === "alt") {
     state.alt = event.target.value;
   }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -62,16 +63,20 @@ fun LxPostScreen(
     appComponent: AppComponent,
     postId: String,
     onBack: () -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
     var post by remember { mutableStateOf<Post?>(null) }
     var replies by remember { mutableStateOf<List<ReplyNode>>(emptyList()) }
     var likeBusy by remember { mutableStateOf(false) }
+    var followBusy by remember { mutableStateOf(false) }
+    var following by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var reload by remember { mutableStateOf(0) }
+    val myId = appComponent.authService.getCurrentSession()?.accountId
 
     LaunchedEffect(postId, reload) {
         appComponent.postService.getPostById(postId).collect {
@@ -83,22 +88,30 @@ fun LxPostScreen(
         }
     }
 
+    LaunchedEffect(post?.account?.id) {
+        val authorId = post?.account?.id ?: return@LaunchedEffect
+        if (authorId == myId) return@LaunchedEffect
+        appComponent.accountService.getRelationships(listOf(authorId)).collect { result ->
+            if (result is Resource.Success) following = result.data.firstOrNull()?.following == true
+        }
+    }
+
     val current = post
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize().background(p.bg),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item {
-            LxTopBar(title = "Post", onBack = onBack, actions = {
-                LxIconButton(Res.drawable.more_menu, "Post options", { toast("Post options") })
-            })
-        }
+        item { LxTopBar(title = "Post", onBack = onBack) }
         if (current == null) {
             item { LxLoading() }
         } else {
             item {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     Row(
+                        modifier = Modifier.clickable {
+                            onOpenAccount(current.account.id, current.account.username)
+                        },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -112,15 +125,44 @@ fun LxPostScreen(
                             )
                             Text("@${current.account.username}", color = p.muted, fontSize = 11.5.sp)
                         }
-                        LxButton("Follow", primary = false, onClick = { toast("Follow") })
+                        if (current.account.id != myId) {
+                            LxButton(
+                                if (following) "Following" else "Follow",
+                                primary = !following,
+                                enabled = !followBusy,
+                                onClick = {
+                                    if (!followBusy) {
+                                        followBusy = true
+                                        scope.launch {
+                                            val flow = if (following) {
+                                                appComponent.accountService.unfollowAccount(
+                                                    current.account.id, current.account.username
+                                                )
+                                            } else {
+                                                appComponent.accountService.followAccount(
+                                                    current.account.id, current.account.username
+                                                )
+                                            }
+                                            flow.collect {
+                                                when (it) {
+                                                    is Resource.Success -> following = it.data.following
+                                                    is Resource.Error -> toast(it.message.orEmpty())
+                                                    is Resource.Loading -> Unit
+                                                }
+                                            }
+                                            followBusy = false
+                                        }
+                                    }
+                                },
+                            )
+                        }
                     }
                     val media = current.mediaAttachments.firstOrNull()
                     if (media != null) {
                         Box(
                             Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(1f)
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(Brush.linearGradient(listOf(Color(0xFF0A0A0A), Color(0xFF3A3A3C), Color(0xFF8E8E93))))
-                                .clickable { toast("Photo") },
+                                .background(Brush.linearGradient(listOf(Color(0xFF0A0A0A), Color(0xFF3A3A3C), Color(0xFF8E8E93)))),
                         ) {
                             AsyncImage(
                                 model = media.previewUrl ?: media.url,
@@ -173,11 +215,19 @@ fun LxPostScreen(
                             }
                         }
                         LxDetailAction(Res.drawable.chatbubble, current.replyCount.toString(), false) {
-                            toast("Comments")
+                            scope.launch { listState.animateScrollToItem(2) }
                         }
-                        LxDetailAction(Res.drawable.share, "", false) { toast("Share sheet") }
+                        LxDetailAction(Res.drawable.share, "", false) {
+                            appComponent.platform.shareText(
+                                "${current.content}\n\n@${current.account.username} on Lyndex".trim()
+                            )
+                        }
                         Spacer(Modifier.weight(1f))
-                        LxDetailAction(Res.drawable.bookmark, "", current.bookmarked) {
+                        LxDetailAction(
+                            if (current.bookmarked) Res.drawable.bookmark_filled else Res.drawable.bookmark,
+                            "",
+                            current.bookmarked,
+                        ) {
                             scope.launch {
                                 val flow = if (current.bookmarked) appComponent.postService.unBookmarkPost(current.id)
                                 else appComponent.postService.bookmarkPost(current.id)
