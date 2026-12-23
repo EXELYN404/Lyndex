@@ -36,11 +36,14 @@ class LyndexPostEditorService(
 
     override fun uploadMedia(uri: KmpUri): Flow<Resource<MediaAttachment>> = flowResult {
         val file = PlatformFile(uri)
-        if (!fileService.exists(file)) error("File doesn't exist")
-        val raw = file.readBytes()
+        // content:// URIs from Android pickers are readable but not reported by exists().
+        val raw = runCatching { file.readBytes() }.getOrElse {
+            error("Could not read the selected photo. Pick it again.")
+        }
         if (raw.isEmpty()) error("The selected file is empty")
 
-        val declared = fileService.getMimeType(file)
+        val declared = runCatching { fileService.getMimeType(file) }
+            .getOrDefault("")
             .substringBefore(';')
             .trim()
             .lowercase()

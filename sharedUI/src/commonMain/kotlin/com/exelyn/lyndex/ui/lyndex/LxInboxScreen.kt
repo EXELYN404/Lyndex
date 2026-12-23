@@ -22,8 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,19 +40,26 @@ import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.service.general.ConversationFilter
 import com.exelyn.lyndex.domain.service.utils.Resource
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
+import kotlin.time.Clock
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.add_circle
+import lyndex.app.generated.resources.user_group
 
 @Composable
 fun LxInboxScreen(
     appComponent: AppComponent,
     onOpenChat: (String) -> Unit,
     onNewMessage: () -> Unit,
+    onNewGroup: () -> Unit,
 ) {
     val p = LocalLxPalette.current
+    val scope = rememberCoroutineScope()
     var conversations by remember { mutableStateOf<List<Conversation>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
+    var nowTick by remember { mutableLongStateOf(0L) }
+    val myId = appComponent.authService.getCurrentSession()?.accountId
 
     LaunchedEffect(Unit) {
         while (isActive) {
@@ -61,6 +70,12 @@ fun LxInboxScreen(
             delay(10_000)
         }
     }
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            nowTick = Clock.System.now().toEpochMilliseconds()
+            delay(30_000)
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(p.bg),
@@ -68,6 +83,7 @@ fun LxInboxScreen(
     ) {
         item {
             LxTopBar(title = "Messages", actions = {
+                LxIconButton(Res.drawable.user_group, "New group", onNewGroup)
                 LxIconButton(Res.drawable.add_circle, "New message", onNewMessage)
             })
         }
@@ -88,26 +104,68 @@ fun LxInboxScreen(
         if (loading) item { LxLoading() }
         else if (conversations.isEmpty()) item { LxCenteredMessage("No conversations here.") }
         else items(conversations, key = { it.id }) { conversation ->
+            val outgoing = conversation.lastMessageSenderId != null &&
+                conversation.lastMessageSenderId == myId
+            val status = remember(
+                nowTick,
+                conversation.lastMessageId,
+                conversation.lastMessageDeliveredAt,
+                conversation.lastMessageReadAt,
+            ) {
+                outgoingStatusLabel(
+                    createdAt = conversation.lastActivityAt.orEmpty(),
+                    deliveredAt = conversation.lastMessageDeliveredAt,
+                    readAt = conversation.lastMessageReadAt,
+                )
+            }
+            val title = if (conversation.isGroup) {
+                conversation.title.orEmpty().ifBlank { "Group" }
+            } else {
+                conversation.accounts.joinToString(", ") {
+                    it.displayname ?: it.username
+                }.ifBlank { "Conversation" }
+            }
+            val incomingSender = conversation.accounts
+                .firstOrNull { it.id == conversation.lastMessageSenderId }
+                ?.username
+            val preview = when {
+                conversation.isRequest -> "Message request"
+                outgoing -> status
+                conversation.isGroup && !incomingSender.isNullOrBlank() ->
+                    "$incomingSender: ${conversation.lastMessageText.orEmpty()}"
+                else -> conversation.lastMessageText.orEmpty()
+            }
             Row(
-                Modifier.fillMaxWidth().clickable { onOpenChat(conversation.id) }
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clickable {
+                    if (conversation.isRequest) {
+                        scope.launch {
+                            appComponent.directMessagesService
+                                .acceptConversationRequest(conversation.id).collect {}
+                            onOpenChat(conversation.id)
+                        }
+                    } else {
+                        onOpenChat(conversation.id)
+                    }
+                }.padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(Modifier.size(46.dp)) {
-                    conversation.accounts.take(2).forEachIndexed { index, account ->
-                        Box(Modifier.padding(start = (index * 10).dp)) {
-                            LxAvatar(account, size = 46.dp)
+                if (conversation.isGroup) {
+                    LxGroupAvatar(conversation.accounts)
+                } else {
+                    Box(Modifier.size(46.dp)) {
+                        conversation.accounts.take(2).forEachIndexed { index, account ->
+                            Box(Modifier.padding(start = (index * 10).dp)) {
+                                LxAvatar(account, size = 46.dp)
+                            }
                         }
+                        if (conversation.accounts.isEmpty()) LxAvatar(size = 46.dp)
                     }
-                    if (conversation.accounts.isEmpty()) LxAvatar(size = 46.dp)
                 }
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            conversation.accounts.joinToString(", ") {
-                                it.displayname ?: it.username
-                            }.ifBlank { "Conversation" },
+                            title,
                             color = p.text,
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -115,19 +173,16 @@ fun LxInboxScreen(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            relativeTime(conversation.lastActivityAt.orEmpty()),
-                            color = p.faint,
-                            fontSize = 10.5.sp,
-                        )
+                        if (!outgoing) {
+                            Text(
+                                relativeTime(conversation.lastActivityAt.orEmpty()),
+                                color = p.faint,
+                                fontSize = 10.5.sp,
+                            )
+                        }
                     }
-                    val handles = conversation.accounts
-                        .mapNotNull { it.username.takeIf(String::isNotBlank) }
-                        .joinToString(", ") { "@$it" }
                     Text(
-                        listOf(handles, conversation.lastMessageText.orEmpty())
-                            .filter { it.isNotBlank() }
-                            .joinToString(" · "),
+                        preview,
                         color = p.muted,
                         fontSize = 12.sp,
                         maxLines = 1,
@@ -135,7 +190,35 @@ fun LxInboxScreen(
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                if (conversation.unreadCount > 0) {
+                if (conversation.isRequest) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "Join",
+                            color = p.accent,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                scope.launch {
+                                    appComponent.directMessagesService
+                                        .acceptConversationRequest(conversation.id).collect {}
+                                    onOpenChat(conversation.id)
+                                }
+                            }.padding(4.dp),
+                        )
+                        Text(
+                            "Decline",
+                            color = p.muted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.clickable {
+                                scope.launch {
+                                    appComponent.directMessagesService
+                                        .declineGroupRequest(conversation.id).collect {}
+                                    conversations = conversations.filterNot { it.id == conversation.id }
+                                }
+                            }.padding(4.dp),
+                        )
+                    }
+                } else if (conversation.unreadCount > 0) {
                     Box(
                         Modifier.defaultMinSize(minWidth = 19.dp, minHeight = 19.dp)
                             .clip(CircleShape)

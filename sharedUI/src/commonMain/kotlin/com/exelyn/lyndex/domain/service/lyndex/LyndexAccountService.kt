@@ -120,20 +120,30 @@ class LyndexAccountService(
         flowResult {
             if (userIds.isEmpty()) return@flowResult emptyList()
             val me = api.currentUserId()
-            val rows = api.get<List<LyndexFollowRow>>(
+            val idList = userIds.joinToString(",")
+            val outgoing = api.get<List<LyndexFollowRow>>(
                 "/follows",
                 mapOf(
                     "select" to "following_id",
                     "follower_id" to "eq.$me",
-                    "following_id" to "in.(${userIds.joinToString(",")})"
+                    "following_id" to "in.($idList)"
                 )
             )
-            val following = rows.map { it.followingId }.toSet()
+            val incoming = api.get<List<LyndexFollowRow>>(
+                "/follows",
+                mapOf(
+                    "select" to "follower_id",
+                    "following_id" to "eq.$me",
+                    "follower_id" to "in.($idList)"
+                )
+            )
+            val following = outgoing.map { it.followingId }.toSet()
+            val followedBy = incoming.map { it.followerId }.toSet()
             userIds.map { id ->
                 Relationship(
                     id = id,
                     following = id in following,
-                    followedBy = false,
+                    followedBy = id in followedBy,
                     blocked = false,
                     requested = false,
                     requestedBy = false

@@ -74,6 +74,8 @@ sealed interface LxRoute {
     data object About : LxRoute
     data object EditProfile : LxRoute
     data object NewMessage : LxRoute
+    data object NewGroup : LxRoute
+    data class GroupInfo(val conversationId: String) : LxRoute
     data class AccountProfile(val accountId: String, val username: String) : LxRoute
     data class Post(val id: String) : LxRoute
     data class Chat(val conversationId: String) : LxRoute
@@ -235,6 +237,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         appComponent = appComponent,
                         onOpenChat = { go(LxRoute.Chat(it)) },
                         onNewMessage = { go(LxRoute.NewMessage) },
+                        onNewGroup = { go(LxRoute.NewGroup) },
                     )
 
                     LxRoute.Profile -> LxProfileScreen(
@@ -279,6 +282,12 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         onOpenChat = { go(LxRoute.Chat(it)) },
                     )
 
+                    LxRoute.NewGroup -> LxNewGroupScreen(
+                        appComponent = appComponent,
+                        onBack = back,
+                        onCreated = { go(LxRoute.Chat(it)) },
+                    )
+
                     is LxRoute.AccountProfile -> LxAccountProfileScreen(
                         appComponent = appComponent,
                         accountId = current.accountId,
@@ -296,6 +305,13 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                     )
 
                     is LxRoute.Chat -> LxChatScreen(
+                        appComponent = appComponent,
+                        conversationId = current.conversationId,
+                        onBack = back,
+                        onOpenGroupInfo = { go(LxRoute.GroupInfo(it)) },
+                    )
+
+                    is LxRoute.GroupInfo -> LxGroupInfoScreen(
                         appComponent = appComponent,
                         conversationId = current.conversationId,
                         onBack = back,

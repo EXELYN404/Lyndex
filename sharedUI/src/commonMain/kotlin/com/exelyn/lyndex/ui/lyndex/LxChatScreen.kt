@@ -17,8 +17,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
+import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
@@ -58,10 +64,14 @@ import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.service.general.NetworkProxy
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.utils.Sfx
+import com.exelyn.lyndex.utils.playSfx
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.vectorResource
 import org.openani.mediamp.compose.rememberMediampPlayer
 import org.openani.mediamp.playUri
@@ -87,6 +97,7 @@ fun LxChatScreen(
     appComponent: AppComponent,
     conversationId: String,
     onBack: () -> Unit,
+    onOpenGroupInfo: (String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
@@ -101,14 +112,51 @@ fun LxChatScreen(
     var recording by remember { mutableStateOf(false) }
     var recordingStartedAt by remember { mutableLongStateOf(0L) }
     var recordingSeconds by remember { mutableLongStateOf(0L) }
+    var typingUsers by remember { mutableStateOf<List<Account>>(emptyList()) }
+    var heardMessageId by remember { mutableStateOf<String?>(null) }
+    var loadingEarlier by remember { mutableStateOf(false) }
+    var removedMessageIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     suspend fun load() {
+        val previous = chat
         appComponent.directMessagesService.getChatMessages(conversationId).collect {
-            if (it is Resource.Success) chat = it.data
+            if (it is Resource.Success) {
+                val merged = (if (previous == null) it.data.messages else
+                    (it.data.messages + previous.messages)
+                        .distinctBy { message -> message.clientMessageId ?: message.id })
+                    .filterNot { message -> message.id in removedMessageIds }
+                    .sortedBy { message -> message.timestamp }
+                chat = it.data.copy(
+                    messages = merged,
+                    hasMore = previous?.hasMore ?: it.data.hasMore,
+                )
+            }
             if (it is Resource.Error) toast(it.message.orEmpty())
         }
         appComponent.directMessagesService.markConversationAsRead(conversationId).collect {}
         appComponent.directMessagesBadgeRefresher.refresh()
+    }
+
+    fun loadEarlier() {
+        val oldest = chat?.messages?.firstOrNull()?.timestamp ?: return
+        if (loadingEarlier) return
+        loadingEarlier = true
+        scope.launch {
+            appComponent.directMessagesService
+                .getChatMessages(conversationId, maxId = oldest)
+                .collect { result ->
+                    if (result is Resource.Success) {
+                        val current = chat ?: return@collect
+                        val merged = (result.data.messages + current.messages)
+                            .distinctBy { message -> message.clientMessageId ?: message.id }
+                            .filterNot { message -> message.id in removedMessageIds }
+                            .sortedBy { message -> message.timestamp }
+                        chat = current.copy(messages = merged, hasMore = result.data.hasMore)
+                    }
+                    if (result is Resource.Error) toast(result.message.orEmpty())
+                }
+            loadingEarlier = false
+        }
     }
     LaunchedEffect(conversationId) {
         while (isActive) {
@@ -116,7 +164,36 @@ fun LxChatScreen(
             delay(5_000)
         }
     }
+    LaunchedEffect(conversationId) {
+        while (isActive) {
+            appComponent.directMessagesService.getTypingUsers(conversationId).collect {
+                if (it is Resource.Success) typingUsers = it.data
+            }
+            delay(2_000)
+        }
+    }
+    LaunchedEffect(input) {
+        if (input.isBlank()) {
+            appComponent.directMessagesService.setTyping(conversationId, false).collect {}
+        } else {
+            appComponent.directMessagesService.setTyping(conversationId, true).collect {}
+            delay(2_500)
+            appComponent.directMessagesService.setTyping(conversationId, false).collect {}
+        }
+    }
+    DisposableEffect(conversationId) {
+        onDispose {
+            scope.launch {
+                appComponent.directMessagesService.setTyping(conversationId, false).collect {}
+            }
+        }
+    }
     LaunchedEffect(chat?.messages?.lastOrNull()?.id) {
+        val last = chat?.messages?.lastOrNull()
+        if (last != null && heardMessageId != null && last.id != heardMessageId && !last.isAuthor) {
+            playSfx(Sfx.RECEIVE)
+        }
+        heardMessageId = last?.id
         val lastIndex = chat?.messages?.lastIndex ?: -1
         if (lastIndex >= 0) listState.scrollToItem(lastIndex)
     }
@@ -145,11 +222,13 @@ fun LxChatScreen(
             ).collect { result ->
                 when (result) {
                     is Resource.Success -> {
+                        playSfx(Sfx.SEND)
                         if (result.data.deliveryState == MessageDeliveryState.PENDING) {
                             toast("Pesan masuk antrean dan akan dikirim saat online.")
                         }
                     }
                     is Resource.Error -> {
+                        playSfx(Sfx.ERROR)
                         toast(result.message.orEmpty())
                         if (audioUrl == null && input.isBlank()) input = text
                     }
@@ -231,10 +310,34 @@ fun LxChatScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             LxIconButton(Res.drawable.arrow_left, "Back", onBack)
-            LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
-            Column(Modifier.weight(1f)) {
-                Text(chat?.name.orEmpty(), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Direct message", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            if (chat?.isGroup == true) {
+                LxGroupAvatar(chat?.accounts.orEmpty(), size = 36.dp)
+            } else {
+                LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
+            }
+            Column(
+                Modifier.weight(1f).clickable {
+                    if (chat?.isGroup == true) onOpenGroupInfo(conversationId)
+                },
+            ) {
+                Text(
+                    chat?.name.orEmpty(),
+                    color = p.text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (chat?.isGroup == true) {
+                        "${chat?.memberCount ?: 0} members"
+                    } else {
+                        "@${chat?.username.orEmpty()}"
+                    },
+                    color = p.muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
         LxDivider()
@@ -248,22 +351,74 @@ fun LxChatScreen(
             if (currentChat == null) {
                 item { LxLoading() }
             } else {
-                items(currentChat.messages, key = { it.id }) { message ->
-                    LxBubble(
-                        message = message,
-                        onOpenActions = { actionMessage = message },
-                        onReact = { emoji ->
-                            if (message.deliveryState != MessageDeliveryState.PENDING) {
-                                scope.launch {
-                                    appComponent.directMessagesService.reactToMessage(
-                                        conversationId, message.id, emoji
-                                    ).collect {}
-                                    load()
-                                }
-                            }
+                if (currentChat.hasMore) {
+                    item(key = "load-earlier") {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text(
+                                if (loadingEarlier) "Loading earlier messages…" else "Load earlier messages",
+                                color = p.accent,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable { loadEarlier() }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
                         }
-                    )
+                    }
                 }
+                itemsIndexed(currentChat.messages, key = { _, message -> message.id }) { index, message ->
+                    if (message.kind == "system") {
+                        LxSystemMessage(message.text)
+                    } else {
+                        val previous = currentChat.messages.getOrNull(index - 1)
+                        val changedSender = previous?.senderId != message.senderId ||
+                            previous?.kind == "system"
+                        Column {
+                            if (chatDayKey(previous?.timestamp) != chatDayKey(message.timestamp)) {
+                                LxChatDateSeparator(message.timestamp)
+                            }
+                            LxBubble(
+                                message = message,
+                                chat = currentChat,
+                                showAvatar = !message.isAuthor && changedSender,
+                                showSenderName = currentChat.isGroup && !message.isAuthor && changedSender,
+                                onOpenActions = { actionMessage = message },
+                                onReact = { emoji ->
+                                    if (message.deliveryState != MessageDeliveryState.PENDING) {
+                                        scope.launch {
+                                            appComponent.directMessagesService.reactToMessage(
+                                                conversationId, message.id, emoji
+                                            ).collect {}
+                                            load()
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (typingUsers.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                LxAvatar(
+                    name = typingUsers.first().displayname ?: typingUsers.first().username,
+                    url = typingUsers.first().avatar,
+                    size = 22.dp,
+                )
+                LxTypingDots(p.muted)
+                Text(
+                    if (typingUsers.size == 1) {
+                        "${typingUsers.first().username} is typing"
+                    } else {
+                        "${typingUsers.size} people are typing"
+                    },
+                    color = p.muted,
+                    fontSize = 10.5.sp,
+                )
             }
         }
         replyingTo?.let { reply ->
@@ -387,6 +542,11 @@ fun LxChatScreen(
                 scope.launch {
                     appComponent.directMessagesService.deleteMessage(conversationId, message.id)
                         .collect { result ->
+                            if (result is Resource.Success) {
+                                removedMessageIds = removedMessageIds + message.id
+                                chat = chat?.copy(messages = chat?.messages.orEmpty()
+                                    .filterNot { it.id == message.id })
+                            }
                             if (result is Resource.Error) toast(result.message.orEmpty())
                         }
                     load()
@@ -400,6 +560,9 @@ fun LxChatScreen(
 @Composable
 private fun LxBubble(
     message: Message,
+    chat: Chat,
+    showAvatar: Boolean,
+    showSenderName: Boolean,
     onOpenActions: () -> Unit,
     onReact: (String) -> Unit,
 ) {
@@ -407,107 +570,208 @@ private fun LxBubble(
     val mine = message.isAuthor
     val bubbleColor = if (mine) p.accent else p.fill
     val textColor = if (mine) p.accentContrast else p.text
-    Column(
+    val status = outgoingStatusLabel(
+        createdAt = message.timestamp,
+        deliveredAt = null,
+        readAt = if (message.deliveryState == MessageDeliveryState.READ) message.timestamp else null,
+        pending = message.deliveryState == MessageDeliveryState.PENDING,
+        failed = message.deliveryState == MessageDeliveryState.FAILED,
+    )
+
+    Row(
         Modifier.fillMaxWidth(),
-        horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
+        horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom,
     ) {
-        Column(
-            Modifier.fillMaxWidth(0.78f).clip(
-                RoundedCornerShape(
-                    topStart = 18.dp,
-                    topEnd = 18.dp,
-                    bottomStart = if (mine) 18.dp else 6.dp,
-                    bottomEnd = if (mine) 6.dp else 18.dp,
-                )
-            ).background(bubbleColor)
-                .combinedClickable(onClick = onOpenActions, onLongClick = onOpenActions)
-                .padding(horizontal = 13.dp, vertical = 9.dp),
-        ) {
-            message.replyTo?.let { reply ->
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(
-                            if (mine) p.accentContrast.copy(alpha = 0.12f)
-                            else p.bg.copy(alpha = 0.72f)
-                        )
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.width(2.5.dp).height(26.dp).clip(RoundedCornerShape(2.dp))
-                            .background(if (mine) p.accentContrast else p.accent)
+        if (!mine) {
+            Box(Modifier.size(26.dp)) {
+                if (showAvatar) {
+                    LxAvatar(
+                        name = message.senderName ?: message.senderUsername,
+                        url = message.senderAvatar,
+                        size = 26.dp,
                     )
-                    Spacer(Modifier.width(7.dp))
-                    Column {
-                        Text(
-                            reply.displayName.ifBlank { reply.username.ifBlank { "Reply" } },
-                            color = textColor.copy(alpha = 0.92f),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
+                }
+            }
+            Spacer(Modifier.width(7.dp))
+        }
+        Column(
+            Modifier.fillMaxWidth(if (mine) 0.78f else 0.84f),
+            horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
+        ) {
+            if (showSenderName) {
+                Text(
+                    message.senderUsername ?: message.senderName.orEmpty(),
+                    color = p.muted,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 7.dp, bottom = 3.dp),
+                )
+            }
+            Column(
+                Modifier.clip(
+                    RoundedCornerShape(
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = if (mine) 20.dp else 5.dp,
+                        bottomEnd = if (mine) 5.dp else 20.dp,
+                    )
+                ).background(bubbleColor)
+                    .combinedClickable(onClick = onOpenActions, onLongClick = onOpenActions)
+                    .padding(horizontal = 13.dp, vertical = 9.dp),
+            ) {
+                message.replyTo?.let { reply ->
+                    val quotedIsMine = chat.messages.firstOrNull { it.id == reply.id }?.isAuthor == true
+                    val replyLabel = when {
+                        mine -> "You replied"
+                        quotedIsMine -> "Replying to you"
+                        chat.isGroup -> "Replying to ${reply.username.ifBlank { reply.displayName }}"
+                        else -> "Replying to a message"
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 7.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (mine) p.accentContrast.copy(alpha = 0.12f)
+                                else p.bg.copy(alpha = 0.6f)
+                            )
+                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.width(3.dp).height(30.dp).clip(RoundedCornerShape(2.dp))
+                                .background(if (mine) p.accentContrast else p.accent)
                         )
-                        Text(
-                            reply.preview,
-                            color = textColor.copy(alpha = 0.7f),
-                            fontSize = 10.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                replyLabel,
+                                color = textColor.copy(alpha = 0.9f),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                reply.preview,
+                                color = textColor.copy(alpha = 0.72f),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+                if (message.kind == "voice" && message.audioUrl != null) {
+                    LxVoiceBubble(
+                        url = message.audioUrl!!,
+                        durationMs = message.audioDurationMs ?: 0L,
+                        tint = textColor,
+                    )
+                } else if (message.text.isNotBlank()) {
+                    Text(
+                        message.text,
+                        color = textColor,
+                        fontSize = 13.5.sp,
+                        lineHeight = 19.sp,
+                    )
+                }
+                Row(
+                    modifier = Modifier.padding(top = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
+                        color = textColor.copy(alpha = 0.55f),
+                        fontSize = 10.sp,
+                    )
+                    if (mine) {
+                        Spacer(Modifier.size(1.dp))
+                        LxMessageStatus(message.deliveryState, textColor, p.danger)
+                    }
+                }
+            }
+            if (message.reactions.isNotEmpty() || message.likesCount > 0) {
+                Row(
+                    Modifier.padding(top = 2.dp, start = 5.dp, end = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (message.likesCount > 0) {
+                        LxReactionChip(
+                            emoji = "❤️",
+                            count = message.likesCount,
+                            selected = message.liked,
+                            onClick = { onReact("❤️") },
+                        )
+                    }
+                    message.reactions.filter { it.emoji != "❤️" }.forEach { reaction ->
+                        LxReactionChip(
+                            emoji = reaction.emoji,
+                            count = reaction.count,
+                            selected = false,
+                            onClick = { onReact(reaction.emoji) },
                         )
                     }
                 }
             }
-            if (message.kind == "voice" && message.audioUrl != null) {
-                LxVoiceBubble(
-                    url = message.audioUrl!!,
-                    durationMs = message.audioDurationMs ?: 0L,
-                    tint = textColor,
-                )
-            } else if (message.text.isNotBlank()) {
-                Text(
-                    message.text,
-                    color = textColor,
-                    fontSize = 13.5.sp,
-                    lineHeight = 19.sp,
-                )
-            }
-            Row(
-                modifier = Modifier.padding(top = 3.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    relativeTime(message.timestamp).ifBlank { message.timeAgo },
-                    color = textColor.copy(alpha = 0.55f),
-                    fontSize = 10.sp,
-                )
-                if (mine) {
-                    Spacer(Modifier.size(1.dp))
-                    LxMessageStatus(message.deliveryState, textColor, p.danger)
-                }
-            }
         }
-        if (message.reactions.isNotEmpty() || message.likesCount > 0) {
-            Row(
-                Modifier.padding(top = 2.dp, start = 5.dp, end = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (message.likesCount > 0) {
-                    LxReactionChip(
-                        emoji = "❤️",
-                        count = message.likesCount,
-                        selected = message.liked,
-                        onClick = { onReact("❤️") },
-                    )
-                }
-                message.reactions.filter { it.emoji != "❤️" }.forEach { reaction ->
-                    LxReactionChip(
-                        emoji = reaction.emoji,
-                        count = reaction.count,
-                        selected = false,
-                        onClick = { onReact(reaction.emoji) },
-                    )
-                }
-            }
+    }
+}
+
+@Composable
+private fun LxSystemMessage(text: String) {
+    val p = LocalLxPalette.current
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            color = p.faint,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(p.fill)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun LxChatDateSeparator(timestamp: String) {
+    val p = LocalLxPalette.current
+    val date = runCatching {
+        kotlin.time.Instant.parse(timestamp)
+            .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    }.getOrNull() ?: return
+    val today = kotlin.time.Clock.System.now()
+        .toLocalDateTime(TimeZone.currentSystemDefault()).date
+    Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+        Text(
+            if (date == today) "Today" else date.toString(),
+            color = p.faint,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+}
+
+private fun chatDayKey(timestamp: String?): String? {
+    if (timestamp.isNullOrBlank()) return null
+    return runCatching { timestamp.substringBefore('T') }.getOrNull()
+}
+
+@Composable
+private fun LxTypingDots(color: Color) {
+    val transition = rememberInfiniteTransition(label = "typing")
+    val alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
+        label = "dot",
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        repeat(3) { index ->
+            Text(
+                "●",
+                color = color.copy(alpha = if (index == 2) alpha else 1f - alpha * 0.5f),
+                fontSize = 6.sp,
+            )
         }
     }
 }

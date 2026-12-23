@@ -532,6 +532,29 @@ fun LxLoading(modifier: Modifier = Modifier) {
     }
 }
 
+fun followButtonLabel(following: Boolean, followedBy: Boolean): String = when {
+    following -> "Following"
+    followedBy -> "Follow back"
+    else -> "Follow"
+}
+
+fun outgoingStatusLabel(
+    createdAt: String,
+    deliveredAt: String?,
+    readAt: String?,
+    pending: Boolean = false,
+    failed: Boolean = false,
+): String = when {
+    failed -> "Not sent · Tap to retry"
+    pending -> "Sending..."
+    readAt != null -> "Read"
+    deliveredAt != null -> "Delivered"
+    else -> {
+        val age = relativeTime(createdAt)
+        if (age.isBlank() || age == "now") "Sent just now" else "Sent $age ago"
+    }
+}
+
 fun relativeTime(iso: String): String {
     if (iso.isBlank()) return ""
     return try {
@@ -546,5 +569,26 @@ fun relativeTime(iso: String): String {
         }
     } catch (_: Throwable) {
         ""
+    }
+}
+
+@Composable
+fun LxGroupAvatar(accounts: List<Account>, size: Dp = 46.dp) {
+    val p = LocalLxPalette.current
+    Box(Modifier.size(size).clip(CircleShape).background(p.fill)) {
+        when {
+            accounts.isEmpty() -> LxAvatar(name = "Group", size = size)
+            accounts.size == 1 -> LxAvatar(accounts.first(), size = size)
+            else -> {
+                val cell = size / 2
+                val slots = listOf(
+                    Alignment.TopStart, Alignment.TopEnd,
+                    Alignment.BottomStart, Alignment.BottomEnd,
+                )
+                accounts.take(4).forEachIndexed { index, account ->
+                    Box(Modifier.align(slots[index])) { LxAvatar(account, size = cell) }
+                }
+            }
+        }
     }
 }

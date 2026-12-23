@@ -19,8 +19,12 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
@@ -35,6 +39,8 @@ class LyndexDirectMessagesService(
     private val outbox: DirectMessageOutbox
 ) : DirectMessagesService {
     private var lastOutboxFlush = 0L
+    private val sendLock = Mutex()
+    private val inFlightSends = mutableSetOf<String>()
 
     override fun getConversations(
         page: Int, size: Int, filter: ConversationFilter
@@ -92,27 +98,37 @@ class LyndexDirectMessagesService(
             "get_messages",
             buildJsonObject {
                 put("p_conversation", conversationId)
-                put("p_limit", 50)
+                put("p_limit", 51)
+                if (maxId != null) put("p_before", maxId)
             }
         )
-        val messages = api.json.decodeFromJsonElement<List<LyndexMessageDto>>(element)
+        val page = api.json.decodeFromJsonElement<List<LyndexMessageDto>>(element)
+        val hasMore = page.size > 50
+        val messages = page.take(50)
         val accountId = api.currentUserId()
         val pending = outbox.pendingFor(accountId, conversationId).map { it.toMessage() }
+        val isGroup = conversation.kind == "group"
         Chat(
-            avatar = conversation.other?.avatarUrl.orEmpty(),
+            avatar = if (isGroup) conversation.avatarUrl.orEmpty()
+            else conversation.other?.avatarUrl.orEmpty(),
             id = conversation.id,
             isLocal = true,
             messages = (messages.map { it.toMessage(accountId) } + pending)
-                .distinctBy { it.id }
+                .distinctBy { it.clientMessageId ?: it.id }
                 .sortedBy { messageTime(it.timestamp) },
             muted = false,
-            name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
+            name = if (isGroup) conversation.title.orEmpty()
+            else conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
             timeAgo = conversation.updatedAt,
             url = "",
-            username = conversation.other?.username.orEmpty(),
-            hasMore = false,
+            username = if (isGroup) "group" else conversation.other?.username.orEmpty(),
+            hasMore = hasMore,
             participantId = conversation.other?.id,
-            accounts = listOfNotNull(conversation.other?.toAccount())
+            accounts = if (isGroup) conversation.members.map { it.toAccount() }
+            else listOfNotNull(conversation.other?.toAccount()),
+            isGroup = isGroup,
+            memberCount = if (conversation.memberCount > 0) conversation.memberCount else conversation.members.size,
+            currentUserRole = conversation.currentUserRole
         )
     }
 
@@ -135,7 +151,7 @@ class LyndexDirectMessagesService(
             replyPreview = newMessage.replyPreview
         )
         outbox.add(pending)
-        trySend(pending) ?: pending.toMessage()
+        sendOnce(pending) ?: pending.toMessage()
     }
 
     override fun setMessageLiked(
@@ -209,8 +225,112 @@ class LyndexDirectMessagesService(
         Unit
     }
 
-    override fun acceptConversationRequest(conversationId: String): Flow<Resource<Unit>> =
-        flowOfSuccess(Unit)
+    override fun acceptConversationRequest(conversationId: String): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "accept_conversation_request",
+            buildJsonObject { put("p_conversation", conversationId) }
+        )
+        Unit
+    }
+
+    override fun createGroupConversation(
+        title: String, memberIds: List<String>
+    ): Flow<Resource<Conversation>> = flowResult {
+        val element = api.rpc(
+            "create_group_conversation",
+            buildJsonObject {
+                put("p_title", title)
+                put("p_member_ids", buildJsonArray { memberIds.forEach { add(JsonPrimitive(it)) } })
+            }
+        )
+        val conversationId = api.json.decodeFromJsonElement<String>(element)
+        conversations().firstOrNull { it.id == conversationId }?.toConversation()
+            ?: error("Conversation not found")
+    }
+
+    override fun addGroupMembers(
+        conversationId: String, memberIds: List<String>
+    ): Flow<Resource<Unit>> = flowResult {
+        if (memberIds.isNotEmpty()) {
+            api.rpc(
+                "add_group_members",
+                buildJsonObject {
+                    put("p_conversation", conversationId)
+                    put("p_member_ids", buildJsonArray { memberIds.forEach { add(JsonPrimitive(it)) } })
+                }
+            )
+        }
+        Unit
+    }
+
+    override fun removeGroupMember(
+        conversationId: String, memberId: String
+    ): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "remove_group_member",
+            buildJsonObject {
+                put("p_conversation", conversationId)
+                put("p_member", memberId)
+            }
+        )
+        Unit
+    }
+
+    override fun leaveGroup(conversationId: String): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "leave_group",
+            buildJsonObject { put("p_conversation", conversationId) }
+        )
+        Unit
+    }
+
+    override fun declineGroupRequest(conversationId: String): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "decline_conversation_request",
+            buildJsonObject { put("p_conversation", conversationId) }
+        )
+        Unit
+    }
+
+    override fun updateGroup(
+        conversationId: String, title: String?, avatarUrl: String?
+    ): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "update_group_conversation",
+            buildJsonObject {
+                put("p_conversation", conversationId)
+                if (title != null) put("p_title", title)
+                if (avatarUrl != null) put("p_avatar_url", avatarUrl)
+            }
+        )
+        Unit
+    }
+
+    override fun getGroupCandidates(): Flow<Resource<List<Account>>> = flowResult {
+        val element = api.rpc("get_group_candidates")
+        api.json.decodeFromJsonElement<List<LyndexAuthorDto>>(element).map { it.toAccount() }
+    }
+
+    override fun getTypingUsers(conversationId: String): Flow<Resource<List<Account>>> = flowResult {
+        val element = api.rpc(
+            "get_typing_users",
+            buildJsonObject { put("p_conversation", conversationId) }
+        )
+        api.json.decodeFromJsonElement<List<LyndexAuthorDto>>(element).map { it.toAccount() }
+    }
+
+    override fun setTyping(
+        conversationId: String, typing: Boolean
+    ): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "set_conversation_typing",
+            buildJsonObject {
+                put("p_conversation", conversationId)
+                put("p_typing", typing)
+            }
+        )
+        Unit
+    }
 
     override fun hideConversation(conversationId: String): Flow<Resource<Unit>> =
         flowOfSuccess(Unit)
@@ -235,24 +355,43 @@ class LyndexDirectMessagesService(
         val now = Clock.System.now().toEpochMilliseconds()
         if (now - lastOutboxFlush < 10_000L) return
         lastOutboxFlush = now
-        outbox.pendingFor(api.currentUserId(), conversationId).forEach { trySend(it) }
+        outbox.pendingFor(api.currentUserId(), conversationId).forEach { sendOnce(it) }
+    }
+
+    /** Claims a local id so the send button and the outbox flush cannot insert it twice. */
+    private suspend fun sendOnce(pending: PendingMessage): Message? {
+        val claimed = sendLock.withLock {
+            if (pending.localId in inFlightSends) false
+            else {
+                inFlightSends.add(pending.localId)
+                true
+            }
+        }
+        if (!claimed) return null
+        return try {
+            trySend(pending)
+        } finally {
+            sendLock.withLock { inFlightSends.remove(pending.localId) }
+        }
     }
 
     private suspend fun trySend(pending: PendingMessage): Message? {
         val row = try {
-            api.post<List<InsertedMessage>>(
-                path = "/messages",
-                body = buildJsonObject {
-                    put("conversation_id", pending.conversationId)
-                    put("sender_id", pending.accountId)
-                    put("body", pending.text)
-                    put("kind", pending.kind)
-                    if (pending.audioUrl != null) put("audio_url", pending.audioUrl)
-                    if (pending.audioDurationMs != null) put("audio_duration_ms", pending.audioDurationMs)
-                    if (pending.replyToId != null) put("reply_to_id", pending.replyToId)
-                },
-                prefer = "return=representation"
-            ).firstOrNull() ?: error("Message was not created")
+            val element = api.rpc(
+                "send_direct_message",
+                buildJsonObject {
+                    put("p_conversation", pending.conversationId)
+                    put("p_body", pending.text)
+                    put("p_kind", pending.kind)
+                    put("p_client_message_id", pending.localId)
+                    if (pending.audioUrl != null) put("p_audio_url", pending.audioUrl)
+                    if (pending.audioDurationMs != null) {
+                        put("p_audio_duration_ms", pending.audioDurationMs)
+                    }
+                    if (pending.replyToId != null) put("p_reply_to_id", pending.replyToId)
+                }
+            )
+            api.json.decodeFromJsonElement<InsertedMessage>(element)
         } catch (_: Exception) {
             outbox.markAttempt(pending.localId)
             return null
@@ -293,6 +432,7 @@ class LyndexDirectMessagesService(
         type = kind,
         media = null,
         senderId = accountId,
+        clientMessageId = localId,
         timestamp = createdAt,
         deliveryState = MessageDeliveryState.PENDING,
         kind = kind,

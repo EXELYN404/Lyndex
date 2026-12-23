@@ -151,7 +151,7 @@ fun LxSettingsScreen(
         item { LxGroupTitle("About") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.4", onOpenAbout)
+                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.6", onOpenAbout)
                 LxDivider()
                 LxNavRow(Res.drawable.globe, "Source code", "GitHub") {
                     uriHandler.openUri("https://github.com/EXELYN404/Lyndex")
@@ -170,7 +170,7 @@ fun LxSettingsScreen(
                 LxButton("Log out", primary = false, onClick = onLogout)
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Lyndex 0.1.4 · Exelyn Research · GPLv3\nNo ads, no tracking.",
+                    "Lyndex 0.1.6 · Exelyn Research · GPLv3\nNo ads, no tracking.",
                     color = p.faint,
                     fontSize = 10.5.sp,
                     lineHeight = 16.sp,

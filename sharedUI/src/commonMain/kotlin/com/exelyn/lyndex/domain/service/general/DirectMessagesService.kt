@@ -66,6 +66,41 @@ interface DirectMessagesService {
     fun muteConversation(conversationId: String): Flow<Resource<Unit>>
 
     fun unmuteConversation(conversationId: String): Flow<Resource<Unit>>
+
+    fun createGroupConversation(
+        title: String, memberIds: List<String>
+    ): Flow<Resource<Conversation>> = unsupported("Groups are not available on this backend")
+
+    fun addGroupMembers(
+        conversationId: String, memberIds: List<String>
+    ): Flow<Resource<Unit>> = unsupported("Groups are not available on this backend")
+
+    fun removeGroupMember(
+        conversationId: String, memberId: String
+    ): Flow<Resource<Unit>> = unsupported("Groups are not available on this backend")
+
+    fun leaveGroup(conversationId: String): Flow<Resource<Unit>> =
+        unsupported("Groups are not available on this backend")
+
+    fun declineGroupRequest(conversationId: String): Flow<Resource<Unit>> =
+        unsupported("Groups are not available on this backend")
+
+    fun updateGroup(
+        conversationId: String, title: String?, avatarUrl: String?
+    ): Flow<Resource<Unit>> = unsupported("Groups are not available on this backend")
+
+    fun getGroupCandidates(): Flow<Resource<List<Account>>> =
+        unsupported("Groups are not available on this backend")
+
+    fun getTypingUsers(conversationId: String): Flow<Resource<List<Account>>> =
+        unsupported("Typing indicators are not available on this backend")
+
+    fun setTyping(conversationId: String, typing: Boolean): Flow<Resource<Unit>> =
+        unsupported("Typing indicators are not available on this backend")
+
+    private fun <T> unsupported(message: String): Flow<Resource<T>> = flow {
+        emit(Resource.Error(message))
+    }
 }
 
 @Inject
@@ -214,4 +249,35 @@ class DirectMessagesServiceDelegate(
             readTracker.markMuted(conversationId, isMuted = false)
         }
     }
+
+    override fun createGroupConversation(
+        title: String, memberIds: List<String>
+    ): Flow<Resource<Conversation>> = current.createGroupConversation(title, memberIds)
+
+    override fun addGroupMembers(
+        conversationId: String, memberIds: List<String>
+    ): Flow<Resource<Unit>> = current.addGroupMembers(conversationId, memberIds)
+
+    override fun removeGroupMember(
+        conversationId: String, memberId: String
+    ): Flow<Resource<Unit>> = current.removeGroupMember(conversationId, memberId)
+
+    override fun leaveGroup(conversationId: String): Flow<Resource<Unit>> =
+        current.leaveGroup(conversationId)
+
+    override fun declineGroupRequest(conversationId: String): Flow<Resource<Unit>> =
+        current.declineGroupRequest(conversationId)
+
+    override fun updateGroup(
+        conversationId: String, title: String?, avatarUrl: String?
+    ): Flow<Resource<Unit>> = current.updateGroup(conversationId, title, avatarUrl)
+
+    override fun getGroupCandidates(): Flow<Resource<List<Account>>> =
+        current.getGroupCandidates()
+
+    override fun getTypingUsers(conversationId: String): Flow<Resource<List<Account>>> =
+        current.getTypingUsers(conversationId)
+
+    override fun setTyping(conversationId: String, typing: Boolean): Flow<Resource<Unit>> =
+        current.setTyping(conversationId, typing)
 }

@@ -66,7 +66,8 @@ class LyndexPostService(
             mapOf("select" to "comments_disabled", "id" to "eq.$postId")
         ).firstOrNull()
         if (flags?.commentsDisabled == true) error("Comments are disabled for this post")
-        api.post<List<LyndexCommentDto>>(
+        // The insert response has author_id, not the embedded author that LyndexCommentDto needs.
+        api.post<List<JsonElementHolder>>(
             path = "/comments",
             body = buildJsonObject {
                 put("post_id", postId)

@@ -50,6 +50,8 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.general.ReplyChildrenState
 import com.exelyn.lyndex.domain.service.general.ReplyNode
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.utils.Sfx
+import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -80,6 +82,7 @@ fun LxPostScreen(
     var bookmarkBusy by remember { mutableStateOf(false) }
     var followBusy by remember { mutableStateOf(false) }
     var following by remember { mutableStateOf(false) }
+    var followedBy by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var commentReplyTo by remember { mutableStateOf<Post?>(null) }
     var commentLikeBusy by remember { mutableStateOf<String?>(null) }
@@ -102,7 +105,11 @@ fun LxPostScreen(
         val authorId = post?.account?.id ?: return@LaunchedEffect
         if (authorId == myId) return@LaunchedEffect
         appComponent.accountService.getRelationships(listOf(authorId)).collect { result ->
-            if (result is Resource.Success) following = result.data.firstOrNull()?.following == true
+            if (result is Resource.Success) {
+                val relationship = result.data.firstOrNull()
+                following = relationship?.following == true
+                followedBy = relationship?.followedBy == true
+            }
         }
     }
 
@@ -159,7 +166,7 @@ fun LxPostScreen(
                         }
                         if (current.account.id != myId) {
                             LxButton(
-                                if (following) "Following" else "Follow",
+                                followButtonLabel(following, followedBy),
                                 primary = !following,
                                 enabled = !followBusy,
                                 onClick = {
@@ -177,7 +184,10 @@ fun LxPostScreen(
                                             }
                                             flow.collect {
                                                 when (it) {
-                                                    is Resource.Success -> following = it.data.following
+                                                    is Resource.Success -> {
+                                                        following = it.data.following
+                                                        if (it.data.following) playSfx(Sfx.FOLLOW)
+                                                    }
                                                     is Resource.Error -> toast(it.message.orEmpty())
                                                     is Resource.Loading -> Unit
                                                 }

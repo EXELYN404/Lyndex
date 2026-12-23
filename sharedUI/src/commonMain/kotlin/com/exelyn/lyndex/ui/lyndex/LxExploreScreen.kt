@@ -41,6 +41,8 @@ import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.utils.Sfx
+import com.exelyn.lyndex.utils.playSfx
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
@@ -63,6 +65,7 @@ fun LxExploreScreen(
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var followingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var followedByIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var followBusyIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     LaunchedEffect(query) {
@@ -104,6 +107,7 @@ fun LxExploreScreen(
         appComponent.accountService.getRelationships(ids).collect { result ->
             if (result is Resource.Success) {
                 followingIds = result.data.filter { it.following }.map { it.id }.toSet()
+                followedByIds = result.data.filter { it.followedBy }.map { it.id }.toSet()
             }
         }
     }
@@ -197,7 +201,7 @@ fun LxExploreScreen(
                     )
                 }
                 LxButton(
-                    if (following) "Following" else "Follow",
+                    followButtonLabel(following, account.id in followedByIds),
                     primary = !following,
                     enabled = account.id !in followBusyIds,
                     onClick = {
@@ -225,6 +229,7 @@ fun LxExploreScreen(
                                     } else {
                                         followingIds - account.id
                                     }
+                                    if (result.data.following) playSfx(Sfx.FOLLOW)
                                 }
                                 is Resource.Error -> toast(result.message.orEmpty())
                                 is Resource.Loading -> Unit

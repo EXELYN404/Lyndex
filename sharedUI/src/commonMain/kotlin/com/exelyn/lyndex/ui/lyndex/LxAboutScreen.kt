@@ -43,7 +43,7 @@ fun LxAboutScreen(onBack: () -> Unit) {
                 letterSpacing = (-1.1).sp,
                 modifier = Modifier.padding(top = 14.dp),
             )
-            Text("Version 0.1.4", color = p.muted, fontSize = 12.sp)
+            Text("Version 0.1.6", color = p.muted, fontSize = 12.sp)
             Text(
                 "by Exelyn Research",
                 color = p.text,

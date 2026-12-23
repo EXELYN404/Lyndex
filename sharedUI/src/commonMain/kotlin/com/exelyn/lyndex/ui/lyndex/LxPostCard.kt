@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.utils.Sfx
+import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
@@ -211,7 +213,7 @@ fun LxPostCard(
                         liked = next
                         likeBusy = true
                         scope.launch {
-                            if (!onLike(next)) liked = !next
+                            if (!onLike(next)) liked = !next else if (next) playSfx(Sfx.LIKE)
                             likeBusy = false
                         }
                     },

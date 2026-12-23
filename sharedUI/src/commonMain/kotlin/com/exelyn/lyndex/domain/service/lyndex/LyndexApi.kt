@@ -108,6 +108,8 @@ data class LyndexLastMessageDto(
     val body: String,
     @SerialName("sender_id") val senderId: String,
     @SerialName("created_at") val createdAt: String = "",
+    @SerialName("delivered_at") val deliveredAt: String? = null,
+    @SerialName("read_at") val readAt: String? = null,
     val kind: String = "text",
     @SerialName("audio_duration_ms") val audioDurationMs: Long? = null
 )
@@ -115,6 +117,14 @@ data class LyndexLastMessageDto(
 @Serializable
 data class LyndexConversationDto(
     val id: String,
+    val kind: String = "direct",
+    val title: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("created_by") val createdBy: String? = null,
+    @SerialName("current_user_role") val currentUserRole: String? = null,
+    @SerialName("member_count") val memberCount: Int = 0,
+    val members: List<LyndexAuthorDto> = emptyList(),
+    @SerialName("is_request") val isRequest: Boolean = false,
     @SerialName("updated_at") val updatedAt: String = "",
     val other: LyndexAuthorDto? = null,
     @SerialName("last_message") val lastMessage: LyndexLastMessageDto? = null,
@@ -141,6 +151,7 @@ data class LyndexMessageDto(
     val id: String,
     val body: String,
     @SerialName("created_at") val createdAt: String = "",
+    @SerialName("client_message_id") val clientMessageId: String? = null,
     @SerialName("delivered_at") val deliveredAt: String? = null,
     @SerialName("read_at") val readAt: String? = null,
     val kind: String = "text",
@@ -206,7 +217,8 @@ fun LyndexStoryDto.toStory(): com.exelyn.lyndex.domain.model.Story =
 
 @Serializable
 data class LyndexFollowRow(
-    @SerialName("following_id") val followingId: String
+    @SerialName("following_id") val followingId: String = "",
+    @SerialName("follower_id") val followerId: String = ""
 )
 
 @Serializable
@@ -362,7 +374,8 @@ fun LyndexConversationDto.toConversation(): Conversation = Conversation(
     id = id,
     unread = unreadCount > 0,
     unreadCount = unreadCount,
-    accounts = listOfNotNull(other?.toAccount()),
+    accounts = if (kind == "group") members.map { it.toAccount() }
+    else listOfNotNull(other?.toAccount()),
     lastMessageText = when {
         lastMessage?.kind == "voice" -> "Voice note"
         else -> lastMessage?.body
@@ -370,7 +383,16 @@ fun LyndexConversationDto.toConversation(): Conversation = Conversation(
     lastMessageId = lastMessage?.id,
     lastMessageSenderId = lastMessage?.senderId,
     lastMessageKind = lastMessage?.kind,
-    lastActivityAt = lastMessage?.createdAt ?: updatedAt
+    lastMessageDeliveredAt = lastMessage?.deliveredAt,
+    lastMessageReadAt = lastMessage?.readAt,
+    lastActivityAt = lastMessage?.createdAt ?: updatedAt,
+    isRequest = isRequest,
+    isGroup = kind == "group",
+    title = title,
+    avatarUrl = avatarUrl,
+    createdById = createdBy,
+    currentUserRole = currentUserRole,
+    memberCount = if (memberCount > 0) memberCount else members.size
 )
 
 fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
@@ -385,7 +407,9 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
     media = null,
     senderId = sender.id,
     senderName = sender.displayName ?: sender.username,
+    senderUsername = sender.username,
     senderAvatar = sender.avatarUrl,
+    clientMessageId = clientMessageId,
     timestamp = createdAt,
     deliveryState = when {
         readAt != null -> MessageDeliveryState.READ
@@ -410,17 +434,24 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
 )
 
 fun LyndexMessageDto.toChat(conversation: LyndexConversationDto, currentUserId: String): Chat = Chat(
-    avatar = conversation.other?.avatarUrl.orEmpty(),
+    avatar = if (conversation.kind == "group") conversation.avatarUrl.orEmpty()
+    else conversation.other?.avatarUrl.orEmpty(),
     id = conversation.id,
     isLocal = true,
     messages = listOf(toMessage(currentUserId)),
     muted = false,
-    name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
+    name = if (conversation.kind == "group") conversation.title.orEmpty()
+    else conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
     timeAgo = createdAt,
     url = "",
-    username = conversation.other?.username.orEmpty(),
+    username = if (conversation.kind == "group") "group"
+    else conversation.other?.username.orEmpty(),
     participantId = conversation.other?.id,
-    accounts = listOfNotNull(conversation.other?.toAccount())
+    accounts = if (conversation.kind == "group") conversation.members.map { it.toAccount() }
+    else listOfNotNull(conversation.other?.toAccount()),
+    isGroup = conversation.kind == "group",
+    memberCount = if (conversation.memberCount > 0) conversation.memberCount else conversation.members.size,
+    currentUserRole = conversation.currentUserRole
 )
 
 fun LyndexNotificationDto.toNotification(): Notification = Notification(

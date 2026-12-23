@@ -12,5 +12,8 @@ data class Chat(
     val username: String,
     val hasMore: Boolean = false,
     val participantId: String? = null,
-    val accounts: List<Account> = emptyList()
+    val accounts: List<Account> = emptyList(),
+    val isGroup: Boolean = false,
+    val memberCount: Int = 0,
+    val currentUserRole: String? = null
 )

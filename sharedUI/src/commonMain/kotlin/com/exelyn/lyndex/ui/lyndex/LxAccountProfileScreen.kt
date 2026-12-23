@@ -39,6 +39,8 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.utils.Sfx
+import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -61,6 +63,7 @@ fun LxAccountProfileScreen(
     var account by remember { mutableStateOf<Account?>(null) }
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var following by remember { mutableStateOf(false) }
+    var followedBy by remember { mutableStateOf(false) }
     var followBusy by remember { mutableStateOf(false) }
     var messageBusy by remember { mutableStateOf(false) }
     val myId = appComponent.authService.getCurrentSession()?.accountId
@@ -81,7 +84,9 @@ fun LxAccountProfileScreen(
         if (id == myId) return@LaunchedEffect
         appComponent.accountService.getRelationships(listOf(id)).collect { result ->
             if (result is Resource.Success) {
-                following = result.data.firstOrNull()?.following == true
+                val relationship = result.data.firstOrNull()
+                following = relationship?.following == true
+                followedBy = relationship?.followedBy == true
             }
         }
     }
@@ -156,7 +161,7 @@ fun LxAccountProfileScreen(
                             }
                         })
                         LxButton(
-                            if (following) "Following" else "Follow",
+                            followButtonLabel(following, followedBy),
                             primary = !following,
                             enabled = !followBusy,
                             onClick = {
@@ -178,6 +183,7 @@ fun LxAccountProfileScreen(
                                                     )
                                                 }
                                                 following = result.data.following
+                                                if (result.data.following) playSfx(Sfx.FOLLOW)
                                             }
                                             is Resource.Error -> toast(result.message.orEmpty())
                                             is Resource.Loading -> Unit

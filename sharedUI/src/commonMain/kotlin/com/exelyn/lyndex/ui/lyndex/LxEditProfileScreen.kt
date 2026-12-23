@@ -33,6 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.attafitamim.krop.core.crop.AspectRatio
+import com.attafitamim.krop.core.crop.CropResult
+import com.attafitamim.krop.core.crop.CropState
+import com.attafitamim.krop.core.crop.cropperStyle
+import com.attafitamim.krop.core.crop.rememberImageCropper
+import com.attafitamim.krop.core.images.ImageBitmapSrc
+import com.attafitamim.krop.ui.CropperPreview
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.ui.composables.edit_profile.EditProfileViewModel
 import coil3.compose.AsyncImage
@@ -55,15 +62,20 @@ fun LxEditProfileScreen(
     val viewModel: EditProfileViewModel = metroViewModel(key = "edit-profile-viewmodel-key")
     var saveRequested by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val avatarCropper = rememberImageCropper()
+    val headerCropper = rememberImageCropper()
     val avatarPicker = rememberFilePickerLauncher(
         type = FileKitType.Image,
         mode = FileKitMode.Single,
     ) { file ->
         file ?: return@rememberFilePickerLauncher
         scope.launch {
-            runCatching { file.toImageBitmap() }
-                .onSuccess { viewModel.avatarState = viewModel.avatarState.copy(newImage = it) }
-                .onFailure { toast(it.message ?: "Could not open that image") }
+            runCatching {
+                val result = avatarCropper.crop { ImageBitmapSrc(file.toImageBitmap()) }
+                if (result is CropResult.Success) {
+                    viewModel.avatarState = viewModel.avatarState.copy(newImage = result.bitmap)
+                }
+            }.onFailure { toast(it.message ?: "Could not open that image") }
         }
     }
     val headerPicker = rememberFilePickerLauncher(
@@ -72,9 +84,12 @@ fun LxEditProfileScreen(
     ) { file ->
         file ?: return@rememberFilePickerLauncher
         scope.launch {
-            runCatching { file.toImageBitmap() }
-                .onSuccess { viewModel.headerState = viewModel.headerState.copy(newImage = it) }
-                .onFailure { toast(it.message ?: "Could not open that image") }
+            runCatching {
+                val result = headerCropper.crop { ImageBitmapSrc(file.toImageBitmap()) }
+                if (result is CropResult.Success) {
+                    viewModel.headerState = viewModel.headerState.copy(newImage = result.bitmap)
+                }
+            }.onFailure { toast(it.message ?: "Could not open that image") }
         }
     }
 
@@ -93,6 +108,7 @@ fun LxEditProfileScreen(
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(p.bg)) {
         LxTopBar(
             title = "Edit profile",
@@ -227,6 +243,40 @@ fun LxEditProfileScreen(
             }
             Spacer(Modifier.height(18.dp))
             Spacer(Modifier.height(24.dp))
+        }
+    }
+    avatarCropper.cropState?.let { LxCropOverlay(it, AspectRatio(1, 1)) }
+    headerCropper.cropState?.let { LxCropOverlay(it, AspectRatio(3, 1)) }
+    }
+}
+
+@Composable
+private fun LxCropOverlay(state: CropState, aspect: AspectRatio) {
+    val style = cropperStyle(aspects = listOf(aspect))
+    LaunchedEffect(state) {
+        state.setInitialState(style)
+        state.aspectLock = true
+    }
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CropperPreview(state = state, modifier = Modifier.fillMaxSize())
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LxButton(
+                "Cancel",
+                primary = false,
+                modifier = Modifier.weight(1f),
+                onClick = { state.done(accept = false) },
+            )
+            LxButton(
+                "Use photo",
+                primary = true,
+                modifier = Modifier.weight(1f),
+                onClick = { state.done(accept = true) },
+            )
         }
     }
 }
