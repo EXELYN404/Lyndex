@@ -534,7 +534,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.0 (preview)</div>
+      <div class="ver">Version 0.1.0</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
