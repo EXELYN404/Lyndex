@@ -477,7 +477,7 @@ function chatScreen() {
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
   return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
-    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
+    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp"><span class="stamp-text">${timeAgo(m.createdAt)}</span>${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
     <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
 
