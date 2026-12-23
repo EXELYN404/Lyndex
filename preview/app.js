@@ -544,7 +544,7 @@ function aboutScreen() {
         ${navRow("image", "Third-party licenses", "", "toast:Open source licenses")}
       </div>
     </div>
-    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. Original copyright notices from the GPLv3-licensed upstream project are preserved in the NOTICE file.</div>
+    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.</div>
     <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
 }
 
@@ -559,7 +559,7 @@ function profileGrid() {
 function profileScreen() {
   return `<div class="profile-cover"><div class="profile-top"><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button></div></div>
     <div class="profile-head">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}<button class="btn small ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}</div>
       <div class="name">${esc(state.me.displayName)}</div>
       <div class="handle">@${esc(state.me.username)}</div>
       <div class="bio">${linkify(state.me.note)}</div>

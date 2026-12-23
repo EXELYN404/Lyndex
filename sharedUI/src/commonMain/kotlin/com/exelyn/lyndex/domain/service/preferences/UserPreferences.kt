@@ -79,8 +79,8 @@ class UserPreferences(private val dataStore: DataStore<Preferences>) {
     var enableVolume by boolean("k_enable_volume", true)
     val enableVolumeFlow = booleanFlow("k_enable_volume", true)
 
-    var appThemeMode by int("k_theme_mode", AppThemeMode.FOLLOW_SYSTEM)
-    val appThemeModeFlow = intFlow("k_theme_mode", AppThemeMode.FOLLOW_SYSTEM)
+    var appThemeMode by int("k_theme_mode", AppThemeMode.DARK)
+    val appThemeModeFlow = intFlow("k_theme_mode", AppThemeMode.DARK)
 
     var appTextSize by int("k_text_size", AppTextSize.NORMAL)
     val appTextSizeFlow = intFlow("k_text_size", AppTextSize.NORMAL)

@@ -168,5 +168,6 @@ Lyndex is distributed under the **GNU General Public License v3.0**. See
 [`LICENSE`](./LICENSE) and [`NOTICE`](./NOTICE).
 
 Copyright (C) 2026 Exelyn Research. Third-party components retain their own
-licenses. The GPLv3 notice for code inherited from the original GPLv3 project is
-preserved in `NOTICE`; no payment or promotional link is part of the product.
+licenses. Lyndex is derived from the GPLv3-licensed Pixelix project; the upstream
+copyright and attribution notice is preserved in `NOTICE`. No payment or
+promotional link is part of the product.

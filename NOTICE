@@ -2,13 +2,17 @@ Lyndex
 Copyright (C) 2026 Exelyn Research
 Copyright (C) 2026 Lyndex contributors
 
-This product is distributed under the GNU General Public License, version 3.
+This product is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3. It is distributed without any warranty. The full license
+text is included in LICENSE.
 
-Portions of the codebase were originally published under the GNU General Public
-License, version 3. The original copyright notice is retained in the source
-distribution and is reproduced here in generalized form:
-
-    Copyright (C) 2026 The Original Authors
+Lyndex is derived from Pixelix, an open-source Pixelfed and Vernissage client
+published at https://github.com/ghostbyte-dev/pixelix and licensed under the GNU
+General Public License, version 3. Copyright and attribution notices for the
+Pixelix project and its contributors are retained here and in the corresponding
+source files. Lyndex is an independent project and is not endorsed by the
+Pixelix maintainers.
 
 No payment or promotional link is part of Lyndex.
 

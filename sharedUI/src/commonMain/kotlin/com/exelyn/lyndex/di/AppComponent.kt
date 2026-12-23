@@ -121,6 +121,12 @@ abstract class AppComponent : ViewModelGraph {
 
     abstract val authService: AuthService
     abstract val accountService: AccountService
+    abstract val timelineService: TimelineService
+    abstract val exploreService: ExploreService
+    abstract val directMessagesService: DirectMessagesService
+    abstract val notificationService: NotificationService
+    abstract val postService: PostService
+    abstract val postEditorService: PostEditorService
     abstract val widgetService: WidgetService
     abstract val notificationBadgeRefresher: NotificationBadgeRefresher
     abstract val directMessagesBadgeRefresher: DirectMessagesBadgeRefresher
