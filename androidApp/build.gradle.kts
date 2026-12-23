@@ -38,12 +38,12 @@ android {
                 val props = Properties().apply {
                     keystorePropsFile.inputStream().use { load(it) }
                 }
-                storeFile = file(props.getProperty("storeFile", "lyndex-release.jks"))
+                storeFile = rootProject.file(props.getProperty("storeFile", "lyndex-release.jks"))
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
                 keyPassword = props.getProperty("keyPassword")
             } else {
-                storeFile = file(System.getenv("KEYSTORE_PATH") ?: "lyndex-release.jks")
+                storeFile = rootProject.file(System.getenv("KEYSTORE_PATH") ?: "lyndex-release.jks")
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")

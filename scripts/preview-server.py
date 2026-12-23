@@ -25,6 +25,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".svg": "image/svg+xml",
         ".json": "application/json",
         ".html": "text/html",
+        ".apk": "application/vnd.android.package-archive",
     }
 
     def __init__(self, *args, **kwargs):

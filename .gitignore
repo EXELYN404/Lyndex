@@ -39,3 +39,6 @@ package*.json
 
 # Generated Lyn native libraries
 androidApp/src/main/jniLibs/
+
+# Local APK download mirror
+preview/download/

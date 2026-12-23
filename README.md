@@ -126,7 +126,15 @@ Kotlin on iOS and web.
 Requirements: JDK 21, Android SDK with compileSdk 37, and the Gradle wrapper.
 
 ```bash
+ANDROID_NDK_HOME=/path/to/ndk bash lyn/native/build-android.sh
 ./gradlew :androidApp:assembleDebug
+```
+
+Release builds need the native libraries first, then a signing key:
+
+```bash
+ANDROID_NDK_HOME=/path/to/ndk bash lyn/native/build-android.sh
+./gradlew :androidApp:assembleRelease
 ```
 
 Release builds read `keystore.properties` (gitignored) or these environment
