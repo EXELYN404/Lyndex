@@ -6,8 +6,10 @@ import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
+import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
+import com.exelyn.lyndex.domain.model.PendingMessage
 import com.exelyn.lyndex.domain.service.general.ConversationFilter
 import com.exelyn.lyndex.domain.service.general.DirectMessagesService
 import com.exelyn.lyndex.domain.service.utils.Resource
@@ -21,13 +23,17 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
+import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
 class LyndexDirectMessagesService(
-    private val api: LyndexApi
+    private val api: LyndexApi,
+    private val outbox: DirectMessageOutbox
 ) : DirectMessagesService {
+    private var lastOutboxFlush = 0L
 
     override fun getConversations(
         page: Int, size: Int, filter: ConversationFilter
@@ -72,12 +78,13 @@ class LyndexDirectMessagesService(
     }
 
     override fun getUnreadCount(): Flow<Resource<Int>> = flowResult {
-        conversations().distinctBy { it.id }.sumOf { it.unreadCount }
+        conversations().distinctBy { it.id }.count { it.unreadCount > 0 }
     }
 
     override fun getChatMessages(
         conversationId: String, maxId: String?, page: Int
     ): Flow<Resource<Chat>> = flowResult {
+        flushOutbox(conversationId)
         val conversation = conversations().firstOrNull { it.id == conversationId }
             ?: error("Conversation not found")
         val element = api.rpc(
@@ -88,14 +95,15 @@ class LyndexDirectMessagesService(
             }
         )
         val messages = api.json.decodeFromJsonElement<List<LyndexMessageDto>>(element)
+        val accountId = api.currentUserId()
+        val pending = outbox.pendingFor(accountId, conversationId).map { it.toMessage() }
         Chat(
             avatar = conversation.other?.avatarUrl.orEmpty(),
             id = conversation.id,
             isLocal = true,
-            messages = messages
+            messages = (messages.map { it.toMessage(accountId) } + pending)
                 .distinctBy { it.id }
-                .sortedBy { messageTime(it.createdAt) }
-                .map { it.toMessage(api.currentUserId()) },
+                .sortedBy { messageTime(it.timestamp) },
             muted = false,
             name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
             timeAgo = conversation.updatedAt,
@@ -111,23 +119,16 @@ class LyndexDirectMessagesService(
         flowOfError("Image messages are not available yet")
 
     override fun sendMessage(newMessage: NewMessage): Flow<Resource<Message>> = flowResult {
-        val rows = api.post<List<InsertedMessage>>(
-            path = "/messages",
-            body = buildJsonObject {
-                put("conversation_id", newMessage.conversationId)
-                put("sender_id", api.currentUserId())
-                put("body", newMessage.message.orEmpty())
-            },
-            prefer = "return=representation"
+        val accountId = api.currentUserId()
+        val pending = PendingMessage(
+            localId = "local-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000)}",
+            conversationId = newMessage.conversationId,
+            accountId = accountId,
+            text = newMessage.message.orEmpty(),
+            createdAt = Clock.System.now().toString()
         )
-        val row = rows.firstOrNull() ?: error("Message was not created")
-        val author = currentAuthor()
-        LyndexMessageDto(
-            id = row.id,
-            body = row.body,
-            createdAt = row.createdAt,
-            sender = author
-        ).toMessage(api.currentUserId())
+        outbox.add(pending)
+        trySend(pending) ?: pending.toMessage()
     }
 
     override fun setMessageLiked(
@@ -173,9 +174,63 @@ class LyndexDirectMessagesService(
         flowOfSuccess(Unit)
 
     private suspend fun conversations(): List<LyndexConversationDto> {
+        runCatching { api.markConversationDelivered() }
         val element = api.rpc("get_conversations")
         return api.json.decodeFromJsonElement(element)
     }
+
+    /** Sends queued messages when the network returns; a failed attempt stays queued. */
+    private suspend fun flushOutbox(conversationId: String) {
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (now - lastOutboxFlush < 10_000L) return
+        lastOutboxFlush = now
+        outbox.pendingFor(api.currentUserId(), conversationId).forEach { trySend(it) }
+    }
+
+    private suspend fun trySend(pending: PendingMessage): Message? {
+        val row = try {
+            api.post<List<InsertedMessage>>(
+                path = "/messages",
+                body = buildJsonObject {
+                    put("conversation_id", pending.conversationId)
+                    put("sender_id", pending.accountId)
+                    put("body", pending.text)
+                },
+                prefer = "return=representation"
+            ).firstOrNull() ?: error("Message was not created")
+        } catch (_: Exception) {
+            outbox.markAttempt(pending.localId)
+            return null
+        }
+        outbox.remove(pending.localId)
+        val author = runCatching { currentAuthor() }.getOrElse {
+            LyndexAuthorDto(
+                id = pending.accountId,
+                username = api.currentUsername()
+            )
+        }
+        return LyndexMessageDto(
+            id = row.id,
+            body = row.body,
+            createdAt = row.createdAt,
+            sender = author
+        ).toMessage(pending.accountId)
+    }
+
+    private fun PendingMessage.toMessage(): Message = Message(
+        hidden = false,
+        id = localId,
+        isAuthor = true,
+        reportId = "",
+        seen = false,
+        text = text,
+        timeAgo = createdAt,
+        type = "text",
+        media = null,
+        senderId = accountId,
+        timestamp = createdAt,
+        deliveryState = MessageDeliveryState.PENDING
+    )
 
     private suspend fun currentAuthor(): LyndexAuthorDto {
         val profile = api.get<List<LyndexProfileDto>>(

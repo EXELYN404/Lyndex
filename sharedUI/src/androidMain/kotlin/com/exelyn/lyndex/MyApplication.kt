@@ -38,7 +38,10 @@ class MyApplication : Application(), Configuration.Provider {
         }
         val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         configureLogger(isDebug) //debug
-        DirectMessageNotificationWorkManager(this).ensurePeriodic()
+        DirectMessageNotificationWorkManager(this).run {
+            ensureBaseline()
+            ensurePeriodic()
+        }
         super.onCreate()
     }
 

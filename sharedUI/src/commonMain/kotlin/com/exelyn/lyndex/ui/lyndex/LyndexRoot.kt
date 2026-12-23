@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
@@ -174,6 +175,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
     )
 
     LaunchedEffect(Unit) {
+        appComponent.directMessagesBadgeRefresher.start()
         appComponent.directMessageIntentHandler.pendingChatOpen.collect { conversationId ->
             if (!conversationId.isNullOrBlank()) go(LxRoute.Chat(conversationId))
         }
@@ -339,13 +341,15 @@ private fun LxBottomBar(selected: LxRoute, unread: Int, onSelect: (LxRoute) -> U
                 }
                 if (tab.route == LxRoute.Inbox && unread > 0) {
                     Box(
-                        Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 7.dp)
-                            .size(15.dp).clip(RoundedCornerShape(999.dp)).background(p.accent),
+                        Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 6.dp)
+                            .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp)
+                            .clip(RoundedCornerShape(999.dp)).background(p.danger)
+                            .padding(horizontal = 4.dp, vertical = 1.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            if (unread > 99) "99" else unread.toString(),
-                            color = p.accentContrast,
+                            if (unread > 99) "99+" else unread.toString(),
+                            color = Color.White,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )

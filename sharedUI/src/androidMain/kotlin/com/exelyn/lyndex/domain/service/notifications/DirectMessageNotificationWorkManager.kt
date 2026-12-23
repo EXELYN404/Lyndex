@@ -13,6 +13,18 @@ import java.util.concurrent.TimeUnit
 
 class DirectMessageNotificationWorkManager(private val context: Context) {
 
+    fun ensureBaseline() {
+        val prefs = context.getSharedPreferences(
+            DirectMessageNotificationTask.PREFS,
+            Context.MODE_PRIVATE
+        )
+        if (!prefs.contains(DirectMessageNotificationTask.BASELINE_KEY)) {
+            prefs.edit()
+                .putLong(DirectMessageNotificationTask.BASELINE_KEY, System.currentTimeMillis())
+                .apply()
+        }
+    }
+
     fun ensurePeriodic() {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             PERIODIC_WORK,

@@ -7,6 +7,7 @@ import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
+import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.Notification
 import com.exelyn.lyndex.domain.model.NotificationType
 import com.exelyn.lyndex.domain.model.Post
@@ -115,6 +116,8 @@ data class LyndexMessageDto(
     val id: String,
     val body: String,
     @SerialName("created_at") val createdAt: String = "",
+    @SerialName("delivered_at") val deliveredAt: String? = null,
+    @SerialName("read_at") val readAt: String? = null,
     val sender: LyndexAuthorDto
 )
 
@@ -300,7 +303,12 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
     senderId = sender.id,
     senderName = sender.displayName ?: sender.username,
     senderAvatar = sender.avatarUrl,
-    timestamp = createdAt
+    timestamp = createdAt,
+    deliveryState = when {
+        readAt != null -> MessageDeliveryState.READ
+        deliveredAt != null -> MessageDeliveryState.DELIVERED
+        else -> MessageDeliveryState.SENT
+    }
 )
 
 fun LyndexMessageDto.toChat(conversation: LyndexConversationDto, currentUserId: String): Chat = Chat(
@@ -435,14 +443,26 @@ class LyndexApi(
     }
 
     suspend fun markConversationRead(conversationId: String, userId: String) {
-        patchUnit(
-            path = "/conversation_members",
-            body = buildJsonObject { put("last_read_at", Clock.System.now().toString()) },
-            params = mapOf(
-                "conversation_id" to "eq.$conversationId",
-                "user_id" to "eq.$userId"
+        try {
+            rpc(
+                "mark_conversation_read",
+                buildJsonObject { put("p_conversation", conversationId) }
             )
-        )
+        } catch (_: Exception) {
+            // Older deployments do not expose the RPC yet.
+            patchUnit(
+                path = "/conversation_members",
+                body = buildJsonObject { put("last_read_at", Clock.System.now().toString()) },
+                params = mapOf(
+                    "conversation_id" to "eq.$conversationId",
+                    "user_id" to "eq.$userId"
+                )
+            )
+        }
+    }
+
+    suspend fun markConversationDelivered() {
+        rpc("mark_conversation_delivered")
     }
 
     @PublishedApi

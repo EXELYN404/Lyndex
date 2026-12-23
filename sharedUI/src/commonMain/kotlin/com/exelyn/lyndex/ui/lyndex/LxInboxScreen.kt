@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,7 +73,7 @@ fun LxInboxScreen(
             ) {
                 item {
                     LxChip(
-                        "Inbox · ${conversations.count { it.unread }}",
+                        "Inbox · ${conversations.count { it.unreadCount > 0 }}",
                         active = true,
                     )
                 }
@@ -128,8 +130,23 @@ fun LxInboxScreen(
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                if (conversation.unread) {
-                    Box(Modifier.size(9.dp).clip(CircleShape).background(p.accent))
+                if (conversation.unreadCount > 0) {
+                    Box(
+                        Modifier.defaultMinSize(minWidth = 19.dp, minHeight = 19.dp)
+                            .clip(CircleShape)
+                            .background(p.danger)
+                            .padding(horizontal = 5.dp, vertical = 2.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (conversation.unreadCount > 99) "99+"
+                            else conversation.unreadCount.toString(),
+                            color = Color.White,
+                            fontSize = 9.sp,
+                            lineHeight = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
                 }
             }
         }

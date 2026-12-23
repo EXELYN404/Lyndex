@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Message
+import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.service.utils.Resource
 import kotlinx.coroutines.delay
@@ -48,6 +49,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.arrow_left
+import lyndex.app.generated.resources.check
+import lyndex.app.generated.resources.check_double
+import lyndex.app.generated.resources.clock
+import lyndex.app.generated.resources.error
 import lyndex.app.generated.resources.send
 
 @Composable
@@ -142,11 +147,16 @@ fun LxChatScreen(
                                 NewMessage(conversationId = conversationId, message = text)
                             ).collect { result ->
                                 when (result) {
-                                    is Resource.Success -> load()
+                                    is Resource.Success -> {
+                                        if (result.data.deliveryState == MessageDeliveryState.PENDING) {
+                                            toast("Pesan masuk antrean dan akan dikirim saat online.")
+                                        }
+                                    }
                                     is Resource.Error -> toast(result.message.orEmpty())
                                     is Resource.Loading -> Unit
                                 }
                             }
+                            load()
                             sending = false
                         }
                     },
@@ -188,12 +198,51 @@ private fun LxBubble(message: Message) {
                 fontSize = 13.5.sp,
                 lineHeight = 19.sp,
             )
-            Text(
-                relativeTime(message.timestamp).ifBlank { message.timeAgo },
-                color = if (mine) p.accentContrast.copy(alpha = 0.55f) else p.muted,
-                fontSize = 10.sp,
+            Row(
                 modifier = Modifier.padding(top = 4.dp),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    relativeTime(message.timestamp).ifBlank { message.timeAgo },
+                    color = if (mine) p.accentContrast.copy(alpha = 0.55f) else p.muted,
+                    fontSize = 10.sp,
+                )
+                if (mine) {
+                    Spacer(Modifier.size(3.dp))
+                    LxMessageStatus(message.deliveryState, p.accentContrast, p.danger)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun LxMessageStatus(
+    state: MessageDeliveryState,
+    onBubble: Color,
+    danger: Color,
+) {
+    val icon = when (state) {
+        MessageDeliveryState.PENDING -> Res.drawable.clock
+        MessageDeliveryState.SENT -> Res.drawable.check
+        MessageDeliveryState.DELIVERED, MessageDeliveryState.READ -> Res.drawable.check_double
+        MessageDeliveryState.FAILED -> Res.drawable.error
+    }
+    val tint = when (state) {
+        MessageDeliveryState.READ -> onBubble
+        MessageDeliveryState.FAILED -> danger
+        else -> onBubble.copy(alpha = 0.55f)
+    }
+    Icon(
+        vectorResource(icon),
+        contentDescription = when (state) {
+            MessageDeliveryState.PENDING -> "Queued"
+            MessageDeliveryState.SENT -> "Sent"
+            MessageDeliveryState.DELIVERED -> "Delivered"
+            MessageDeliveryState.READ -> "Read"
+            MessageDeliveryState.FAILED -> "Failed"
+        },
+        tint = tint,
+        modifier = Modifier.size(12.dp),
+    )
 }

@@ -523,6 +523,7 @@ a { color: var(--text); text-decoration: none; }
 .conv .time { margin-left: auto; font-size: 10.5px; color: var(--faint); }
 .conv .preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12); flex: 0 0 auto; }
+.unread-badge { min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 9px; line-height: 1; font-weight: 800; display: inline-grid; place-items: center; flex: 0 0 auto; box-shadow: 0 2px 8px rgba(255, 59, 48, 0.28); }
 [data-theme="light"] .unread-dot { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1); }
 .avatar-stack { display: flex; }
 .avatar-stack .avatar { margin-left: -10px; box-shadow: 0 0 0 2px var(--bg), inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
@@ -537,6 +538,10 @@ a { color: var(--text); text-decoration: none; }
 .bubble.them { align-self: flex-start; background: var(--fill); border-bottom-left-radius: 6px; }
 .bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-contrast); border-bottom-right-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
 .bubble .stamp { display: block; font-size: 10px; opacity: 0.6; margin-top: 4px; }
+.receipt { display: inline-flex; align-items: center; margin-left: 4px; vertical-align: -2px; opacity: 0.55; }
+.receipt svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.receipt.read { opacity: 1; }
+.receipt.failed { opacity: 1; color: #ff453a; }
 .chat-day { align-self: center; margin-top: auto; font-size: 10px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 2px 0 6px; }
 .chat-receipt { align-self: flex-end; font-size: 10px; color: var(--faint); padding-right: 4px; margin-top: -4px; }
 .chat-compose { display: flex; align-items: center; gap: 9px; padding: 10px 14px 16px; border-top: 1px solid var(--stroke); background: var(--bg); position: sticky; bottom: 0; z-index: 12; }

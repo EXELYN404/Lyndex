@@ -19,5 +19,14 @@ data class Message(
     /** Whether the current user likes this message. */
     val liked: Boolean = false,
     /** Only filled if the server sends the likers along with the message. */
-    val likedByIds: List<String> = emptyList()
+    val likedByIds: List<String> = emptyList(),
+    val deliveryState: MessageDeliveryState = MessageDeliveryState.SENT
 )
+
+enum class MessageDeliveryState {
+    PENDING,
+    SENT,
+    DELIVERED,
+    READ,
+    FAILED
+}

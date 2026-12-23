@@ -6,6 +6,7 @@ import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
+import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
 import com.exelyn.lyndex.domain.service.lyndex.LyndexDirectMessagesService
@@ -103,13 +104,15 @@ class DirectMessagesServiceDelegate(
 
     override fun sendMessage(newMessage: NewMessage): Flow<Resource<Message>> = flow {
         var success = false
+        var queued = false
         current.sendMessage(newMessage).collect { res ->
             if (res is Resource.Success) {
                 success = true
+                queued = res.data.deliveryState == MessageDeliveryState.PENDING
             }
             emit(res)
         }
-        if (success) {
+        if (success && !queued) {
             readTracker.markAccepted(newMessage.conversationId)
         }
     }

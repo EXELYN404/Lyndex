@@ -33,6 +33,9 @@ const ICONS = {
   type: '<path d="M4 6h16M9 6v14M15 6v14"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
   check: '<path d="m5 12 5 5L20 7"/>',
+  checkDouble: '<path d="M2 12.5 5.9 16.4 14.2 7"/><path d="M9 12.5 12.8 16.4 21 7"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
+  error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16.5v.1"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
 };
 
@@ -121,22 +124,22 @@ const TAGS = ["film", "landscape", "portrait", "analog", "cyanotype", "street", 
 const PROFILES = [ACCOUNTS.nova, ACCOUNTS.mira, ACCOUNTS.june, ACCOUNTS.kai, ACCOUNTS.theo].map((a) => C.accountFromJson(a));
 
 const RAW_CONVERSATIONS = [
-  { id: "c1", unread: true, folder: "primary", updated_at: ago(12), accounts: [ACCOUNTS.nova], last_status: { content: "<p>The prints arrived! Sending yours tomorrow.</p>", created_at: ago(12) } },
-  { id: "c2", unread: false, folder: "primary", updated_at: ago(140), accounts: [ACCOUNTS.kai], last_status: { content: "<p>Let's meet at the darkroom around six.</p>", created_at: ago(140) } },
-  { id: "c3", unread: true, folder: "requests", updated_at: ago(60), accounts: [ACCOUNTS.mira], last_status: { content: "<p>Hi! Loved your ridge series — can we feature it?</p>", created_at: ago(60) } },
-  { id: "c4", unread: false, folder: "hidden", updated_at: ago(600), accounts: [ACCOUNTS.theo], last_status: { content: "<p>Thanks for the lens recommendation.</p>", created_at: ago(600) } },
-  { id: "c5", unread: false, folder: "primary", updated_at: ago(320), accounts: [ACCOUNTS.june], last_status: { content: "<p>The cyanotype workshop has two spots left.</p>", created_at: ago(320) } },
+  { id: "c1", unread: true, unread_count: 2, folder: "primary", updated_at: ago(12), accounts: [ACCOUNTS.nova], last_status: { content: "<p>The prints arrived! Sending yours tomorrow.</p>", created_at: ago(12) } },
+  { id: "c2", unread: false, unread_count: 0, folder: "primary", updated_at: ago(140), accounts: [ACCOUNTS.kai], last_status: { content: "<p>Let's meet at the darkroom around six.</p>", created_at: ago(140) } },
+  { id: "c3", unread: true, unread_count: 1, folder: "requests", updated_at: ago(60), accounts: [ACCOUNTS.mira], last_status: { content: "<p>Hi! Loved your ridge series — can we feature it?</p>", created_at: ago(60) } },
+  { id: "c4", unread: false, unread_count: 0, folder: "hidden", updated_at: ago(600), accounts: [ACCOUNTS.theo], last_status: { content: "<p>Thanks for the lens recommendation.</p>", created_at: ago(600) } },
+  { id: "c5", unread: false, unread_count: 0, folder: "primary", updated_at: ago(320), accounts: [ACCOUNTS.june], last_status: { content: "<p>The cyanotype workshop has two spots left.</p>", created_at: ago(320) } },
 ];
 
 const RAW_MESSAGES = {
   c1: [
     { id: "c1m1", content: "Hey Aria! The zine trade finally worked out.", created_at: ago(80), account: { id: "a1" }, sensitive: false },
-    { id: "c1m2", content: "That's great news. Did the corners survive shipping?", created_at: ago(70), account: { id: "me" }, sensitive: false },
+    { id: "c1m2", content: "That's great news. Did the corners survive shipping?", created_at: ago(70), account: { id: "me" }, sensitive: false, receipt: "delivered" },
     { id: "c1m3", content: "Barely — one bent corner, still readable. The prints arrived! Sending yours tomorrow.", created_at: ago(12), account: { id: "a1" }, sensitive: false },
-    { id: "c1m4", content: "Perfect — I'll keep an eye out for it.", created_at: ago(4), account: { id: "me" }, sensitive: false },
+    { id: "c1m4", content: "Perfect — I'll keep an eye out for it.", created_at: ago(4), account: { id: "me" }, sensitive: false, receipt: "read" },
   ],
   c2: [
-    { id: "c2m1", content: "Darkroom session this week?", created_at: ago(160), account: { id: "me" }, sensitive: false },
+    { id: "c2m1", content: "Darkroom session this week?", created_at: ago(160), account: { id: "me" }, sensitive: false, receipt: "sent" },
     { id: "c2m2", content: "Let's meet at the darkroom around six.", created_at: ago(140), account: { id: "a2" }, sensitive: false },
   ],
   c3: [
@@ -162,8 +165,8 @@ const state = {
   bookmarked: new Set(),
   following: new Set(["mira"]),
   posts: C.timelinePageFromJson(RAW_POSTS).posts,
-  conversations: C.sortConversations(RAW_CONVERSATIONS.map((c) => C.conversationFromJson(c))),
-  messages: Object.fromEntries(Object.entries(RAW_MESSAGES).map(([k, v]) => [k, v.map((m) => C.messageFromJson(m))])),
+  conversations: C.sortConversations(RAW_CONVERSATIONS.map((c) => ({ ...C.conversationFromJson(c), unreadCount: c.unread_count ?? (c.unread ? 1 : 0) }))),
+  messages: Object.fromEntries(Object.entries(RAW_MESSAGES).map(([k, v]) => [k, v.map((m) => ({ ...C.messageFromJson(m), receipt: m.receipt }))])),
   activeConv: null,
   folder: "primary",
   mediaIndex: 0,
@@ -459,8 +462,14 @@ function conversationRow(conv) {
   return `<button class="conv" data-action="conv:${conv.id}">
     ${avatarStack(conv.accounts, 46)}
     <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc((conv.accounts || []).map((a) => `@${a.username}`).join(", "))} · ${esc(C.messagePreview(conv))}</div></div>
-    ${conv.unread ? `<span class="unread-dot"></span>` : ""}
+    ${conv.unreadCount > 0 ? `<span class="unread-badge">${conv.unreadCount > 99 ? "99+" : conv.unreadCount}</span>` : ""}
   </button>`;
+}
+
+function receiptEl(receipt) {
+  const kind = receipt || "sent";
+  const ico = kind === "pending" ? "clock" : kind === "failed" ? "error" : kind === "delivered" ? "checkDouble" : kind === "read" ? "checkDouble" : "check";
+  return `<span class="receipt ${kind}" title="${kind}">${icon(ico)}</span>`;
 }
 
 function chatScreen() {
@@ -468,7 +477,7 @@ function chatScreen() {
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
   return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
-    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}</span></div>`).join("")}${messages.length && messages[messages.length - 1].accountId === "me" ? `<div class="chat-receipt">Delivered</div>` : ""}</div>
+    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${timeAgo(m.createdAt)}${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
     <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
 
@@ -488,11 +497,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.2", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.3", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.2 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.3 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -510,7 +519,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.2</div>
+      <div class="ver">Version 0.1.3</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
@@ -619,9 +628,17 @@ function sendMessage() {
   const input = document.getElementById("chat-input");
   const value = (input?.value || "").trim();
   if (!value || !state.activeConv) return;
-  const message = C.messageFromJson({ id: `m${Date.now()}`, content: value, created_at: new Date().toISOString(), account: { id: "me" } });
+  const message = { ...C.messageFromJson({ id: `m${Date.now()}`, content: value, created_at: new Date().toISOString(), account: { id: "me" } }), receipt: "sent" };
   state.messages[state.activeConv] = [...(state.messages[state.activeConv] || []), message];
-  state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? C.mergeMessage(c, message) : c)));
+  state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? { ...C.mergeMessage(c, message), unreadCount: 0 } : c)));
+  render();
+  screenEl.scrollTop = screenEl.scrollHeight;
+  setTimeout(() => setReceipt(message.id, "delivered"), 900);
+  setTimeout(() => setReceipt(message.id, "read"), 2200);
+}
+
+function setReceipt(messageId, receipt) {
+  state.messages[state.activeConv] = (state.messages[state.activeConv] || []).map((m) => (m.id === messageId ? { ...m, receipt } : m));
   render();
   screenEl.scrollTop = screenEl.scrollHeight;
 }
@@ -744,7 +761,7 @@ document.addEventListener("click", (event) => {
       break;
     case "conv": {
       state.activeConv = arg;
-      state.conversations = state.conversations.map((c) => (c.id === arg ? { ...c, unread: false } : c));
+      state.conversations = state.conversations.map((c) => (c.id === arg ? { ...c, unread: false, unreadCount: 0 } : c));
       state.screen = "chat";
       state.back = "messages";
       render();

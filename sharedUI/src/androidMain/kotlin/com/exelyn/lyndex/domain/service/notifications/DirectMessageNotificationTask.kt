@@ -31,17 +31,17 @@ class DirectMessageNotificationTask(
 
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val notifier = Notifier(applicationContext)
-        val baselineKey = "baseline_${session.accountId}"
-        // The first check for an account only records existing unread activity, so upgrading
-        // does not replay every old unread conversation as a notification.
-        val hasBaseline = prefs.contains(baselineKey)
-        if (!hasBaseline) prefs.edit().putLong(baselineKey, System.currentTimeMillis()).apply()
+        // The app records this at launch. Anything older belongs to the previous install or
+        // previous app session and must not be replayed as a new-message notification.
+        val baseline = prefs.getLong(BASELINE_KEY, 0L)
+            .takeIf { it > 0L }
+            ?: System.currentTimeMillis().also { prefs.edit().putLong(BASELINE_KEY, it).apply() }
 
         result.data.data.forEach { conversation ->
             val key = seenKey(session.accountId, conversation.id)
-            val seenAt = prefs.getLong(key, 0L)
+            val seenAt = maxOf(prefs.getLong(key, 0L), baseline)
             val latest = timeKey(conversation.lastActivityAt)
-            if (hasBaseline && conversation.unreadCount > 0 && latest > seenAt) {
+            if (conversation.unreadCount > 0 && latest > seenAt) {
                 notifier.showDirectMessage(
                     title = conversationTitle(conversation),
                     body = conversation.lastMessageText?.takeIf { it.isNotBlank() }
@@ -51,7 +51,7 @@ class DirectMessageNotificationTask(
                     accountId = session.accountId
                 )
             }
-            if (latest > 0L) prefs.edit().putLong(key, latest).apply()
+            if (latest > seenAt) prefs.edit().putLong(key, latest).apply()
         }
         return Result.success()
     }
@@ -71,7 +71,8 @@ class DirectMessageNotificationTask(
             ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
             ?: 0L
 
-    private companion object {
+    internal companion object {
         const val PREFS = "lyndex_dm_notifications"
+        const val BASELINE_KEY = "baseline_install"
     }
 }
