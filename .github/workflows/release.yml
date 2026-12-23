@@ -32,7 +32,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: ""
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Make wrapper executable
         run: chmod +x gradlew
       - name: Verify signing secrets
