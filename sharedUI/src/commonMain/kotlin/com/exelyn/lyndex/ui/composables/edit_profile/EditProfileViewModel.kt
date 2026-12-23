@@ -22,8 +22,10 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding<ViewModel>())
@@ -61,8 +63,9 @@ class EditProfileViewModel(
 
         val isDisplayNameUnchanged = displayName.text == (account.displayname ?: "")
         val isNoteUnchanged = note.text == (account.note)
-        val isWebsiteUnchanged = ("https://${website.text}" == (account.website)) ||
-                (account.website.isEmpty() && website.text.isEmpty())
+        val editedSite = website.text.trim().removePrefix("https://").removePrefix("http://").trim()
+        val currentSite = account.website.orEmpty().trim().removePrefix("https://").removePrefix("http://").trim()
+        val isWebsiteUnchanged = editedSite == currentSite
         val areImagesUnchanged = avatarState.newImage == null && headerState.newImage == null
         val areSettingsUnchanged = privateProfile == account.locked &&
                 manuallyAcceptNewFollowers == account.manuallyApprovesFollowers &&
@@ -167,44 +170,66 @@ class EditProfileViewModel(
     }
 
     fun save() {
-        if (accountState.account == null) {
+        val account = accountState.account ?: run {
             accountState = EditProfileState(error = "No user found")
             return
         }
-        if (avatarState.newImage != null) {
-            updateAvatar(avatarState.newImage!!)
-        }
-        if (headerState.newImage != null) {
-            updateHeader(headerState.newImage!!)
-        }
-        val updateUserRequest = UpdateUserRequest(
-            displayName = displayName.text,
-            note = note.text,
-            website = "https://${website.text}",
-            locked = privateProfile,
-            manuallyAcceptNewFollowers = manuallyAcceptNewFollowers,
-            includeProfilePageInSearchEngines = includeProfileInSearchEngine,
-            includePublicPostsInSearchEngines = includePublicPostsInSearchEngine,
-            fields = fields
-        )
-
-        accountService.updateAccount(
-            username = accountState.account!!.username, updateUserRequest = updateUserRequest
-        ).onEach { result ->
-            accountState = when (result) {
-                is Resource.Success -> {
-                    accountState.copy(account = result.data, isLoading = false)
+        viewModelScope.launch {
+            accountState = EditProfileState(isLoading = true, account = account)
+            try {
+                avatarState.newImage?.let { image ->
+                    avatarState = avatarState.copy(isLoading = true, error = "")
+                    when (val result = accountService.updateAvatar(account.username, image).last()) {
+                        is Resource.Error -> {
+                            avatarState = avatarState.copy(isLoading = false, error = result.message)
+                            accountState = EditProfileState(error = result.message, account = account)
+                            return@launch
+                        }
+                        is Resource.Success -> avatarState = avatarState.copy(
+                            isLoading = false, newImage = null, newUploadedImage = image
+                        )
+                        is Resource.Loading -> Unit
+                    }
                 }
-
-                is Resource.Error -> {
-                    accountState.copy(error = result.message, isLoading = false)
+                headerState.newImage?.let { image ->
+                    headerState = headerState.copy(isLoading = true, error = "")
+                    when (val result = accountService.updateHeader(account.username, image).last()) {
+                        is Resource.Error -> {
+                            headerState = headerState.copy(isLoading = false, error = result.message)
+                            accountState = EditProfileState(error = result.message, account = account)
+                            return@launch
+                        }
+                        is Resource.Success -> headerState = headerState.copy(
+                            isLoading = false, newImage = null, newUploadedImage = image
+                        )
+                        is Resource.Loading -> Unit
+                    }
                 }
-
-                is Resource.Loading -> {
-                    accountState.copy(isLoading = true)
+                val site = website.text.trim()
+                    .removePrefix("https://").removePrefix("http://").trim()
+                    .ifBlank { null }
+                val updateUserRequest = UpdateUserRequest(
+                    displayName = displayName.text,
+                    note = note.text,
+                    website = site?.let { "https://$it" },
+                    locked = privateProfile,
+                    manuallyAcceptNewFollowers = manuallyAcceptNewFollowers,
+                    includeProfilePageInSearchEngines = includeProfileInSearchEngine,
+                    includePublicPostsInSearchEngines = includePublicPostsInSearchEngine,
+                    fields = fields
+                )
+                when (val result = accountService.updateAccount(account.username, updateUserRequest).last()) {
+                    is Resource.Success -> accountState = EditProfileState(account = result.data)
+                    is Resource.Error -> accountState = EditProfileState(error = result.message, account = account)
+                    is Resource.Loading -> Unit
                 }
+            } catch (error: Throwable) {
+                accountState = EditProfileState(
+                    error = error.message?.takeIf { it.isNotBlank() } ?: "Profile update failed",
+                    account = account,
+                )
             }
-        }.launchIn(viewModelScope)
+        }
     }
 
     fun updateNote(newNote: TextFieldValue) {

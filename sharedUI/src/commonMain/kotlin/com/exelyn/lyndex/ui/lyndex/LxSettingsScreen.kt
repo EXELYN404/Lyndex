@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.AppThemeMode
 import com.exelyn.lyndex.domain.model.credentialsToAccount
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.chevron_right
@@ -59,11 +61,17 @@ fun LxSettingsScreen(
     val prefs = appComponent.preferences
     val isDark = LocalLxIsDark.current
     val uriHandler = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    var available by remember { mutableStateOf<List<Pair<String, Account>>>(emptyList()) }
     var me by remember {
         mutableStateOf<Account?>(appComponent.authService.getCurrentSession()?.let { credentialsToAccount(it) })
     }
 
     LaunchedEffect(Unit) {
+        val storage = appComponent.authService.getAvailableSessions()
+        available = storage.sessions
+            .filterKeys { it != storage.activeKey }
+            .map { (key, credentials) -> key to credentialsToAccount(credentials) }
         appComponent.accountService.getOwnAccount().collect {
             if (it is Resource.Success) me = it.data
         }
@@ -123,10 +131,27 @@ fun LxSettingsScreen(
                 }
             }
         }
+        if (available.isNotEmpty()) {
+            item { LxGroupTitle("Switch account") }
+            item {
+                LxGroup(Modifier.padding(horizontal = 16.dp)) {
+                    available.forEachIndexed { index, (key, account) ->
+                        if (index > 0) LxDivider()
+                        LxNavRow(
+                            Res.drawable.user_group,
+                            account.displayname ?: account.username,
+                            "@${account.username}",
+                        ) {
+                            scope.launch { appComponent.authService.openSessionIfExist(key) }
+                        }
+                    }
+                }
+            }
+        }
         item { LxGroupTitle("About") }
         item {
             LxGroup(Modifier.padding(horizontal = 16.dp)) {
-                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.3", onOpenAbout)
+                LxNavRow(Res.drawable.code, "About Lyndex", "0.1.4", onOpenAbout)
                 LxDivider()
                 LxNavRow(Res.drawable.globe, "Source code", "GitHub") {
                     uriHandler.openUri("https://github.com/EXELYN404/Lyndex")
@@ -145,7 +170,7 @@ fun LxSettingsScreen(
                 LxButton("Log out", primary = false, onClick = onLogout)
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Lyndex 0.1.3 · Exelyn Research · GPLv3\nNo ads, no tracking.",
+                    "Lyndex 0.1.4 · Exelyn Research · GPLv3\nNo ads, no tracking.",
                     color = p.faint,
                     fontSize = 10.5.sp,
                     lineHeight = 16.sp,

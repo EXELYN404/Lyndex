@@ -6,7 +6,8 @@ data class Notification(
     val type: NotificationType,
     val post: Post?,
     val createdAt: String,
-    val conversationId: String? = null
+    val conversationId: String? = null,
+    val isRead: Boolean = false
 ): Identifiable
 
 enum class NotificationType {

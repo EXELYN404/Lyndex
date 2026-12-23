@@ -42,6 +42,7 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import lyndex.app.generated.resources.Res
@@ -64,26 +65,34 @@ fun LxExploreScreen(
     var followingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var followBusyIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    LaunchedEffect(Unit) {
-        appComponent.exploreService.getTrendingHashtags(TrendingRange.DAILY).collect {
-            if (it is Resource.Success) tags = it.data.data
-        }
-        appComponent.exploreService.getTrendingAccounts(TrendingRange.DAILY).collect {
-            if (it is Resource.Success) accounts = it.data.data
-        }
-        appComponent.exploreService.getTrendingPosts(TrendingRange.DAILY).collect {
-            if (it is Resource.Success) posts = it.data.data
-            loading = false
-        }
-    }
-
     LaunchedEffect(query) {
-        if (query.isBlank()) return@LaunchedEffect
-        appComponent.exploreService.search(query, limit = 20, includePosts = true).collect { result ->
-            if (result is Resource.Success) {
-                tags = result.data.tags
-                accounts = result.data.accounts
-                posts = result.data.posts
+        val term = query.trim()
+        if (term.isBlank()) {
+            loading = true
+            appComponent.exploreService.getTrendingHashtags(TrendingRange.DAILY).collect {
+                if (it is Resource.Success) tags = it.data.data
+            }
+            appComponent.exploreService.getTrendingAccounts(TrendingRange.DAILY).collect {
+                if (it is Resource.Success) accounts = it.data.data
+            }
+            appComponent.exploreService.getTrendingPosts(TrendingRange.DAILY).collect {
+                if (it is Resource.Success) posts = it.data.data
+                if (it is Resource.Error) toast(it.message.orEmpty())
+                loading = false
+            }
+            return@LaunchedEffect
+        }
+        delay(280)
+        loading = true
+        appComponent.exploreService.search(term, limit = 20, includePosts = true).collect { result ->
+            when (result) {
+                is Resource.Success -> {
+                    tags = result.data.tags
+                    accounts = result.data.accounts
+                    posts = result.data.posts
+                }
+                is Resource.Error -> toast(result.message.orEmpty())
+                is Resource.Loading -> Unit
             }
             loading = false
         }
@@ -130,7 +139,7 @@ fun LxExploreScreen(
         }
         item { LxSectionTitle("Editors' choice") }
         item {
-            val media = posts.flatMap { it.mediaAttachments }.take(6)
+            val media = posts.filterNot { it.sensitive }.flatMap { it.mediaAttachments }.take(6)
             if (media.isEmpty()) {
                 Text("No curated photos yet.", color = p.faint, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
             } else {
@@ -201,6 +210,16 @@ fun LxExploreScreen(
                             }
                             when (val result = flow.last()) {
                                 is Resource.Success -> {
+                                    val wasFollowing = followingIds.contains(account.id)
+                                    if (result.data.following != wasFollowing) {
+                                        accounts = accounts.map {
+                                            if (it.id == account.id) it.copy(
+                                                followersCount = (it.followersCount +
+                                                    if (result.data.following) 1 else -1)
+                                                    .coerceAtLeast(0)
+                                            ) else it
+                                        }
+                                    }
                                     followingIds = if (result.data.following) {
                                         followingIds + account.id
                                     } else {

@@ -76,6 +76,16 @@ fun LxAuthScreen(appComponent: AppComponent) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (registering) {
                 LxField(Res.drawable.user_group, "Username", username, { username = it })
+                if (username.isNotBlank() && !username.trim().removePrefix("@")
+                        .lowercase().matches(Regex("^[a-z0-9_.]{3,30}$"))
+                ) {
+                    Text(
+                        "Use 3-30 letters, numbers, dots, or underscores.",
+                        color = p.danger,
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
                 LxField(Res.drawable.user_group, "Display name", displayName, { displayName = it })
             }
             LxField(
@@ -97,7 +107,8 @@ fun LxAuthScreen(appComponent: AppComponent) {
                 text = if (loading) "Please wait…" else if (registering) "Create account" else "Log in",
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !loading && email.isNotBlank() && password.isNotBlank() &&
-                    (!registering || username.isNotBlank()),
+                    (!registering || username.trim().removePrefix("@").lowercase()
+                        .matches(Regex("^[a-z0-9_.]{3,30}$"))),
                 onClick = {
                     if (loading) return@LxButton
                     loading = true
@@ -108,8 +119,10 @@ fun LxAuthScreen(appComponent: AppComponent) {
                                 appComponent.authService.register(
                                     email = email.trim(),
                                     password = password,
-                                    username = username.trim(),
-                                    displayName = displayName.trim().ifBlank { username.trim() },
+                                    username = username.trim().removePrefix("@").lowercase(),
+                                    displayName = displayName.trim().ifBlank {
+                                        username.trim().removePrefix("@")
+                                    },
                                 )
                             } else {
                                 appComponent.authService.login(email.trim(), password)

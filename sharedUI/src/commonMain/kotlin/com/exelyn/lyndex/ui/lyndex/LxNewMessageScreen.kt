@@ -30,6 +30,7 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.service.utils.Resource
 import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.search
@@ -54,6 +55,7 @@ fun LxNewMessageScreen(
             accounts = emptyList()
             return@LaunchedEffect
         }
+        delay(280)
         appComponent.exploreService.search(term, limit = 20, includePosts = false).collect { result ->
             if (result is Resource.Success) accounts = result.data.accounts.filter { it.id != myId }
         }

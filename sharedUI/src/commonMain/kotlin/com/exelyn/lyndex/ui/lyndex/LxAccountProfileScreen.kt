@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
+import lyndex.app.generated.resources.mail
 import lyndex.app.generated.resources.share
 
 @Composable
@@ -52,6 +53,7 @@ fun LxAccountProfileScreen(
     username: String,
     onBack: () -> Unit,
     onOpenPost: (String) -> Unit,
+    onOpenChat: (String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
@@ -60,6 +62,7 @@ fun LxAccountProfileScreen(
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var following by remember { mutableStateOf(false) }
     var followBusy by remember { mutableStateOf(false) }
+    var messageBusy by remember { mutableStateOf(false) }
     val myId = appComponent.authService.getCurrentSession()?.accountId
 
     LaunchedEffect(accountId, username) {
@@ -133,11 +136,25 @@ fun LxAccountProfileScreen(
                         Modifier.padding(top = 6.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
-                        LxProfileStat(posts.size.toString(), "posts")
+                        LxProfileStat((current.postsCount.takeIf { it > 0 } ?: posts.size).toString(), "posts")
                         LxProfileStat(current.followersCount.toString(), "followers")
                         LxProfileStat(current.followingCount.toString(), "following")
                     }
                     if (current.id != myId) {
+                        LxIconButton(Res.drawable.mail, "Message", onClick = {
+                            if (!messageBusy) {
+                                messageBusy = true
+                                scope.launch {
+                                    when (val result = appComponent.directMessagesService
+                                        .startConversation(listOf(current.id)).last()) {
+                                        is Resource.Success -> onOpenChat(result.data.id)
+                                        is Resource.Error -> toast(result.message.orEmpty())
+                                        is Resource.Loading -> Unit
+                                    }
+                                    messageBusy = false
+                                }
+                            }
+                        })
                         LxButton(
                             if (following) "Following" else "Follow",
                             primary = !following,
@@ -152,7 +169,16 @@ fun LxAccountProfileScreen(
                                             appComponent.accountService.followAccount(current.id, current.username)
                                         }
                                         when (val result = flow.last()) {
-                                            is Resource.Success -> following = result.data.following
+                                            is Resource.Success -> {
+                                                if (result.data.following != following) {
+                                                    account = account?.copy(
+                                                        followersCount = (current.followersCount +
+                                                            if (result.data.following) 1 else -1)
+                                                            .coerceAtLeast(0)
+                                                    )
+                                                }
+                                                following = result.data.following
+                                            }
                                             is Resource.Error -> toast(result.message.orEmpty())
                                             is Resource.Loading -> Unit
                                         }
@@ -174,21 +200,11 @@ fun LxAccountProfileScreen(
                     posts.chunked(3).forEach { rowPosts ->
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             rowPosts.forEach { post ->
-                                val media = post.mediaAttachments.firstOrNull()
-                                Box(
-                                    Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(7.dp))
-                                        .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF8E8E93))))
-                                        .clickable { onOpenPost(post.id) },
-                                ) {
-                                    if (media != null) {
-                                        AsyncImage(
-                                            model = media.previewUrl ?: media.url,
-                                            contentDescription = media.description,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
-                                    }
-                                }
+                                LxPostTile(
+                                    post = post,
+                                    onClick = { onOpenPost(post.id) },
+                                    modifier = Modifier.weight(1f).aspectRatio(1f),
+                                )
                             }
                             repeat(3 - rowPosts.size) { Spacer(Modifier.weight(1f)) }
                         }

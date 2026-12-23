@@ -18,11 +18,13 @@ import com.exelyn.lyndex.domain.model.Search
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.general.ExploreService
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.lyn.LynCodec
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
@@ -64,16 +66,17 @@ class LyndexExploreService(
         val posts = if (searchText.isBlank()) emptyList() else api.get<List<LyndexPostDto>>(
             "/posts",
             mapOf(
-                "select" to "id,caption,visibility,like_count,comment_count,created_at,author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url),media:post_media(id,url,alt_text,width,height,position)",
-                "caption" to "ilike.*${searchText.trim().replace(",", " ")}*",
+                "select" to "id,caption,visibility,like_count,comment_count,sensitive,comments_disabled,created_at,author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url),media:post_media(id,url,alt_text,width,height,position)",
+                "caption" to "ilike.*${searchText.trim().replace("*", "").replace("%", "")}*",
+                "visibility" to "eq.public",
                 "order" to "created_at.desc",
                 "limit" to limit.toString()
             )
-        ).map { it.toPost() }
+        ).map { it.toPost() }.let { api.enrichPosts(it) }
         Search(
             accounts = profiles.map { it.toAccount() },
             posts = posts,
-            tags = emptyList()
+            tags = tagsFromPosts(posts)
         )
     }
 
@@ -88,7 +91,34 @@ class LyndexExploreService(
 
     override fun getTrendingHashtags(
         range: TrendingRange, maxId: String?
-    ): Flow<Resource<PaginatedResponse<Tag>>> = flowOfSuccess(PaginatedResponse(emptyList()))
+    ): Flow<Resource<PaginatedResponse<Tag>>> = flowResult {
+        val rows = api.get<List<LyndexCaptionRow>>(
+            "/posts",
+            mapOf(
+                "select" to "caption",
+                "visibility" to "eq.public",
+                "order" to "created_at.desc",
+                "limit" to "200"
+            )
+        )
+        val tags = rows.flatMap { LynCodec.extractHashtags(it.caption) }
+            .groupingBy { it.lowercase() }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(20)
+            .map { (name, count) ->
+                Tag(
+                    id = "tag:$name",
+                    name = name,
+                    url = "",
+                    following = false,
+                    postsCount = count,
+                    hashtag = name
+                )
+            }
+        PaginatedResponse(tags)
+    }
 
     override fun getFollowedHashtags(): Flow<Resource<List<Tag>>> = flowOfSuccess(emptyList())
 
@@ -136,7 +166,7 @@ class LyndexExploreService(
     private fun explorePosts(): Flow<Resource<PaginatedResponse<Post>>> = flowResult {
         val element = api.rpc("get_explore", buildJsonObject { put("p_limit", 30) })
         val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
-        PaginatedResponse(posts.map { it.toPost() })
+        PaginatedResponse(api.enrichPosts(posts.map { it.toPost() }))
     }
 
     private fun <T> flowResult(block: suspend () -> T): Flow<Resource<T>> = flow {
@@ -155,4 +185,25 @@ class LyndexExploreService(
     private fun <T> flowOfError(message: String): Flow<Resource<T>> = flow {
         emit(Resource.Error(message))
     }
+
+    private fun tagsFromPosts(posts: List<Post>): List<Tag> =
+        posts.flatMap { post -> LynCodec.extractHashtags(post.content) }
+            .groupingBy { it.lowercase() }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(12)
+            .map { (name, count) ->
+                Tag(
+                    id = "tag:$name",
+                    name = name,
+                    url = "",
+                    following = false,
+                    postsCount = count,
+                    hashtag = name
+                )
+            }
+
+    @Serializable
+    private data class LyndexCaptionRow(val caption: String = "")
 }

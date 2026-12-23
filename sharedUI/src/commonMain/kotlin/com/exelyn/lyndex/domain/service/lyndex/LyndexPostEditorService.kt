@@ -73,6 +73,8 @@ class LyndexPostEditorService(
                 put("author_id", api.currentUserId())
                 put("caption", createPostDto.note)
                 put("visibility", createPostDto.visibility.toLyndex())
+                put("sensitive", createPostDto.sensitive)
+                put("comments_disabled", createPostDto.commentsDisabled)
             },
             prefer = "return=representation"
         )
@@ -85,7 +87,7 @@ class LyndexPostEditorService(
                     put("post_id", postId)
                     put("url", mediaId.toMediaUrl())
                     put("position", index)
-                    put("alt_text", "")
+                    put("alt_text", createPostDto.mediaAltTexts.getOrElse(index) { "" }.take(1500))
                 },
                 prefer = "return=representation"
             )
@@ -104,6 +106,8 @@ class LyndexPostEditorService(
             body = buildJsonObject {
                 put("caption", updatePostDto.note)
                 put("visibility", updatePostDto.visibility.toLyndex())
+                put("sensitive", updatePostDto.sensitive)
+                put("comments_disabled", updatePostDto.commentsDisabled)
             },
             params = mapOf("id" to "eq.$postId", "author_id" to "eq.${api.currentUserId()}")
         )
@@ -147,3 +151,4 @@ class LyndexPostEditorService(
     @Serializable
     private data class LyndexCreatedPost(val id: String)
 }
+

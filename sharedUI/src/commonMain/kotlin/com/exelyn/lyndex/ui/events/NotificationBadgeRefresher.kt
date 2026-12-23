@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -41,6 +42,12 @@ class NotificationBadgeRefresher(
                                     refreshInternal()
                                 }
                             }
+                            launch {
+                                while (true) {
+                                    refreshInternal()
+                                    delay(30_000)
+                                }
+                            }
                         }
                     } else {
                         badgeState.clear()
@@ -53,6 +60,15 @@ class NotificationBadgeRefresher(
         if (session.credentials.value == null) return
         scope.launch {
             refreshInternal()
+        }
+    }
+
+    /** Persists the read flag outside the screen lifecycle, so navigating away cannot cancel it. */
+    fun markRead(notificationId: String) {
+        scope.launch {
+            notificationService.markNotifications(notificationId).collect { resource ->
+                if (resource is Resource.Success) refreshInternal()
+            }
         }
     }
 

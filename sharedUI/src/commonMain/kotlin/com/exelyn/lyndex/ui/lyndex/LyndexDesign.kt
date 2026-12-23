@@ -25,11 +25,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -47,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.model.Post
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
@@ -55,6 +61,8 @@ import kotlin.time.Instant
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.arrow_left
 import lyndex.app.generated.resources.chevron_right
+import lyndex.app.generated.resources.bookmark
+import lyndex.app.generated.resources.heart_filled
 import lyndex.app.generated.resources.lyndex_icon_dark
 
 /** Monochrome palette shared by every Lyndex screen. */
@@ -445,6 +453,67 @@ fun LxSettingRow(label: String, description: String? = null, checked: Boolean, o
 fun LxDivider() {
     val p = LocalLxPalette.current
     Box(Modifier.fillMaxWidth().height(1.dp).background(p.stroke))
+}
+
+@Composable
+fun LxPostTile(
+    post: Post,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showLike: Boolean = false,
+    showBookmark: Boolean = false,
+) {
+    val media = post.mediaAttachments.firstOrNull()
+    var revealed by remember(post.id) { mutableStateOf(false) }
+    Box(
+        modifier.clip(RoundedCornerShape(7.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF8E8E93))))
+            .clickable(onClick = onClick),
+    ) {
+        if (media != null) {
+            AsyncImage(
+                model = media.previewUrl ?: media.url,
+                contentDescription = media.description,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+                    .blur(if (post.sensitive && !revealed) 18.dp else 0.dp),
+            )
+        } else {
+            Text(
+                post.content.ifBlank { "Text post" }.take(90),
+                color = Color.White,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+                maxLines = 5,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxSize().padding(8.dp),
+            )
+        }
+        if (showLike || showBookmark) {
+            Icon(
+                imageVector = vectorResource(
+                    if (showLike) Res.drawable.heart_filled else Res.drawable.bookmark
+                ),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(14.dp),
+            )
+        }
+        if (post.sensitive && !revealed) {
+            Box(
+                Modifier.fillMaxSize().background(Color(0xD90A0A0A))
+                    .clickable { revealed = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Sensitive",
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
 }
 
 @Composable

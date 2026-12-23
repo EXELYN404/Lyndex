@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -17,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.bookmark
@@ -49,15 +55,19 @@ import lyndex.app.generated.resources.share
 fun LxPostCard(
     post: Post,
     onOpen: () -> Unit,
-    onLike: (Boolean) -> Unit,
-    onBookmark: (Boolean) -> Unit,
+    onLike: suspend (Boolean) -> Boolean,
+    onBookmark: suspend (Boolean) -> Boolean,
     onComment: () -> Unit = onOpen,
     onShare: () -> Unit = {},
     onMore: (() -> Unit)? = null,
 ) {
     val p = LocalLxPalette.current
+    val scope = rememberCoroutineScope()
     var liked by remember(post.id, post.favourited) { mutableStateOf(post.favourited) }
     var saved by remember(post.id, post.bookmarked) { mutableStateOf(post.bookmarked) }
+    var likeBusy by remember(post.id) { mutableStateOf(false) }
+    var bookmarkBusy by remember(post.id) { mutableStateOf(false) }
+    var sensitiveRevealed by remember(post.id) { mutableStateOf(false) }
     val likes = post.favouritesCount + if (liked && !post.favourited) 1 else if (!liked && post.favourited) -1 else 0
     LxCard(corner = 26.dp) {
         Column {
@@ -88,8 +98,10 @@ fun LxPostCard(
                 }
             }
 
-            val media = post.mediaAttachments.firstOrNull()
-            if (media != null && !post.sensitive) {
+            val mediaItems = post.mediaAttachments
+            if (mediaItems.isNotEmpty()) {
+                val pagerState = rememberPagerState(pageCount = { mediaItems.size })
+                val currentMedia = mediaItems.getOrNull(pagerState.currentPage) ?: mediaItems.first()
                 Box(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).aspectRatio(1f)
                         .clip(RoundedCornerShape(18.dp))
@@ -97,22 +109,30 @@ fun LxPostCard(
                             Brush.linearGradient(
                                 listOf(Color(0xFF0A0A0A), Color(0xFF3A3A3C), Color(0xFF8E8E93), Color(0xFFD1D1D6))
                             )
-                        ).clickable(onClick = onOpen),
+                        ),
                 ) {
-                    AsyncImage(
-                        model = media.previewUrl ?: media.url,
-                        contentDescription = media.description,
-                        contentScale = ContentScale.Crop,
+                    HorizontalPager(
+                        state = pagerState,
                         modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                    )
+                    ) { page ->
+                        val item = mediaItems[page]
+                        AsyncImage(
+                            model = item.previewUrl ?: item.url,
+                            contentDescription = item.description,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                                .blur(if (post.sensitive && !sensitiveRevealed) 26.dp else 0.dp)
+                                .clickable(onClick = onOpen),
+                        )
+                    }
                     Box(
                         Modifier.fillMaxWidth().aspectRatio(1f).background(
                             Brush.verticalGradient(0f to Color.Transparent, 1f to Color(0x80000000))
                         )
                     )
-                    if (!media.description.isNullOrBlank()) {
+                    if (!currentMedia.description.isNullOrBlank()) {
                         Text(
-                            media.description.uppercase(),
+                            currentMedia.description.uppercase(),
                             color = Color.White,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -131,9 +151,9 @@ fun LxPostCard(
                             .clip(RoundedCornerShape(999.dp)).background(Color(0x8C000000))
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
-                    if (post.mediaAttachments.size > 1) {
+                    if (mediaItems.size > 1) {
                         Text(
-                            "1 / ${post.mediaAttachments.size}",
+                            "${pagerState.currentPage + 1} / ${mediaItems.size}",
                             color = Color.White,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -141,6 +161,37 @@ fun LxPostCard(
                                 .clip(RoundedCornerShape(999.dp)).background(Color(0x8C000000))
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                         )
+                        Row(
+                            Modifier.align(Alignment.TopStart).padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            repeat(mediaItems.size.coerceAtMost(8)) { index ->
+                                Box(
+                                    Modifier.size(if (index == pagerState.currentPage) 6.dp else 4.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(
+                                            if (index == pagerState.currentPage) Color.White
+                                            else Color.White.copy(alpha = 0.45f)
+                                        )
+                                )
+                            }
+                        }
+                    }
+                    if (post.sensitive && !sensitiveRevealed) {
+                        Box(
+                            Modifier.fillMaxSize().background(Color(0xCC0A0A0A))
+                                .clickable { sensitiveRevealed = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "Sensitive content\nTap to view",
+                                color = Color.White,
+                                fontSize = 12.5.sp,
+                                lineHeight = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }
@@ -155,8 +206,14 @@ fun LxPostCard(
                     label = likes.toString(),
                     active = liked,
                     onClick = {
-                        liked = !liked
-                        onLike(liked)
+                        if (likeBusy) return@LxAction
+                        val next = !liked
+                        liked = next
+                        likeBusy = true
+                        scope.launch {
+                            if (!onLike(next)) liked = !next
+                            likeBusy = false
+                        }
                     },
                 )
                 LxAction(
@@ -177,8 +234,14 @@ fun LxPostCard(
                     label = "",
                     active = saved,
                     onClick = {
-                        saved = !saved
-                        onBookmark(saved)
+                        if (bookmarkBusy) return@LxAction
+                        val next = !saved
+                        saved = next
+                        bookmarkBusy = true
+                        scope.launch {
+                            if (!onBookmark(next)) saved = !next
+                            bookmarkBusy = false
+                        }
                     },
                 )
             }

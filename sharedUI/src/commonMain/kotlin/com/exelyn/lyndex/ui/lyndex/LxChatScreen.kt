@@ -75,6 +75,7 @@ fun LxChatScreen(
             if (it is Resource.Error) toast(it.message.orEmpty())
         }
         appComponent.directMessagesService.markConversationAsRead(conversationId).collect {}
+        appComponent.directMessagesBadgeRefresher.refresh()
     }
     LaunchedEffect(conversationId) {
         while (isActive) {
@@ -152,7 +153,10 @@ fun LxChatScreen(
                                             toast("Pesan masuk antrean dan akan dikirim saat online.")
                                         }
                                     }
-                                    is Resource.Error -> toast(result.message.orEmpty())
+                                    is Resource.Error -> {
+                                        toast(result.message.orEmpty())
+                                        if (input.isBlank()) input = text
+                                    }
                                     is Resource.Loading -> Unit
                                 }
                             }

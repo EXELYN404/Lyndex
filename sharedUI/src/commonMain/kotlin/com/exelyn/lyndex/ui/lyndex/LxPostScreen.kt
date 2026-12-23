@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -29,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -46,6 +49,7 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.general.ReplyNode
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
@@ -72,10 +76,13 @@ fun LxPostScreen(
     var post by remember { mutableStateOf<Post?>(null) }
     var replies by remember { mutableStateOf<List<ReplyNode>>(emptyList()) }
     var likeBusy by remember { mutableStateOf(false) }
+    var bookmarkBusy by remember { mutableStateOf(false) }
     var followBusy by remember { mutableStateOf(false) }
     var following by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
     var reload by remember { mutableStateOf(0) }
+    var sensitiveRevealed by remember(postId) { mutableStateOf(false) }
+    var deleteArmed by remember(postId) { mutableStateOf(false) }
     val myId = appComponent.authService.getCurrentSession()?.accountId
 
     LaunchedEffect(postId, reload) {
@@ -102,7 +109,28 @@ fun LxPostScreen(
         modifier = Modifier.fillMaxSize().background(p.bg),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item { LxTopBar(title = "Post", onBack = onBack) }
+        item {
+            LxTopBar(title = "Post", onBack = onBack, actions = {
+                if (post?.account?.id == myId) {
+                    LxButton(
+                        if (deleteArmed) "Confirm delete" else "Delete",
+                        primary = false,
+                    ) {
+                        if (!deleteArmed) {
+                            deleteArmed = true
+                        } else {
+                            scope.launch {
+                                when (val result = appComponent.postEditorService.deletePost(postId).last()) {
+                                    is Resource.Success -> onBack()
+                                    is Resource.Error -> toast(result.message.orEmpty())
+                                    is Resource.Loading -> Unit
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+        }
         if (current == null) {
             item { LxLoading() }
         } else {
@@ -157,19 +185,28 @@ fun LxPostScreen(
                             )
                         }
                     }
-                    val media = current.mediaAttachments.firstOrNull()
-                    if (media != null) {
+                    val mediaItems = current.mediaAttachments
+                    if (mediaItems.isNotEmpty()) {
+                        val pagerState = rememberPagerState(pageCount = { mediaItems.size })
+                        val media = mediaItems.getOrNull(pagerState.currentPage) ?: mediaItems.first()
                         Box(
                             Modifier.fillMaxWidth().padding(top = 12.dp).aspectRatio(1f)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(Brush.linearGradient(listOf(Color(0xFF0A0A0A), Color(0xFF3A3A3C), Color(0xFF8E8E93)))),
                         ) {
-                            AsyncImage(
-                                model = media.previewUrl ?: media.url,
-                                contentDescription = media.description,
-                                contentScale = ContentScale.Crop,
+                            HorizontalPager(
+                                state = pagerState,
                                 modifier = Modifier.fillMaxSize(),
-                            )
+                            ) { page ->
+                                val item = mediaItems[page]
+                                AsyncImage(
+                                    model = item.previewUrl ?: item.url,
+                                    contentDescription = item.description,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                        .blur(if (current.sensitive && !sensitiveRevealed) 26.dp else 0.dp),
+                                )
+                            }
                             if (!media.description.isNullOrBlank()) {
                                 Text(
                                     media.description.uppercase(),
@@ -190,6 +227,33 @@ fun LxPostScreen(
                                     .clip(RoundedCornerShape(999.dp)).background(Color(0x8C000000))
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                             )
+                            if (mediaItems.size > 1) {
+                                Text(
+                                    "${pagerState.currentPage + 1} / ${mediaItems.size}",
+                                    color = Color.White,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
+                                        .clip(RoundedCornerShape(999.dp)).background(Color(0x8C000000))
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                            if (current.sensitive && !sensitiveRevealed) {
+                                Box(
+                                    Modifier.fillMaxSize().background(Color(0xCC0A0A0A))
+                                        .clickable { sensitiveRevealed = true },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        "Sensitive content\nTap to view",
+                                        color = Color.White,
+                                        fontSize = 13.sp,
+                                        lineHeight = 19.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    )
+                                }
+                            }
                         }
                     }
                     Row(
@@ -199,7 +263,7 @@ fun LxPostScreen(
                     ) {
                         LxDetailAction(
                             if (current.favourited) Res.drawable.heart_filled else Res.drawable.heart,
-                            (current.favouritesCount + if (likeBusy) 1 else 0).toString(),
+                            current.favouritesCount.toString(),
                             current.favourited,
                         ) {
                             if (likeBusy) return@LxDetailAction
@@ -228,12 +292,16 @@ fun LxPostScreen(
                             "",
                             current.bookmarked,
                         ) {
-                            scope.launch {
-                                val flow = if (current.bookmarked) appComponent.postService.unBookmarkPost(current.id)
-                                else appComponent.postService.bookmarkPost(current.id)
-                                flow.collect {
-                                    if (it is Resource.Success) post = it.data
-                                    if (it is Resource.Error) toast(it.message.orEmpty())
+                            if (!bookmarkBusy) {
+                                bookmarkBusy = true
+                                scope.launch {
+                                    val flow = if (current.bookmarked) appComponent.postService.unBookmarkPost(current.id)
+                                    else appComponent.postService.bookmarkPost(current.id)
+                                    flow.collect {
+                                        if (it is Resource.Success) post = it.data
+                                        if (it is Resource.Error) toast(it.message.orEmpty())
+                                    }
+                                    bookmarkBusy = false
                                 }
                             }
                         }
@@ -301,6 +369,9 @@ fun LxPostScreen(
                 }
             }
             item {
+                if (current.commentsDisabled) {
+                    LxCenteredMessage("Comments are off for this post.")
+                } else {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -339,6 +410,7 @@ fun LxPostScreen(
                     ) {
                         Icon(vectorResource(Res.drawable.send), contentDescription = "Send", tint = p.accentContrast, modifier = Modifier.size(19.dp))
                     }
+                }
                 }
             }
         }

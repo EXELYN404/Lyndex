@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +45,6 @@ import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.domain.model.credentialsToAccount
 import com.exelyn.lyndex.domain.model.uiKey
 import kotlinx.coroutines.flow.last
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.add_circle
@@ -65,7 +64,6 @@ fun LxHomeScreen(
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
-    val scope = rememberCoroutineScope()
     val unreadNotifications by appComponent.notificationBadgeState.count.collectAsState()
     var me by remember { mutableStateOf<Account?>(null) }
     var tab by remember { mutableIntStateOf(0) }
@@ -75,18 +73,16 @@ fun LxHomeScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        appComponent.authService.getCurrentSession()?.let { me = credentialsToAccount(it) }
         appComponent.accountService.getOwnAccount().collect { result ->
             if (result is Resource.Success) me = result.data
         }
-    }
-    if (me == null) {
-        val session = appComponent.authService.getCurrentSession()
-        if (session != null) me = credentialsToAccount(session)
     }
 
     LaunchedEffect(tab, reload) {
         loading = true
         error = null
+        posts = emptyList()
         val flow = when (tab) {
             1 -> appComponent.timelineService.getLocalTimeline()
             2 -> appComponent.timelineService.getGlobalTimeline()
@@ -124,12 +120,14 @@ fun LxHomeScreen(
                     if (unreadNotifications > 0) {
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 4.dp)
-                                .size(15.dp).clip(CircleShape).background(p.accent),
+                                .defaultMinSize(minWidth = 15.dp, minHeight = 15.dp)
+                                .clip(CircleShape).background(p.danger)
+                                .padding(horizontal = 3.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                if (unreadNotifications > 99) "99" else unreadNotifications.toString(),
-                                color = p.accentContrast,
+                                if (unreadNotifications > 99) "99+" else unreadNotifications.toString(),
+                                color = Color.White,
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -206,20 +204,20 @@ fun LxHomeScreen(
                         post = post,
                         onOpen = { onOpenPost(post.id) },
                         onLike = { liked ->
-                            scope.launch {
-                                val flow = if (liked) appComponent.postService.likePost(post.id)
-                                else appComponent.postService.unlikePost(post.id)
-                                val result = flow.last()
-                                if (result is Resource.Error) toast(result.message.orEmpty())
-                            }
+                            val result = (if (liked) appComponent.postService.likePost(post.id)
+                            else appComponent.postService.unlikePost(post.id)).last()
+                            if (result is Resource.Error) {
+                                toast(result.message.orEmpty())
+                                false
+                            } else true
                         },
                         onBookmark = { saved ->
-                            scope.launch {
-                                val flow = if (saved) appComponent.postService.bookmarkPost(post.id)
-                                else appComponent.postService.unBookmarkPost(post.id)
-                                val result = flow.last()
-                                if (result is Resource.Error) toast(result.message.orEmpty())
-                            }
+                            val result = (if (saved) appComponent.postService.bookmarkPost(post.id)
+                            else appComponent.postService.unBookmarkPost(post.id)).last()
+                            if (result is Resource.Error) {
+                                toast(result.message.orEmpty())
+                                false
+                            } else true
                         },
                         onShare = {
                             appComponent.platform.shareText(

@@ -176,6 +176,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
 
     LaunchedEffect(Unit) {
         appComponent.directMessagesBadgeRefresher.start()
+        appComponent.notificationBadgeRefresher.start()
         appComponent.directMessageIntentHandler.pendingChatOpen.collect { conversationId ->
             if (!conversationId.isNullOrBlank()) go(LxRoute.Chat(conversationId))
         }
@@ -261,6 +262,8 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         appComponent = appComponent,
                         onBack = back,
                         onOpenPost = { go(LxRoute.Post(it)) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
+                        onOpenChat = { go(LxRoute.Chat(it)) },
                     )
 
                     LxRoute.About -> LxAboutScreen(onBack = back)
@@ -282,6 +285,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         username = current.username,
                         onBack = back,
                         onOpenPost = { go(LxRoute.Post(it)) },
+                        onOpenChat = { go(LxRoute.Chat(it)) },
                     )
 
                     is LxRoute.Post -> LxPostScreen(

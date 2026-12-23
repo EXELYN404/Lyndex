@@ -25,7 +25,11 @@ class LyndexNotificationService(
         val rows = api.get<List<LyndexNotificationDto>>(
             "/notifications",
             mapOf(
-                "select" to "id,type,is_read,created_at,conversation_id,actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url)",
+                "select" to "id,type,is_read,created_at,conversation_id," +
+                    "actor:profiles!notifications_actor_id_fkey(id,username,display_name,avatar_url)," +
+                    "post:posts!notifications_post_id_fkey(id,caption,visibility,like_count,comment_count,sensitive,comments_disabled,created_at," +
+                    "author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url)," +
+                    "media:post_media(id,url,alt_text,width,height,position))",
                 "user_id" to "eq.${api.currentUserId()}",
                 "order" to "created_at.desc",
                 "limit" to "50"
@@ -51,6 +55,11 @@ class LyndexNotificationService(
             body = buildJsonObject { put("is_read", true) },
             params = mapOf("id" to "eq.$notificationId")
         )
+        Unit
+    }
+
+    override fun markAllNotifications(): Flow<Resource<Unit>> = flowResult {
+        api.rpc("mark_notifications_read", buildJsonObject {})
         Unit
     }
 

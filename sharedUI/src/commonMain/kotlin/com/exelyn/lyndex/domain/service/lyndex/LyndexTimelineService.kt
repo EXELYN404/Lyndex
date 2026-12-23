@@ -29,14 +29,27 @@ class LyndexTimelineService(
             }
         )
         val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
-        PaginatedResponse(posts.map { it.toPost() }, next = null)
+        PaginatedResponse(api.enrichPosts(posts.map { it.toPost() }), next = null)
     }
 
     override fun getLocalTimeline(maxPostId: String?): Flow<Resource<PaginatedResponse<Post>>> =
         explore(0)
 
     override fun getGlobalTimeline(maxPostId: String?): Flow<Resource<PaginatedResponse<Post>>> =
-        explore(0)
+        flowResult {
+            val posts = api.get<List<LyndexPostDto>>(
+                "/posts",
+                mapOf(
+                    "select" to "id,caption,visibility,like_count,comment_count,sensitive,comments_disabled,created_at," +
+                        "author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url)," +
+                        "media:post_media(id,url,alt_text,width,height,position)",
+                    "visibility" to "eq.public",
+                    "order" to "like_count.desc,created_at.desc",
+                    "limit" to "30"
+                )
+            )
+            PaginatedResponse(api.enrichPosts(posts.map { it.toPost() }), next = null)
+        }
 
     override fun getHashtagTimeline(
         hashtag: String, maxId: String?, limit: Int
@@ -67,7 +80,7 @@ class LyndexTimelineService(
             }
         )
         val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
-        PaginatedResponse(posts.map { it.toPost() }, next = null)
+        PaginatedResponse(api.enrichPosts(posts.map { it.toPost() }), next = null)
     }
 
     private fun <T> flowResult(block: suspend () -> T): Flow<Resource<T>> = flow {

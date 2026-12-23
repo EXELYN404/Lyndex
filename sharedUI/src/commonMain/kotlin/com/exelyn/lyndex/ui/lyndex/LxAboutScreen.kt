@@ -43,7 +43,7 @@ fun LxAboutScreen(onBack: () -> Unit) {
                 letterSpacing = (-1.1).sp,
                 modifier = Modifier.padding(top = 14.dp),
             )
-            Text("Version 0.1.3", color = p.muted, fontSize = 12.sp)
+            Text("Version 0.1.4", color = p.muted, fontSize = 12.sp)
             Text(
                 "by Exelyn Research",
                 color = p.text,
@@ -70,7 +70,7 @@ fun LxAboutScreen(onBack: () -> Unit) {
             }
         }
         Text(
-            "Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.",
+            "Lyndex is an independent, free and open-source social app distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.",
             color = p.muted,
             fontSize = 12.sp,
             lineHeight = 19.sp,

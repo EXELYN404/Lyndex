@@ -497,11 +497,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.3", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.4", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.3 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.4 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -519,7 +519,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.3</div>
+      <div class="ver">Version 0.1.4</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
@@ -529,14 +529,15 @@ function aboutScreen() {
         ${navRow("image", "Third-party licenses", "", "open-url:https://github.com/EXELYN404/Lyndex/blob/lyndex/NOTICE")}
       </div>
     </div>
-    <div class="about-note">Lyndex is an independent, free and open-source client for the Fediverse, distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.</div>
+    <div class="about-note">Lyndex is an independent, free and open-source social app distributed under the GNU General Public License v3.0 without warranty. It is derived from the GPLv3-licensed Pixelix project; original copyright and attribution notices are preserved in the NOTICE file.</div>
     <div class="legal">Made with Lyn + Compose Multiplatform<br>Exelyn Research</div>`;
 }
 
 function profileGrid() {
-  const count = state.profileTab === "posts" ? 9 : state.profileTab === "media" ? 6 : 4;
-  const offset = state.profileTab === "likes" ? 2 : 0;
-  return Array.from({ length: count }, (_, i) => `<div class="tile art-${((i + offset) % 6) + 1}"><img src="assets/media/${String(((i + offset) % 12) + 1).padStart(2, "0")}.webp" alt="" loading="lazy">${state.profileTab === "likes" ? `<span class="tile-heart">${icon("heartFilled")}</span>` : ""}</div>`).join("");
+  const count = state.profileTab === "posts" ? 9 : state.profileTab === "media" ? 6 : state.profileTab === "saved" ? 3 : 4;
+  const offset = state.profileTab === "likes" ? 2 : state.profileTab === "saved" ? 5 : 0;
+  const marker = state.profileTab === "likes" ? icon("heartFilled") : state.profileTab === "saved" ? icon("bookmark") : "";
+  return Array.from({ length: count }, (_, i) => `<div class="tile art-${((i + offset) % 6) + 1}"><img src="assets/media/${String(((i + offset) % 12) + 1).padStart(2, "0")}.webp" alt="" loading="lazy">${marker ? `<span class="tile-heart">${marker}</span>` : ""}</div>`).join("");
 }
 
 function profileScreen() {
@@ -549,7 +550,7 @@ function profileScreen() {
       <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
       <div class="profile-actions"><button class="btn primary" style="flex:1" data-action="edit-profile">Edit profile</button><button class="btn ghost" data-action="toast:Share profile" aria-label="Share profile">${icon("share")}</button></div>
     </div>
-    <div class="profile-tabs">${[["posts", "Posts"], ["media", "Media"], ["likes", "Likes"]].map(([k, l]) => `<button class="${state.profileTab === k ? "active" : ""}" data-action="ptab:${k}">${l}</button>`).join("")}</div>
+    <div class="profile-tabs">${[["posts", "Posts"], ["media", "Media"], ["likes", "Likes"], ["saved", "Saved"]].map(([k, l]) => `<button class="${state.profileTab === k ? "active" : ""}" data-action="ptab:${k}">${l}</button>`).join("")}</div>
     <div class="profile-grid">${profileGrid()}</div>`;
 }
 

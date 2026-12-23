@@ -60,6 +60,7 @@ fun LxProfileScreen(
     }
     var posts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var likedPosts by remember { mutableStateOf<List<Post>>(emptyList()) }
+    var savedPosts by remember { mutableStateOf<List<Post>>(emptyList()) }
     var tab by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -74,11 +75,15 @@ fun LxProfileScreen(
         appComponent.postService.getLikedPosts().collect {
             if (it is Resource.Success) likedPosts = it.data.data
         }
+        appComponent.postService.getBookmarkedPosts().collect {
+            if (it is Resource.Success) savedPosts = it.data.data
+        }
     }
     val account = me ?: Account.unknown()
     val shown = when (tab) {
         1 -> posts.filter { it.mediaAttachments.isNotEmpty() }
         2 -> likedPosts
+        3 -> savedPosts
         else -> posts
     }
 
@@ -141,7 +146,7 @@ fun LxProfileScreen(
                     )
                 }
                 Row(Modifier.padding(top = 4.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    LxStat(posts.size.toString(), "posts")
+                    LxStat((account.postsCount.takeIf { it > 0 } ?: posts.size).toString(), "posts")
                     LxStat(account.followersCount.toString(), "followers")
                     LxStat(account.followingCount.toString(), "following")
                 }
@@ -171,7 +176,7 @@ fun LxProfileScreen(
         }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                listOf("Posts", "Media", "Likes").forEachIndexed { index, label ->
+                listOf("Posts", "Media", "Likes", "Saved").forEachIndexed { index, label ->
                     Column(
                         Modifier.weight(1f).clickable { tab = index }
                             .padding(vertical = 11.dp),
@@ -199,29 +204,13 @@ fun LxProfileScreen(
                     shown.chunked(3).forEach { rowPosts ->
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             rowPosts.forEach { post ->
-                                val media = post.mediaAttachments.firstOrNull()
-                                Box(
-                                    Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(7.dp))
-                                        .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF8E8E93))))
-                                        .clickable { onOpenPost(post.id) },
-                                ) {
-                                    if (media != null) {
-                                        AsyncImage(
-                                            model = media.previewUrl ?: media.url,
-                                            contentDescription = media.description,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
-                                    }
-                                    if (tab == 2) {
-                                        Icon(
-                                            vectorResource(Res.drawable.heart_filled),
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(14.dp),
-                                        )
-                                    }
-                                }
+                                LxPostTile(
+                                    post = post,
+                                    onClick = { onOpenPost(post.id) },
+                                    modifier = Modifier.weight(1f).aspectRatio(1f),
+                                    showLike = tab == 2,
+                                    showBookmark = tab == 3,
+                                )
                             }
                             repeat(3 - rowPosts.size) { Spacer(Modifier.weight(1f)) }
                         }

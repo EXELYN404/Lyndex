@@ -76,8 +76,13 @@ data class LyndexPostDto(
     val author: LyndexAuthorDto,
     val media: List<LyndexMediaDto> = emptyList(),
     val liked: Boolean = false,
-    val bookmarked: Boolean = false
+    val bookmarked: Boolean = false,
+    val sensitive: Boolean = false,
+    @SerialName("comments_disabled") val commentsDisabled: Boolean = false
 )
+
+@Serializable
+data class LyndexCountDto(val count: Int = 0)
 
 @Serializable
 data class LyndexProfileDto(
@@ -91,6 +96,7 @@ data class LyndexProfileDto(
     @SerialName("is_private") val isPrivate: Boolean = false,
     @SerialName("follower_count") val followerCount: Int = 0,
     @SerialName("following_count") val followingCount: Int = 0,
+    @SerialName("post_count") val postCount: List<LyndexCountDto> = emptyList(),
     @SerialName("created_at") val createdAt: String = ""
 )
 
@@ -128,7 +134,8 @@ data class LyndexNotificationDto(
     @SerialName("is_read") val isRead: Boolean = false,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("conversation_id") val conversationId: String? = null,
-    val actor: LyndexAuthorDto? = null
+    val actor: LyndexAuthorDto? = null,
+    val post: LyndexPostDto? = null
 )
 
 @Serializable
@@ -163,6 +170,12 @@ data class LyndexFollowProfileRow(
 @Serializable
 data class LyndexCreatedPost(val id: String)
 
+@Serializable
+data class LyndexEngagementRow(@SerialName("post_id") val postId: String)
+
+@Serializable
+data class LyndexReactionPostRow(val post: LyndexPostDto? = null)
+
 fun LyndexAuthorDto.toAccount(): Account = Account(
     id = id,
     username = username,
@@ -182,6 +195,7 @@ fun LyndexProfileDto.toAccount(): Account = Account(
     avatar = avatarUrl,
     followersCount = followerCount,
     followingCount = followingCount,
+    postsCount = postCount.firstOrNull()?.count ?: 0,
     website = website.orEmpty(),
     note = bio,
     url = "",
@@ -227,7 +241,7 @@ fun LyndexPostDto.toPost(): Post = Post(
     replyCount = commentCount,
     createdAt = createdAt,
     url = "",
-    sensitive = false,
+    sensitive = sensitive,
     spoilerText = "",
     favourited = liked,
     reblogged = false,
@@ -251,7 +265,7 @@ fun LyndexPostDto.toPost(): Post = Post(
     inReplyToId = null,
     reblogCount = 0,
     emojis = emptyList(),
-    commentsDisabled = false,
+    commentsDisabled = commentsDisabled,
     category = null
 )
 
@@ -336,9 +350,10 @@ fun LyndexNotificationDto.toNotification(): Notification = Notification(
         "mention" -> NotificationType.MENTION
         else -> NotificationType.UNDEFINED
     },
-    post = null,
+    post = post?.toPost(),
     createdAt = createdAt,
-    conversationId = conversationId
+    conversationId = conversationId,
+    isRead = isRead
 )
 
 @Inject
@@ -359,6 +374,32 @@ class LyndexApi(
             params.forEach { (key, value) -> parameter(key, value) }
         }
         return decode(response)
+    }
+
+    suspend fun enrichPosts(posts: List<Post>): List<Post> {
+        if (posts.isEmpty()) return posts
+        val userId = currentUserId()
+        val ids = posts.map { it.id }.distinct()
+        val liked = engagementIds("likes", userId, ids)
+        val bookmarked = engagementIds("bookmarks", userId, ids)
+        return posts.map {
+            it.copy(favourited = it.id in liked, bookmarked = it.id in bookmarked)
+        }
+    }
+
+    private suspend fun engagementIds(
+        table: String, userId: String, postIds: List<String>
+    ): Set<String> = buildSet {
+        postIds.chunked(100).forEach { chunk ->
+            get<List<LyndexEngagementRow>>(
+                "/$table",
+                mapOf(
+                    "select" to "post_id",
+                    "user_id" to "eq.$userId",
+                    "post_id" to "in.(${chunk.joinToString(",")})"
+                )
+            ).forEach { add(it.postId) }
+        }
     }
 
     suspend inline fun <reified T> post(

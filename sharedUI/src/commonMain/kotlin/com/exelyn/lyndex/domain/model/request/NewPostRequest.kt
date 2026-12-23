@@ -14,7 +14,8 @@ data class NewPostRequest(
     val visibility: Visibility,
     val placeId: String?,
     val commentsDisabled: Boolean,
-    val categoryId: String?
+    val categoryId: String?,
+    val mediaAltTexts: List<String> = emptyList()
 )
 
 fun NewPostRequest.toFederation(): FederationNewPostRequest {

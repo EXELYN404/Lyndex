@@ -1,13 +1,20 @@
 package com.exelyn.lyndex.ui.lyndex
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,14 +22,25 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.ui.composables.edit_profile.EditProfileViewModel
+import coil3.compose.AsyncImage
+import io.github.vinceglb.filekit.dialogs.FileKitMode
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.dialogs.compose.util.toImageBitmap
+import kotlinx.coroutines.launch
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.website
@@ -36,6 +54,29 @@ fun LxEditProfileScreen(
     val toast = LocalLxToast.current
     val viewModel: EditProfileViewModel = metroViewModel(key = "edit-profile-viewmodel-key")
     var saveRequested by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val avatarPicker = rememberFilePickerLauncher(
+        type = FileKitType.Image,
+        mode = FileKitMode.Single,
+    ) { file ->
+        file ?: return@rememberFilePickerLauncher
+        scope.launch {
+            runCatching { file.toImageBitmap() }
+                .onSuccess { viewModel.avatarState = viewModel.avatarState.copy(newImage = it) }
+                .onFailure { toast(it.message ?: "Could not open that image") }
+        }
+    }
+    val headerPicker = rememberFilePickerLauncher(
+        type = FileKitType.Image,
+        mode = FileKitMode.Single,
+    ) { file ->
+        file ?: return@rememberFilePickerLauncher
+        scope.launch {
+            runCatching { file.toImageBitmap() }
+                .onSuccess { viewModel.headerState = viewModel.headerState.copy(newImage = it) }
+                .onFailure { toast(it.message ?: "Could not open that image") }
+        }
+    }
 
     LaunchedEffect(viewModel.accountState) {
         val state = viewModel.accountState
@@ -80,6 +121,58 @@ fun LxEditProfileScreen(
                 return@Column
             }
             Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(20.dp))
+                    .background(p.fill).clickable { headerPicker.launch() },
+            ) {
+                val newHeader = viewModel.headerState.newImage
+                if (newHeader != null) {
+                    Image(
+                        bitmap = newHeader,
+                        contentDescription = "New header",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else if (!account.headerUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = account.headerUrl,
+                        contentDescription = "Header",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                Text(
+                    "Change header",
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp)
+                        .clip(RoundedCornerShape(999.dp)).background(Color(0x99000000))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                val newAvatar = viewModel.avatarState.newImage
+                if (newAvatar != null) {
+                    Image(
+                        bitmap = newAvatar,
+                        contentDescription = "New profile photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(78.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                    )
+                } else {
+                    LxAvatar(account, size = 78.dp)
+                }
+                Column {
+                    LxButton("Change profile photo", primary = false, onClick = { avatarPicker.launch() })
+                    Text("Square photos work best", color = p.faint, fontSize = 10.5.sp)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
             Text(
                 "Profile details",
                 color = p.muted,
@@ -133,12 +226,6 @@ fun LxEditProfileScreen(
                 ) { viewModel.privateProfile = it }
             }
             Spacer(Modifier.height(18.dp))
-            Text(
-                "Avatar and header uploads are not supported by the Lyndex backend yet.",
-                color = p.faint,
-                fontSize = 11.sp,
-                lineHeight = 16.sp,
-            )
             Spacer(Modifier.height(24.dp))
         }
     }

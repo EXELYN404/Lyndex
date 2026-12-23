@@ -29,7 +29,7 @@ class LyndexPostService(
         val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
         val dto = api.json.decodeFromJsonElement<LyndexPostDto?>(element)
             ?: error("Post not found")
-        dto.toPost()
+        api.enrichPosts(listOf(dto.toPost())).first()
     }
 
     override fun getOwnPosts(
@@ -44,6 +44,11 @@ class LyndexPostService(
         postsForReactionTable("likes")
 
     override fun createReply(postId: String, content: String): Flow<Resource<Post>> = flowResult {
+        val flags = api.get<List<LyndexPostFlags>>(
+            "/posts",
+            mapOf("select" to "comments_disabled", "id" to "eq.$postId")
+        ).firstOrNull()
+        if (flags?.commentsDisabled == true) error("Comments are disabled for this post")
         api.post<List<LyndexCommentDto>>(
             path = "/comments",
             body = buildJsonObject {
@@ -54,8 +59,9 @@ class LyndexPostService(
             prefer = "return=representation"
         )
         val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
-        api.json.decodeFromJsonElement<LyndexPostDto?>(element)?.toPost()
+        val created = api.json.decodeFromJsonElement<LyndexPostDto?>(element)?.toPost()
             ?: error("Post not found")
+        api.enrichPosts(listOf(created)).first()
     }
 
     override fun getReplies(postId: String): Flow<Resource<List<ReplyNode>>> = flowResult {
@@ -86,7 +92,7 @@ class LyndexPostService(
                 prefer = "return=representation"
             )
         }
-        getPost(postId)
+        engagedPost(postId)
     }
 
     override fun unlikePost(postId: String): Flow<Resource<Post>> = flowResult {
@@ -94,7 +100,7 @@ class LyndexPostService(
             "/likes",
             mapOf("post_id" to "eq.$postId", "user_id" to "eq.${api.currentUserId()}")
         )
-        getPost(postId)
+        engagedPost(postId)
     }
 
     override fun reblogPost(postId: String): Flow<Resource<Post>> =
@@ -114,7 +120,7 @@ class LyndexPostService(
                 prefer = "return=representation"
             )
         }
-        getPost(postId)
+        engagedPost(postId)
     }
 
     override fun unBookmarkPost(postId: String): Flow<Resource<Post>> = flowResult {
@@ -122,7 +128,7 @@ class LyndexPostService(
             "/bookmarks",
             mapOf("post_id" to "eq.$postId", "user_id" to "eq.${api.currentUserId()}")
         )
-        getPost(postId)
+        engagedPost(postId)
     }
 
     override fun getBookmarkedPosts(cursor: String?): Flow<Resource<PaginatedResponse<Post>>> =
@@ -158,25 +164,24 @@ class LyndexPostService(
                 }
             )
             val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
-            PaginatedResponse(posts.map { it.toPost() })
+            PaginatedResponse(api.enrichPosts(posts.map { it.toPost() }))
         }
 
     private fun postsForReactionTable(
         table: String
     ): Flow<Resource<PaginatedResponse<Post>>> = flowResult {
-        val rows = api.get<List<LyndexPostIdRow>>(
+        val rows = api.get<List<LyndexReactionPostRow>>(
             "/$table",
             mapOf(
-                "select" to "post_id",
+                "select" to "post:posts!${table}_post_id_fkey(" +
+                    "*,author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url)," +
+                    "media:post_media(id,url,alt_text,width,height,position))",
                 "user_id" to "eq.${api.currentUserId()}",
                 "order" to "created_at.desc",
                 "limit" to "50"
             )
         )
-        val posts = rows.mapNotNull { row ->
-            runCatching { getPost(row.postId) }.getOrNull()
-        }
-        PaginatedResponse(posts)
+        PaginatedResponse(api.enrichPosts(rows.mapNotNull { it.post?.toPost() }))
     }
 
     private suspend fun comments(postId: String): List<LyndexCommentDto> = api.get(
@@ -187,6 +192,9 @@ class LyndexPostService(
             "order" to "created_at.asc"
         )
     )
+
+    private suspend fun engagedPost(postId: String): Post =
+        api.enrichPosts(listOf(getPost(postId))).first()
 
     private suspend fun getPost(postId: String): Post {
         val element = api.rpc("get_post", buildJsonObject { put("p_post_id", postId) })
@@ -218,3 +226,9 @@ class LyndexPostService(
         @kotlinx.serialization.SerialName("post_id") val postId: String
     )
 }
+
+
+@kotlinx.serialization.Serializable
+private data class LyndexPostFlags(
+    @kotlinx.serialization.SerialName("comments_disabled") val commentsDisabled: Boolean = false
+)

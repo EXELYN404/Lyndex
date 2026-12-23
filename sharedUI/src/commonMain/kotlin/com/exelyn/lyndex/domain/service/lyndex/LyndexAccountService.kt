@@ -10,20 +10,31 @@ import com.exelyn.lyndex.domain.model.Settings
 import com.exelyn.lyndex.domain.model.request.UpdateUserRequest
 import com.exelyn.lyndex.domain.model.request.UserBlockRequest
 import com.exelyn.lyndex.domain.model.request.UserMuteRequest
+import com.exelyn.lyndex.domain.service.file.FileService
 import com.exelyn.lyndex.domain.service.general.AccountService
 import com.exelyn.lyndex.domain.service.utils.Resource
+import com.exelyn.lyndex.utils.encodeToPngBytes
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import io.github.vinceglb.filekit.ImageFormat
+import kotlin.time.Clock
+
+private const val PROFILE_SELECT =
+    "*,post_count:posts!posts_author_id_fkey(count)"
 
 @Inject
 @SingleIn(AppScope::class)
 class LyndexAccountService(
-    private val api: LyndexApi
+    private val api: LyndexApi,
+    private val fileService: FileService
 ) : AccountService {
 
     override val refreshSignal: MutableSharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
@@ -31,7 +42,7 @@ class LyndexAccountService(
     override fun getOwnAccount(): Flow<Resource<Account>> = flowResult {
         api.get<List<LyndexProfileDto>>(
             "/profiles",
-            mapOf("select" to "*", "id" to "eq.${api.currentUserId()}")
+            mapOf("select" to PROFILE_SELECT, "id" to "eq.${api.currentUserId()}")
         ).firstOrNull()?.toAccount() ?: error("Profile not found")
     }
 
@@ -43,37 +54,65 @@ class LyndexAccountService(
             body = buildJsonObject {
                 updateUserRequest.displayName?.let { put("display_name", it) }
                 updateUserRequest.note?.let { put("bio", it) }
-                updateUserRequest.website?.let { put("website", it) }
+                val site = updateUserRequest.website?.takeIf { it.isNotBlank() }
+                if (site != null) put("website", site) else put("website", JsonNull)
                 put("is_private", updateUserRequest.locked)
             },
             params = mapOf("id" to "eq.${api.currentUserId()}")
         )
         api.get<List<LyndexProfileDto>>(
             "/profiles",
-            mapOf("select" to "*", "id" to "eq.${api.currentUserId()}")
+            mapOf("select" to PROFILE_SELECT, "id" to "eq.${api.currentUserId()}")
         ).firstOrNull()?.toAccount() ?: error("Profile not found")
     }
 
     override fun updateAvatar(
         username: String, avatar: ImageBitmap?
-    ): Flow<Resource<Unit>> = flowOfError("Avatar upload is not available yet")
+    ): Flow<Resource<Unit>> = updateImage("avatar_url", "avatar", avatar, 1000, 1000)
 
     override fun updateHeader(
         username: String, header: ImageBitmap?
-    ): Flow<Resource<Unit>> = flowOfError("Header upload is not available yet")
+    ): Flow<Resource<Unit>> = updateImage("banner_url", "header", header, 1600, 900)
+
+    private fun updateImage(
+        column: String,
+        prefix: String,
+        image: ImageBitmap?,
+        maxWidth: Int,
+        maxHeight: Int,
+    ): Flow<Resource<Unit>> = flowResult {
+        if (image == null) return@flowResult
+        val raw = withContext(Dispatchers.Default) { image.encodeToPngBytes(90) }
+            ?: error("Could not read the selected image")
+        val compressed = fileService.compressImage(
+            bytes = raw,
+            quality = 85,
+            maxWidth = maxWidth,
+            maxHeight = maxHeight,
+            imageFormat = ImageFormat.PNG,
+        )
+        val path = "${api.currentUserId()}/$prefix-${Clock.System.now().toEpochMilliseconds()}.png"
+        val url = api.uploadObject(path, compressed, "image/png")
+        api.patchUnit(
+            path = "/profiles",
+            body = buildJsonObject { put(column, url) },
+            params = mapOf("id" to "eq.${api.currentUserId()}")
+        )
+        refreshSignal.emit(Unit)
+    }
 
     override fun getAccount(accountId: String, username: String): Flow<Resource<Account>> =
         flowResult {
             api.get<List<LyndexProfileDto>>(
                 "/profiles",
-                mapOf("select" to "*", "id" to "eq.$accountId")
+                mapOf("select" to PROFILE_SELECT, "id" to "eq.$accountId")
             ).firstOrNull()?.toAccount() ?: error("Account not found")
         }
 
     override fun getAccountByUsername(username: String): Flow<Resource<Account>> = flowResult {
         api.get<List<LyndexProfileDto>>(
             "/profiles",
-            mapOf("select" to "*", "username" to "eq.$username")
+            mapOf("select" to PROFILE_SELECT, "username" to "eq.$username")
         ).firstOrNull()?.toAccount() ?: error("Account not found")
     }
 

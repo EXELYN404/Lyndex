@@ -38,7 +38,7 @@ class LyndexWidgetService(
     override fun getLatestImage(): Flow<Resource<Post>> = flowResult {
         val element = api.rpc("get_explore", buildJsonObject { put("p_limit", 1) })
         val posts = api.json.decodeFromJsonElement<List<LyndexPostDto>>(element)
-        posts.firstOrNull()?.toPost() ?: error("No posts yet")
+        posts.firstOrNull()?.toPost()?.let { api.enrichPosts(listOf(it)).first() } ?: error("No posts yet")
     }
 
     private fun <T> flowResult(block: suspend () -> T): Flow<Resource<T>> = flow {

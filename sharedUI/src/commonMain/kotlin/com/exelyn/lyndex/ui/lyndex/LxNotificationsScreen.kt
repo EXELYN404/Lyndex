@@ -39,6 +39,8 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Notification
 import com.exelyn.lyndex.domain.model.NotificationType
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
@@ -52,17 +54,23 @@ fun LxNotificationsScreen(
     appComponent: AppComponent,
     onBack: () -> Unit,
     onOpenPost: (String) -> Unit,
+    onOpenAccount: (String, String) -> Unit,
+    onOpenChat: (String) -> Unit,
 ) {
     val p = LocalLxPalette.current
+    val toast = LocalLxToast.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<Notification>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var filter by remember { mutableStateOf("all") }
 
     LaunchedEffect(Unit) {
-        appComponent.notificationService.getNotifications().collect {
-            if (it is Resource.Success) items = it.data.data
-            loading = false
+        while (isActive) {
+            appComponent.notificationService.getNotifications().collect {
+                if (it is Resource.Success) items = it.data.data
+                loading = false
+            }
+            delay(15_000)
         }
     }
     val shown = items.filter {
@@ -81,8 +89,16 @@ fun LxNotificationsScreen(
             LxTopBar(title = "Notifications", onBack = onBack, actions = {
                 LxButton("Mark all read", primary = false, onClick = {
                     scope.launch {
-                        items.forEach { n -> appComponent.notificationService.markNotifications(n.id).collect {} }
-                        items = items.map { it }
+                        appComponent.notificationService.markAllNotifications().collect { result ->
+                            when (result) {
+                                is Resource.Success -> {
+                                    items = items.map { it.copy(isRead = true) }
+                                    appComponent.notificationBadgeRefresher.refresh()
+                                }
+                                is Resource.Error -> toast(result.message.orEmpty())
+                                is Resource.Loading -> Unit
+                            }
+                        }
                     }
                 })
             })
@@ -104,10 +120,17 @@ fun LxNotificationsScreen(
             Row(
                 Modifier.fillMaxWidth()
                     .clickable {
-                        notification.post?.let { onOpenPost(it.id) }
-                        scope.launch { appComponent.notificationService.markNotifications(notification.id).collect {} }
+                        if (!notification.isRead) {
+                            appComponent.notificationBadgeRefresher.markRead(notification.id)
+                        }
+                        when {
+                            notification.conversationId != null -> onOpenChat(notification.conversationId)
+                            notification.post != null -> onOpenPost(notification.post.id)
+                            notification.account.id.isNotBlank() ->
+                                onOpenAccount(notification.account.id, notification.account.username)
+                        }
                     }
-                    .background(if (notification.type == NotificationType.UNDEFINED) Color.Transparent else Color.Transparent)
+                    .background(if (!notification.isRead) p.fill else Color.Transparent)
                     .padding(horizontal = 16.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -149,6 +172,9 @@ fun LxNotificationsScreen(
                         modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
                     )
                 }
+                if (!notification.isRead) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(p.danger))
+                }
             }
         }
     }
@@ -156,7 +182,8 @@ fun LxNotificationsScreen(
 
 private fun notificationIcon(type: NotificationType): DrawableResource = when (type) {
     NotificationType.FAVOURITE -> Res.drawable.heart_filled
-    NotificationType.NEW_COMMENT, NotificationType.MENTION -> Res.drawable.chatbubble
+    NotificationType.NEW_COMMENT, NotificationType.MENTION, NotificationType.DIRECT_MESSAGE ->
+        Res.drawable.chatbubble
     else -> Res.drawable.user_group
 }
 
@@ -166,6 +193,7 @@ private fun notificationText(type: NotificationType): String = when (type) {
     NotificationType.MENTION -> "mentioned you in a post."
     NotificationType.FOLLOW -> "started following you."
     NotificationType.FOLLOW_REQUEST -> "requested to follow you."
+    NotificationType.DIRECT_MESSAGE -> "sent you a message."
     NotificationType.REBLOG -> "shared your post."
     else -> "interacted with you."
 }

@@ -78,7 +78,7 @@ class LyndexDirectMessagesService(
     }
 
     override fun getUnreadCount(): Flow<Resource<Int>> = flowResult {
-        conversations().distinctBy { it.id }.count { it.unreadCount > 0 }
+        conversations().distinctBy { it.id }.sumOf { it.unreadCount }
     }
 
     override fun getChatMessages(

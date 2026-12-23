@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -22,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,6 +55,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.add_circle
+import lyndex.app.generated.resources.close
 import lyndex.app.generated.resources.images
 import lyndex.app.generated.resources.photo
 
@@ -66,7 +69,8 @@ fun LxCreateScreen(
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
     val scope = rememberCoroutineScope()
-    var selected by remember { mutableStateOf<PlatformFile?>(null) }
+    var selected by remember { mutableStateOf<List<PlatformFile>>(emptyList()) }
+    var mediaIndex by remember { mutableIntStateOf(0) }
     var caption by remember { mutableStateOf("") }
     var alt by remember { mutableStateOf("") }
     var audience by remember { mutableStateOf(Visibility.PUBLIC) }
@@ -76,20 +80,22 @@ fun LxCreateScreen(
 
     val picker = rememberFilePickerLauncher(
         type = FileKitType.Image,
-        mode = FileKitMode.Single,
-        onResult = { file -> selected = file },
+        mode = FileKitMode.Multiple(),
+        onResult = { files ->
+            selected = files.orEmpty().take(10)
+            mediaIndex = 0
+        },
     )
 
     fun publish() {
         if (publishing) return
         publishing = true
         scope.launch {
-            var uploadedId: String? = null
-            val picked = selected
-            if (picked != null) {
+            val uploadedIds = mutableListOf<String>()
+            selected.forEach { picked ->
                 val result = appComponent.postEditorService.uploadMedia(picked.toKmpUri()).last()
                 when (result) {
-                    is Resource.Success -> uploadedId = result.data.id
+                    is Resource.Success -> uploadedIds.add(result.data.id)
                     is Resource.Error -> {
                         toast(result.message.orEmpty())
                         publishing = false
@@ -101,13 +107,14 @@ fun LxCreateScreen(
             val result = appComponent.postEditorService.createPost(
                 NewPostRequest(
                     note = caption.trim(),
-                    mediaIds = listOfNotNull(uploadedId),
+                    mediaIds = uploadedIds,
                     sensitive = sensitive,
                     contentWarning = null,
                     visibility = audience,
                     placeId = null,
                     commentsDisabled = !comments,
                     categoryId = null,
+                    mediaAltTexts = listOf(alt.trim()),
                 )
             ).last()
             when (result) {
@@ -129,7 +136,7 @@ fun LxCreateScreen(
             LxButton(
                 if (publishing) "Publishing…" else "Publish",
                 primary = true,
-                enabled = !publishing && caption.isNotBlank(),
+                enabled = !publishing && (caption.isNotBlank() || selected.isNotEmpty()),
                 onClick = ::publish,
             )
         })
@@ -140,7 +147,7 @@ fun LxCreateScreen(
                     .clickable { picker.launch() },
                 contentAlignment = Alignment.Center,
             ) {
-                val picked = selected
+                val picked = selected.getOrNull(mediaIndex)
                 if (picked != null) {
                     AsyncImage(
                         model = picked.toKmpUri().getPlatformUriObject(),
@@ -170,13 +177,50 @@ fun LxCreateScreen(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    Modifier.size(54.dp).clip(RoundedCornerShape(11.dp)).background(p.fill)
-                        .clickable { picker.launch() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(vectorResource(Res.drawable.add_circle), contentDescription = "Add photo", tint = p.faint, modifier = Modifier.size(22.dp))
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                selected.forEachIndexed { index, file ->
+                    Box(
+                        Modifier.size(54.dp).clip(RoundedCornerShape(11.dp)).background(p.fill)
+                            .clickable { mediaIndex = index },
+                    ) {
+                        AsyncImage(
+                            model = file.toKmpUri().getPlatformUriObject(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        if (index == mediaIndex) {
+                            Box(Modifier.fillMaxSize().background(Color(0x33000000)))
+                        }
+                        Box(
+                            Modifier.align(Alignment.TopEnd).size(18.dp).clip(RoundedCornerShape(999.dp))
+                                .background(Color(0xCC000000))
+                                .clickable {
+                                    selected = selected.filterIndexed { i, _ -> i != index }
+                                    mediaIndex = mediaIndex.coerceAtMost((selected.size - 1).coerceAtLeast(0))
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                vectorResource(Res.drawable.close),
+                                contentDescription = "Remove photo",
+                                tint = Color.White,
+                                modifier = Modifier.size(11.dp),
+                            )
+                        }
+                    }
+                }
+                if (selected.size < 10) {
+                    Box(
+                        Modifier.size(54.dp).clip(RoundedCornerShape(11.dp)).background(p.fill)
+                            .clickable { picker.launch() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(vectorResource(Res.drawable.add_circle), contentDescription = "Add photos", tint = p.faint, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))

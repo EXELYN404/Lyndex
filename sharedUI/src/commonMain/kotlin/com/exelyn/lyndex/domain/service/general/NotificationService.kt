@@ -10,11 +10,14 @@ import com.exelyn.lyndex.domain.service.atelier.AtelierNotificationService
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 interface NotificationService {
     fun getNotifications(maxNotificationId: String? = null): Flow<Resource<PaginatedResponse<Notification>>>
     fun getUnreadCount(): Flow<Resource<Int>>
     fun markNotifications(notificationId: String): Flow<Resource<Unit>>
+
+    fun markAllNotifications(): Flow<Resource<Unit>> = flowOf(Resource.Success(Unit))
 }
 
 @Inject
@@ -38,5 +41,7 @@ class NotificationServiceDelegate(
 
     override fun getUnreadCount(): Flow<Resource<Int>> = current.getUnreadCount()
     override fun markNotifications(notificationId: String): Flow<Resource<Unit>> = current.markNotifications(notificationId)
+
+    override fun markAllNotifications(): Flow<Resource<Unit>> = current.markAllNotifications()
 
 }

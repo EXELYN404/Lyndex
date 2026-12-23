@@ -37,6 +37,8 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.service.general.ConversationFilter
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.add_circle
 
@@ -51,9 +53,12 @@ fun LxInboxScreen(
     var loading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
-        appComponent.directMessagesService.getConversations(1, 30, ConversationFilter.PRIMARY).collect {
-            if (it is Resource.Success) conversations = it.data.data
-            loading = false
+        while (isActive) {
+            appComponent.directMessagesService.getConversations(1, 30, ConversationFilter.PRIMARY).collect {
+                if (it is Resource.Success) conversations = it.data.data
+                loading = false
+            }
+            delay(10_000)
         }
     }
 
@@ -73,7 +78,7 @@ fun LxInboxScreen(
             ) {
                 item {
                     LxChip(
-                        "Inbox · ${conversations.count { it.unreadCount > 0 }}",
+                        "Inbox · ${conversations.sumOf { it.unreadCount }}",
                         active = true,
                     )
                 }
