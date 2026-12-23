@@ -44,6 +44,7 @@ fun LxGroupInfoScreen(
     appComponent: AppComponent,
     conversationId: String,
     onBack: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val scope = rememberCoroutineScope()
@@ -236,7 +237,9 @@ fun LxGroupInfoScreen(
             }
             items(current.accounts, key = { "m-${it.id}" }) { account ->
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 9.dp),
+                    Modifier.fillMaxWidth()
+                        .clickable { onOpenAccount(account.id, account.username) }
+                        .padding(horizontal = 18.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(11.dp),
                 ) {

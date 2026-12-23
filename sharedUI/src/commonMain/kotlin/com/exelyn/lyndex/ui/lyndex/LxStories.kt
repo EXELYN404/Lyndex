@@ -58,6 +58,7 @@ import lyndex.app.generated.resources.close
 fun LxStoriesRow(
     appComponent: AppComponent,
     me: Account?,
+    onOpenAccount: (String, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val p = LocalLxPalette.current
@@ -184,7 +185,8 @@ fun LxStoriesRow(
                 onDismiss = {
                     viewing = null
                     scope.launch { refresh() }
-                }
+                },
+                onOpenAccount = onOpenAccount,
             )
         }
     }
@@ -195,6 +197,7 @@ private fun LxStoryViewer(
     appComponent: AppComponent,
     group: StoryGroup,
     onDismiss: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     var index by remember(group) { mutableIntStateOf(0) }
@@ -222,9 +225,21 @@ private fun LxStoryViewer(
             }
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LxAvatar(group.author, size = 32.dp)
+                Box(
+                    Modifier.clip(CircleShape).clickable {
+                        onDismiss()
+                        onOpenAccount(group.author.id, group.author.username)
+                    }
+                ) {
+                    LxAvatar(group.author, size = 32.dp)
+                }
                 Spacer(Modifier.width(9.dp))
-                Column(Modifier.weight(1f)) {
+                Column(
+                    Modifier.weight(1f).clickable {
+                        onDismiss()
+                        onOpenAccount(group.author.id, group.author.username)
+                    },
+                ) {
                     Text(
                         group.author.displayname ?: group.author.username,
                         color = Color.White,

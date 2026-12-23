@@ -85,11 +85,8 @@ fun LxNotificationsScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(p.bg),
-        contentPadding = PaddingValues(bottom = 24.dp),
-    ) {
-        item {
+    Column(Modifier.fillMaxSize().background(p.bg)) {
+        Box(Modifier.fillMaxWidth().background(p.bg)) {
             LxTopBar(title = "Notifications", onBack = onBack, actions = {
                 LxButton("Mark all read", primary = false, onClick = {
                     scope.launch {
@@ -107,77 +104,88 @@ fun LxNotificationsScreen(
                 })
             })
         }
-        item {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                item { LxChip("All", filter == "all") { filter = "all" } }
-                item { LxChip("Mentions", filter == "mentions") { filter = "mentions" } }
-                item { LxChip("Follows", filter == "follows") { filter = "follows" } }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    item { LxChip("All", filter == "all") { filter = "all" } }
+                    item { LxChip("Mentions", filter == "mentions") { filter = "mentions" } }
+                    item { LxChip("Follows", filter == "follows") { filter = "follows" } }
+                }
             }
-        }
-        item { Spacer(Modifier.height(10.dp)) }
-        if (loading) item { LxLoading() }
-        else if (shown.isEmpty()) item { LxCenteredMessage("Nothing here yet.") }
-        else items(shown, key = { it.id }) { notification ->
-            Row(
-                Modifier.fillMaxWidth()
-                    .clickable {
-                        if (!notification.isRead) {
-                            appComponent.notificationBadgeRefresher.markRead(notification.id)
+            item { Spacer(Modifier.height(10.dp)) }
+            if (loading) item { LxLoading() }
+            else if (shown.isEmpty()) item { LxCenteredMessage("Nothing here yet.") }
+            else items(shown, key = { it.id }) { notification ->
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            if (!notification.isRead) {
+                                appComponent.notificationBadgeRefresher.markRead(notification.id)
+                            }
+                            when {
+                                notification.conversationId != null -> onOpenChat(notification.conversationId)
+                                notification.post != null -> onOpenPost(notification.post.id)
+                                notification.account.id.isNotBlank() ->
+                                    onOpenAccount(notification.account.id, notification.account.username)
+                            }
                         }
-                        when {
-                            notification.conversationId != null -> onOpenChat(notification.conversationId)
-                            notification.post != null -> onOpenPost(notification.post.id)
-                            notification.account.id.isNotBlank() ->
+                        .background(if (!notification.isRead) p.fill else Color.Transparent)
+                        .padding(horizontal = 16.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(
+                        Modifier.size(44.dp).clip(CircleShape).clickable {
+                            if (notification.account.id.isNotBlank()) {
                                 onOpenAccount(notification.account.id, notification.account.username)
+                            }
+                        }
+                    ) {
+                        LxAvatar(notification.account, size = 44.dp)
+                        Box(
+                            Modifier.align(Alignment.BottomEnd).size(19.dp).clip(CircleShape)
+                                .background(p.accent),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                vectorResource(notificationIcon(notification.type)),
+                                contentDescription = null,
+                                tint = p.accentContrast,
+                                modifier = Modifier.size(11.dp),
+                            )
                         }
                     }
-                    .background(if (!notification.isRead) p.fill else Color.Transparent)
-                    .padding(horizontal = 16.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(44.dp)) {
-                    LxAvatar(notification.account, size = 44.dp)
-                    Box(
-                        Modifier.align(Alignment.BottomEnd).size(19.dp).clip(CircleShape)
-                            .background(p.accent),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            vectorResource(notificationIcon(notification.type)),
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            buildString {
+                                append(notification.account.displayname ?: notification.account.username)
+                                append(" ")
+                                append(notificationText(notification.type))
+                            },
+                            color = p.text,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(relativeTime(notification.createdAt), color = p.muted, fontSize = 11.sp)
+                    }
+                    notification.post?.mediaAttachments?.firstOrNull()?.let { media ->
+                        AsyncImage(
+                            model = media.previewUrl ?: media.url,
                             contentDescription = null,
-                            tint = p.accentContrast,
-                            modifier = Modifier.size(11.dp),
+                            modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
                         )
                     }
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        buildString {
-                            append(notification.account.displayname ?: notification.account.username)
-                            append(" ")
-                            append(notificationText(notification.type))
-                        },
-                        color = p.text,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(relativeTime(notification.createdAt), color = p.muted, fontSize = 11.sp)
-                }
-                notification.post?.mediaAttachments?.firstOrNull()?.let { media ->
-                    AsyncImage(
-                        model = media.previewUrl ?: media.url,
-                        contentDescription = null,
-                        modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
-                    )
-                }
-                if (!notification.isRead) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(p.danger))
+                    if (!notification.isRead) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(p.danger))
+                    }
                 }
             }
         }

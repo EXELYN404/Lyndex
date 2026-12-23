@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.di.AppComponent
+import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Visibility
 import com.exelyn.lyndex.domain.model.request.NewPostRequest
 import com.exelyn.lyndex.domain.service.utils.Resource
@@ -52,6 +54,7 @@ import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -79,6 +82,19 @@ fun LxCreateScreen(
     var sensitive by remember { mutableStateOf(false) }
     var comments by remember { mutableStateOf(true) }
     var publishing by remember { mutableStateOf(false) }
+    var mentionMatches by remember { mutableStateOf<List<Account>>(emptyList()) }
+
+    LaunchedEffect(caption) {
+        val query = activeMentionQuery(caption)
+        if (query.isNullOrBlank()) {
+            mentionMatches = emptyList()
+            return@LaunchedEffect
+        }
+        delay(220)
+        appComponent.exploreService.search(query, limit = 6, includePosts = false).collect { result ->
+            if (result is Resource.Success) mentionMatches = result.data.accounts
+        }
+    }
 
     val picker = rememberFilePickerLauncher(
         type = FileKitType.Image,
@@ -232,6 +248,15 @@ fun LxCreateScreen(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.fill)
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
+                if (mentionMatches.isNotEmpty()) {
+                    LxMentionSuggestions(
+                        accounts = mentionMatches,
+                        onPick = { username ->
+                            caption = applyMention(caption, username)
+                            mentionMatches = emptyList()
+                        },
+                    )
+                }
                 Box(Modifier.fillMaxWidth().height(82.dp)) {
                     if (caption.isEmpty()) Text("Write a caption…", color = p.faint, fontSize = 14.sp)
                     BasicTextField(

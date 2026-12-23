@@ -218,6 +218,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         onOpenSettings = { go(LxRoute.Settings) },
                         onCreate = { go(LxRoute.Create) },
                         onExplore = { go(LxRoute.Explore) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     LxRoute.Explore -> LxExploreScreen(
@@ -236,6 +237,7 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                     LxRoute.Inbox -> LxInboxScreen(
                         appComponent = appComponent,
                         onOpenChat = { go(LxRoute.Chat(it)) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                         onNewMessage = { go(LxRoute.NewMessage) },
                         onNewGroup = { go(LxRoute.NewGroup) },
                     )
@@ -280,12 +282,14 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         appComponent = appComponent,
                         onBack = back,
                         onOpenChat = { go(LxRoute.Chat(it)) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     LxRoute.NewGroup -> LxNewGroupScreen(
                         appComponent = appComponent,
                         onBack = back,
                         onCreated = { go(LxRoute.Chat(it)) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     is LxRoute.AccountProfile -> LxAccountProfileScreen(
@@ -309,12 +313,14 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
                         conversationId = current.conversationId,
                         onBack = back,
                         onOpenGroupInfo = { go(LxRoute.GroupInfo(it)) },
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
 
                     is LxRoute.GroupInfo -> LxGroupInfoScreen(
                         appComponent = appComponent,
                         conversationId = current.conversationId,
                         onBack = back,
+                        onOpenAccount = { id, username -> go(LxRoute.AccountProfile(id, username)) },
                     )
                 }
             }

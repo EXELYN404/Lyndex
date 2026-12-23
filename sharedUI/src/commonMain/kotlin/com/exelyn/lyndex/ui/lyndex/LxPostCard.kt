@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,11 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -62,6 +60,7 @@ fun LxPostCard(
     onComment: () -> Unit = onOpen,
     onShare: () -> Unit = {},
     onMore: (() -> Unit)? = null,
+    onOpenAccount: (Account) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val scope = rememberCoroutineScope()
@@ -78,8 +77,12 @@ fun LxPostCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                LxAvatar(post.account, size = 38.dp)
-                Column(Modifier.weight(1f)) {
+                Box(Modifier.clip(CircleShape).clickable { onOpenAccount(post.account) }) {
+                    LxAvatar(post.account, size = 38.dp)
+                }
+                Column(
+                    Modifier.weight(1f).clickable { onOpenAccount(post.account) },
+                ) {
                     Text(
                         post.account.displayname ?: post.account.username,
                         color = p.text,
@@ -250,19 +253,14 @@ fun LxPostCard(
 
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
                 Text("$likes likes", color = p.text, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            append(post.account.username)
-                        }
-                        append(" ")
-                        append(post.content)
-                    },
+                LxRichText(
+                    text = post.content,
+                    onOpenAccount = { onOpenAccount(Account(id = "", username = it)) },
+                    prefixUsername = post.account.username,
                     color = p.text,
                     fontSize = 13.5.sp,
                     lineHeight = 20.sp,
                     maxLines = 6,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 3.dp),
                 )
                 if (post.place?.name != null) {

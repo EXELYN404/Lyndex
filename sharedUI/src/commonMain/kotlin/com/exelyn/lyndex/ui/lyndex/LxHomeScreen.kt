@@ -61,6 +61,7 @@ fun LxHomeScreen(
     onOpenSettings: () -> Unit,
     onCreate: () -> Unit,
     onExplore: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
@@ -103,11 +104,8 @@ fun LxHomeScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().background(p.bg),
-        contentPadding = PaddingValues(bottom = 102.dp),
-    ) {
-        item {
+    Column(Modifier.fillMaxSize().background(p.bg)) {
+        Box(Modifier.fillMaxWidth().background(p.bg)) {
             LxTopBar(brand = true, actions = {
                 LxIconButton(Res.drawable.search, "Search", onExplore)
                 Box {
@@ -138,100 +136,105 @@ fun LxHomeScreen(
             })
         }
 
-        item { Spacer(Modifier.height(8.dp)) }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf("Home", "Local", "Global").forEachIndexed { index, label ->
+                Box(
+                    Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp))
+                        .background(if (tab == index) p.surface3 else Color.Transparent)
+                        .clickable { tab = index },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        color = if (tab == index) p.text else p.muted,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
 
-        item {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf("Home", "Local", "Global").forEachIndexed { index, label ->
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = 102.dp),
+        ) {
+            item {
+                Spacer(Modifier.height(12.dp))
+                LxStoriesRow(appComponent = appComponent, me = me, onOpenAccount = onOpenAccount)
+                Spacer(Modifier.height(4.dp))
+            }
+
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+                        .clip(RoundedCornerShape(18.dp)).background(p.surface)
+                        .clickable(onClick = onCreate)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    LxAvatar(me, name = activeUserName, size = 34.dp)
+                    Text("Share a new moment…", color = p.faint, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
                     Box(
-                        Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp))
-                            .background(if (tab == index) p.surface3 else Color.Transparent)
-                            .clickable { tab = index },
+                        Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(p.accent),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            label,
-                            color = if (tab == index) p.text else p.muted,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
+                        Icon(
+                            vectorResource(Res.drawable.add_circle),
+                            contentDescription = "New post",
+                            tint = p.accentContrast,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             }
-        }
 
-        item {
-            Spacer(Modifier.height(12.dp))
-            LxStoriesRow(appComponent = appComponent, me = me)
-            Spacer(Modifier.height(4.dp))
-        }
-
-        item {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
-                    .clip(RoundedCornerShape(18.dp)).background(p.surface)
-                    .clickable(onClick = onCreate)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                LxAvatar(me, name = activeUserName, size = 34.dp)
-                Text("Share a new moment…", color = p.faint, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
-                Box(
-                    Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(p.accent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        vectorResource(Res.drawable.add_circle),
-                        contentDescription = "New post",
-                        tint = p.accentContrast,
-                        modifier = Modifier.size(18.dp),
-                    )
+            when {
+                loading && posts.isEmpty() -> item { LxLoading() }
+                error != null && posts.isEmpty() -> item {
+                    Column(
+                        Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(error!!, color = p.muted, fontSize = 13.sp)
+                        Spacer(Modifier.height(10.dp))
+                        LxButton("Try again", onClick = { reload++ })
+                    }
                 }
-            }
-        }
-
-        when {
-            loading && posts.isEmpty() -> item { LxLoading() }
-            error != null && posts.isEmpty() -> item {
-                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(error!!, color = p.muted, fontSize = 13.sp)
-                    Spacer(Modifier.height(10.dp))
-                    LxButton("Try again", onClick = { reload++ })
-                }
-            }
-            posts.isEmpty() -> item { LxCenteredMessage("No posts yet.") }
-            else -> items(posts, key = { it.uiKey }) { post ->
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 7.dp)) {
-                    LxPostCard(
-                        post = post,
-                        onOpen = { onOpenPost(post.id) },
-                        onLike = { liked ->
-                            val result = (if (liked) appComponent.postService.likePost(post.id)
-                            else appComponent.postService.unlikePost(post.id)).last()
-                            if (result is Resource.Error) {
-                                toast(result.message.orEmpty())
-                                false
-                            } else true
-                        },
-                        onBookmark = { saved ->
-                            val result = (if (saved) appComponent.postService.bookmarkPost(post.id)
-                            else appComponent.postService.unBookmarkPost(post.id)).last()
-                            if (result is Resource.Error) {
-                                toast(result.message.orEmpty())
-                                false
-                            } else true
-                        },
-                        onShare = {
-                            appComponent.platform.shareText(
-                                "${post.content}\n\n@${post.account.username} on Lyndex".trim()
-                            )
-                        },
-                        onMore = null,
-                    )
+                posts.isEmpty() -> item { LxCenteredMessage("No posts yet.") }
+                else -> items(posts, key = { it.uiKey }) { post ->
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 7.dp)) {
+                        LxPostCard(
+                            post = post,
+                            onOpen = { onOpenPost(post.id) },
+                            onLike = { liked ->
+                                val result = (if (liked) appComponent.postService.likePost(post.id)
+                                else appComponent.postService.unlikePost(post.id)).last()
+                                if (result is Resource.Error) {
+                                    toast(result.message.orEmpty())
+                                    false
+                                } else true
+                            },
+                            onBookmark = { saved ->
+                                val result = (if (saved) appComponent.postService.bookmarkPost(post.id)
+                                else appComponent.postService.unBookmarkPost(post.id)).last()
+                                if (result is Resource.Error) {
+                                    toast(result.message.orEmpty())
+                                    false
+                                } else true
+                            },
+                            onShare = {
+                                appComponent.platform.shareText(
+                                    "${post.content}\n\n@${post.account.username} on Lyndex".trim()
+                                )
+                            },
+                            onMore = null,
+                            onOpenAccount = { account -> onOpenAccount(account.id, account.username) },
+                        )
+                    }
                 }
             }
         }

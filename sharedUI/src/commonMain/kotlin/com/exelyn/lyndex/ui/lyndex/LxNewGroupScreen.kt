@@ -49,6 +49,7 @@ fun LxNewGroupScreen(
     appComponent: AppComponent,
     onBack: () -> Unit,
     onCreated: (String) -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val scope = rememberCoroutineScope()
@@ -135,7 +136,13 @@ fun LxNewGroupScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        LxAvatar(account, size = 42.dp)
+                        Box(
+                            Modifier.clip(CircleShape).clickable {
+                                onOpenAccount(account.id, account.username)
+                            }
+                        ) {
+                            LxAvatar(account, size = 42.dp)
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(
                                 account.displayname ?: account.username,

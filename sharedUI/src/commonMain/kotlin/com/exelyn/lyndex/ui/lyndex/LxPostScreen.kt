@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -37,21 +38,20 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.di.AppComponent
+import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.general.ReplyChildrenState
 import com.exelyn.lyndex.domain.service.general.ReplyNode
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.Sfx
 import com.exelyn.lyndex.utils.playSfx
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -89,7 +89,20 @@ fun LxPostScreen(
     var reload by remember { mutableStateOf(0) }
     var sensitiveRevealed by remember(postId) { mutableStateOf(false) }
     var deleteArmed by remember(postId) { mutableStateOf(false) }
+    var mentionMatches by remember { mutableStateOf<List<Account>>(emptyList()) }
     val myId = appComponent.authService.getCurrentSession()?.accountId
+
+    LaunchedEffect(input) {
+        val query = activeMentionQuery(input)
+        if (query.isNullOrBlank()) {
+            mentionMatches = emptyList()
+            return@LaunchedEffect
+        }
+        delay(220)
+        appComponent.exploreService.search(query, limit = 6, includePosts = false).collect { result ->
+            if (result is Resource.Success) mentionMatches = result.data.accounts
+        }
+    }
 
     LaunchedEffect(postId, reload) {
         appComponent.postService.getPostById(postId).collect {
@@ -327,12 +340,10 @@ fun LxPostScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 2.dp),
                     )
-                    Text(
-                        buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(current.account.username) }
-                            append(" ")
-                            append(current.content)
-                        },
+                    LxRichText(
+                        text = current.content,
+                        onOpenAccount = { onOpenAccount("", it) },
+                        prefixUsername = current.account.username,
                         color = p.text,
                         fontSize = 13.5.sp,
                         lineHeight = 20.sp,
@@ -366,7 +377,13 @@ fun LxPostScreen(
                             .padding(start = 16.dp + (depth * 26).dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        LxAvatar(reply.account, size = if (depth == 0) 34.dp else 27.dp)
+                        Box(
+                            Modifier.clip(CircleShape).clickable {
+                                onOpenAccount(reply.account.id, reply.account.username)
+                            }
+                        ) {
+                            LxAvatar(reply.account, size = if (depth == 0) 34.dp else 27.dp)
+                        }
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -374,11 +391,19 @@ fun LxPostScreen(
                                     color = p.text,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).clickable {
+                                        onOpenAccount(reply.account.id, reply.account.username)
+                                    },
                                 )
                                 Text(relativeTime(reply.createdAt), color = p.muted, fontSize = 10.5.sp)
                             }
-                            Text(reply.content, color = p.text, fontSize = 13.sp, lineHeight = 19.sp)
+                            LxRichText(
+                                text = reply.content,
+                                onOpenAccount = { onOpenAccount("", it) },
+                                color = p.text,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                            )
                             Row(
                                 Modifier.padding(top = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -465,6 +490,15 @@ fun LxPostScreen(
                             modifier = Modifier.clickable { commentReplyTo = null },
                         )
                     }
+                }
+                if (mentionMatches.isNotEmpty()) {
+                    LxMentionSuggestions(
+                        accounts = mentionMatches,
+                        onPick = { username ->
+                            input = applyMention(input, username)
+                            mentionMatches = emptyList()
+                        },
+                    )
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),

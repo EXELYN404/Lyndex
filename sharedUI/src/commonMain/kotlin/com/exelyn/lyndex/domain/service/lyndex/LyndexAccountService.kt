@@ -103,10 +103,13 @@ class LyndexAccountService(
 
     override fun getAccount(accountId: String, username: String): Flow<Resource<Account>> =
         flowResult {
-            api.get<List<LyndexProfileDto>>(
-                "/profiles",
+            val query = if (accountId.isBlank()) {
+                mapOf("select" to PROFILE_SELECT, "username" to "eq.$username")
+            } else {
                 mapOf("select" to PROFILE_SELECT, "id" to "eq.$accountId")
-            ).firstOrNull()?.toAccount() ?: error("Account not found")
+            }
+            api.get<List<LyndexProfileDto>>("/profiles", query)
+                .firstOrNull()?.toAccount() ?: error("Account not found")
         }
 
     override fun getAccountByUsername(username: String): Flow<Resource<Account>> = flowResult {

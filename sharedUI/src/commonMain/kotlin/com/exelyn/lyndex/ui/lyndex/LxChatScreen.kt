@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -100,6 +101,7 @@ fun LxChatScreen(
     conversationId: String,
     onBack: () -> Unit,
     onOpenGroupInfo: (String) -> Unit,
+    onOpenAccount: (String, String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val toast = LocalLxToast.current
@@ -312,15 +314,26 @@ fun LxChatScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             LxIconButton(Res.drawable.arrow_left, "Back", onBack)
-            if (chat?.isGroup == true) {
-                LxGroupAvatar(chat?.accounts.orEmpty(), size = 36.dp)
-            } else {
-                LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
+            val directAccount = chat?.accounts?.firstOrNull()
+            val openHeader = {
+                if (chat?.isGroup == true) {
+                    onOpenGroupInfo(conversationId)
+                } else if (chat != null) {
+                    onOpenAccount(
+                        directAccount?.id ?: chat?.participantId.orEmpty(),
+                        directAccount?.username ?: chat?.username.orEmpty(),
+                    )
+                }
+            }
+            Box(Modifier.clip(CircleShape).clickable(onClick = openHeader)) {
+                if (chat?.isGroup == true) {
+                    LxGroupAvatar(chat?.accounts.orEmpty(), size = 36.dp)
+                } else {
+                    LxAvatar(name = chat?.name, url = chat?.avatar, size = 36.dp)
+                }
             }
             Column(
-                Modifier.weight(1f).clickable {
-                    if (chat?.isGroup == true) onOpenGroupInfo(conversationId)
-                },
+                Modifier.weight(1f).clickable(onClick = openHeader),
             ) {
                 Text(
                     chat?.name.orEmpty(),
@@ -384,6 +397,7 @@ fun LxChatScreen(
                                 showAvatar = !message.isAuthor && changedSender,
                                 showSenderName = currentChat.isGroup && !message.isAuthor && changedSender,
                                 onOpenActions = { actionMessage = message },
+                                onOpenAccount = onOpenAccount,
                                 onReact = { emoji ->
                                     if (message.deliveryState != MessageDeliveryState.PENDING) {
                                         scope.launch {
@@ -549,7 +563,6 @@ fun LxChatScreen(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LxReplyQuote(
     label: String,
@@ -559,43 +572,54 @@ private fun LxReplyQuote(
     bottomPadding: Dp = 8.dp,
 ) {
     val p = LocalLxPalette.current
+    val dark = p.bg.luminance() < 0.5f
     val shape = RoundedCornerShape(10.dp)
-    val container = if (mine) p.bg.copy(alpha = 0.06f) else p.text.copy(alpha = 0.07f)
-    val outline = if (mine) p.bg.copy(alpha = 0.16f) else p.text.copy(alpha = 0.11f)
-    val barColor = if (mine) p.accentContrast.copy(alpha = 0.55f) else p.accent.copy(alpha = 0.9f)
-    val labelColor = if (mine) p.accentContrast.copy(alpha = 0.78f) else p.text.copy(alpha = 0.86f)
-    val previewColor = if (mine) p.accentContrast.copy(alpha = 0.60f) else p.text.copy(alpha = 0.58f)
+    val container = when {
+        mine && dark -> p.bg.copy(alpha = 0.78f)
+        mine -> Color.White.copy(alpha = 0.18f)
+        else -> p.surface3
+    }
+    val outline = when {
+        mine && !dark -> Color.White.copy(alpha = 0.20f)
+        dark -> Color.White.copy(alpha = 0.08f)
+        else -> Color.Black.copy(alpha = 0.08f)
+    }
+    val lightOnBubble = mine && !dark
+    val barColor = if (lightOnBubble) p.accentContrast else p.accent
+    val labelColor = if (lightOnBubble) p.accentContrast.copy(alpha = 0.92f) else p.text.copy(alpha = 0.92f)
+    val previewColor = if (lightOnBubble) p.accentContrast.copy(alpha = 0.66f) else p.text.copy(alpha = 0.62f)
 
     Row(
         modifier.fillMaxWidth().padding(bottom = bottomPadding)
             .clip(shape)
             .background(container)
             .border(1.dp, outline, shape)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.width(2.5.dp).height(28.dp)
+            Modifier.width(3.dp).height(30.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(barColor)
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 label,
                 color = labelColor,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 10.5.sp,
+                lineHeight = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.2.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 preview,
                 color = previewColor,
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
+                fontSize = 12.5.sp,
+                lineHeight = 16.5.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -610,12 +634,18 @@ private fun LxBubble(
     showAvatar: Boolean,
     showSenderName: Boolean,
     onOpenActions: () -> Unit,
+    onOpenAccount: (String, String) -> Unit,
     onReact: (String) -> Unit,
 ) {
     val p = LocalLxPalette.current
     val mine = message.isAuthor
-    val bubbleColor = if (mine) p.accent else p.fill
-    val textColor = if (mine) p.accentContrast else p.text
+    val dark = p.bg.luminance() < 0.5f
+    val bubbleColor = when {
+        mine && dark -> p.surface3
+        mine -> p.accent
+        else -> p.fill
+    }
+    val textColor = if (mine && !dark) p.accentContrast else p.text
     val status = outgoingStatusLabel(
         createdAt = message.timestamp,
         deliveredAt = null,
@@ -630,7 +660,14 @@ private fun LxBubble(
         verticalAlignment = Alignment.Bottom,
     ) {
         if (!mine) {
-            Box(Modifier.size(26.dp)) {
+            Box(
+                Modifier.size(26.dp).clip(CircleShape).clickable {
+                    val username = message.senderUsername.orEmpty()
+                    if (username.isNotBlank()) {
+                        onOpenAccount(message.senderId.orEmpty(), username)
+                    }
+                }
+            ) {
                 if (showAvatar) {
                     LxAvatar(
                         name = message.senderName ?: message.senderUsername,
@@ -651,7 +688,12 @@ private fun LxBubble(
                     color = p.muted,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 7.dp, bottom = 3.dp),
+                    modifier = Modifier.padding(start = 7.dp, bottom = 3.dp).clickable {
+                        val username = message.senderUsername.orEmpty()
+                        if (username.isNotBlank()) {
+                            onOpenAccount(message.senderId.orEmpty(), username)
+                        }
+                    },
                 )
             }
             Column(
@@ -663,7 +705,7 @@ private fun LxBubble(
                         bottomEnd = if (mine) 5.dp else 20.dp,
                     )
                 ).background(bubbleColor)
-                    .combinedClickable(onClick = onOpenActions, onLongClick = onOpenActions)
+                    .combinedClickable(onClick = {}, onLongClick = onOpenActions)
                     .padding(horizontal = 13.dp, vertical = 9.dp),
             ) {
                 message.replyTo?.let { reply ->
