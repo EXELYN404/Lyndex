@@ -57,16 +57,17 @@ const ACCOUNTS = {
 
 const RAW_ME = {
   id: "me",
-  username: "ariavale",
-  display_name: "Aria Vale",
+  username: "exelyn404",
+  display_name: "Exelyn Research",
   avatar: "assets/avatars/aria.webp",
-  note: "Visual designer chasing light and grain. #film #design #landscape",
+  note: "Building Lyndex at Exelyn Research. #film #design #landscape",
   followers_count: 1284,
   following_count: 231,
   bot: false,
 };
 
 const RAW_POSTS = [
+  { id: "p0", created_at: ago(18), content: "Lyndex 0.1.12 is taking shape: quieter chats, photo-first messages and a verified developer account. #lyndex #build", account: RAW_ME, media_attachments: [{ id: "m0", type: "image", url: "assets/media/10.webp", description: "Lyndex preview" }], favourites_count: 96, reblogs_count: 7, replies_count: 3, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [
     { id: "m1a", type: "image", url: "assets/media/01.webp", description: "Ridge at golden hour" },
     { id: "m1b", type: "image", url: "assets/media/02.webp", description: "Pine shadow" },
@@ -240,6 +241,14 @@ function avatarStack(accounts, size) {
   return `<div class="avatar-stack">${accounts.slice(0, 2).map((a) => avatarEl(a, size)).join("")}</div>`;
 }
 
+const VERIFIED_USERNAMES = new Set(["exelyn404"]);
+
+function verifiedBadge(username, size = 13) {
+  const handle = String(username || "").replace(/^@/, "").trim().toLowerCase();
+  if (!VERIFIED_USERNAMES.has(handle)) return "";
+  return `<span class="verified-badge" style="width:${size}px;height:${size}px" title="Terverifikasi" aria-label="Terverifikasi">${icon("check")}</span>`;
+}
+
 function topbar(opts) {
   const left = opts.back
     ? `<button class="iconbtn" data-action="back" aria-label="Back">${icon("back")}</button>${opts.title ? `<div class="title">${esc(opts.title)}</div>` : ""}`
@@ -303,7 +312,7 @@ function postCard(post, index) {
     <div class="post-head">
       ${avatarEl(post.account, 38)}
       <div class="who">
-        <div class="name">${esc(post.account.displayName)} <span class="verified">${icon("verified")}</span></div>
+        <div class="name">${esc(post.account.displayName)}${verifiedBadge(post.account.username, 13)}</div>
         <div class="handle">@${esc(post.account.username)} · ${timeAgo(post.createdAt)}</div>
       </div>
     </div>
@@ -316,16 +325,16 @@ function postCard(post, index) {
     </div>
     <div class="post-body">
       <div class="likes">${post.likes + (liked ? 1 : 0)} likes</div>
-      <div class="caption"><b>${esc(post.account.username)}</b> ${linkify(post.content)}</div>
+      <div class="caption"><b>${esc(post.account.username)}</b>${verifiedBadge(post.account.username, 10)} ${linkify(post.content)}</div>
       ${place ? `<div class="post-place">${icon("pin")}<span>${esc(place)}</span></div>` : ""}
-      ${firstComment ? `<button class="comment-preview" data-action="open-post:${post.id}"><b>${esc(firstComment.account.username)}</b> ${esc(firstComment.content)}</button>` : ""}
+      ${firstComment ? `<button class="comment-preview" data-action="open-post:${post.id}"><b>${esc(firstComment.account.username)}</b>${verifiedBadge(firstComment.account.username, 10)} ${esc(firstComment.content)}</button>` : ""}
       ${commentCount ? `<button class="view-comments" data-action="open-post:${post.id}">View all ${commentCount} comments</button>` : ""}
     </div>
   </article>`;
 }
 
 function timelineFor(tab) {
-  const local = new Set(["nova", "kai", "june"]);
+  const local = new Set(["exelyn404", "nova", "kai", "june"]);
   if (tab === "local") return state.posts.filter((p) => local.has(p.account.username));
   if (tab === "global") return [...state.posts].sort((a, b) => b.likes - a.likes);
   return state.posts;
@@ -354,7 +363,7 @@ function exploreScreen() {
 function profileRow(account) {
   const following = state.following.has(account.username);
   const followers = account.followers ?? account.followers_count ?? 0;
-  return `<div class="profile-row">${avatarEl(account, 42)}<div class="who"><div class="name">${esc(account.displayName)}</div><div class="handle">@${esc(account.username)} · ${followers.toLocaleString()} followers</div></div><button class="btn small ${following ? "ghost" : "primary"}" data-action="follow:${account.username}">${following ? "Following" : "Follow"}</button></div>`;
+  return `<div class="profile-row">${avatarEl(account, 42)}<div class="who"><div class="name">${esc(account.displayName)}${verifiedBadge(account.username, 12)}</div><div class="handle">@${esc(account.username)} · ${followers.toLocaleString()} followers</div></div><button class="btn small ${following ? "ghost" : "primary"}" data-action="follow:${account.username}">${following ? "Following" : "Follow"}</button></div>`;
 }
 
 function notifIcon(type) {
@@ -366,7 +375,7 @@ function notifIcon(type) {
 function notifRow(n) {
   return `<button class="notif ${n.unread ? "unread" : ""}" data-action="${n.post ? `open-post:${n.post}` : "toast:Profile"}">
     <div class="notif-avatar">${avatarEl(n.account, 44)}<span class="notif-badge">${icon(notifIcon(n.type))}</span></div>
-    <div class="notif-body"><div class="notif-text"><b>${esc(n.account.displayName)}</b> ${esc(n.text)}</div><div class="notif-time">${timeAgo(n.time)}</div></div>
+    <div class="notif-body"><div class="notif-text"><b>${esc(n.account.displayName)}</b>${verifiedBadge(n.account.username, 11)} ${esc(n.text)}</div><div class="notif-time">${timeAgo(n.time)}</div></div>
     ${n.post ? `<div class="notif-thumb art-${Number(n.post.slice(1)) % 6 || 1}"><img src="assets/media/${String(((Number(n.post.slice(1)) - 1) % 9) + 1).padStart(2, "0")}.webp" alt="" loading="lazy"></div>` : ""}
     ${n.unread ? `<span class="unread-dot"></span>` : ""}
   </button>`;
@@ -388,7 +397,7 @@ function notificationsScreen() {
 function commentRow(c) {
   return `<div class="comment">${avatarEl(c.account, 34)}
     <div class="comment-body">
-      <div class="comment-head"><b>${esc(c.account.displayName)}</b><span>${timeAgo(c.created_at)}</span></div>
+      <div class="comment-head"><b>${esc(c.account.displayName)}</b>${verifiedBadge(c.account.username, 11)}<span>${timeAgo(c.created_at)}</span></div>
       <div class="comment-text">${linkify(c.content)}</div>
       <button class="comment-like" data-action="toast:Comment liked">${icon("heart")}<span>${c.likes ?? 0}</span></button>
     </div>
@@ -406,7 +415,7 @@ function postScreen() {
     <article class="post detail">
       <div class="post-head">
         ${avatarEl(post.account, 38)}
-        <div class="who"><div class="name">${esc(post.account.displayName)} <span class="verified">${icon("verified")}</span></div><div class="handle">@${esc(post.account.username)}</div></div>
+        <div class="who"><div class="name">${esc(post.account.displayName)}${verifiedBadge(post.account.username, 13)}</div><div class="handle">@${esc(post.account.username)}</div></div>
         <button class="btn small ghost" data-action="follow:${esc(post.account.username)}">${state.following.has(post.account.username) ? "Following" : "Follow"}</button>
       </div>
       <div class="media art-${(index % 6) + 1} detail-media" data-post="${post.id}">
@@ -423,7 +432,7 @@ function postScreen() {
       </div>
       <div class="post-body">
         <div class="likes">${post.likes + (liked ? 1 : 0)} likes</div>
-        <div class="caption"><b>${esc(post.account.username)}</b> ${linkify(post.content)}</div>
+        <div class="caption"><b>${esc(post.account.username)}</b>${verifiedBadge(post.account.username, 10)} ${linkify(post.content)}</div>
         ${place ? `<div class="post-place">${icon("pin")}<span>${esc(place)}</span></div>` : ""}
       </div>
       <div class="post-stamp">${timeAgo(post.createdAt)} ago · ${esc(post.visibility)}</div>
@@ -461,7 +470,7 @@ function messagesScreen() {
 function conversationRow(conv) {
   return `<button class="conv" data-action="conv:${conv.id}">
     ${avatarStack(conv.accounts, 46)}
-    <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc((conv.accounts || []).map((a) => `@${a.username}`).join(", "))} · ${esc(C.messagePreview(conv))}</div></div>
+    <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}${verifiedBadge(conv.accounts?.[0]?.username, 11)}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc((conv.accounts || []).map((a) => `@${a.username}`).join(", "))} · ${esc(C.messagePreview(conv))}</div></div>
     ${conv.unreadCount > 0 ? `<span class="unread-badge">${conv.unreadCount > 99 ? "99+" : conv.unreadCount}</span>` : ""}
   </button>`;
 }
@@ -476,15 +485,27 @@ function chatScreen() {
   const conv = state.conversations.find((c) => c.id === state.activeConv);
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
-  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
-    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${m.image ? `<img class="chat-photo" src="${m.image}" alt="Photo" loading="lazy">` : linkify(m.content)}<span class="stamp"><span class="stamp-text">${timeAgo(m.createdAt)}</span>${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
+  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}${verifiedBadge(conv.accounts?.[0]?.username, 12)}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
+    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map(chatMessage).join("")}</div>
     <div class="chat-compose"><div class="input"><button class="iconbtn" data-action="chat-image" aria-label="Send photo">${icon("image")}</button><input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
+}
+
+function chatMessage(m) {
+  const mine = m.accountId === "me";
+  const stamp = `<span class="stamp-text">${timeAgo(m.createdAt)}</span>${mine ? receiptEl(m.receipt) : ""}`;
+  if (m.image) {
+    return `<button class="chat-photo-card ${mine ? "me" : "them"}" data-action="view-image:${esc(m.image)}" aria-label="Open photo">
+      <img src="${esc(m.image)}" alt="Photo" loading="lazy">
+      <span class="chat-photo-stamp">${stamp}</span>
+    </button>`;
+  }
+  return `<div class="bubble ${mine ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${stamp}</span></div>`;
 }
 
 function settingsScreen() {
   return `${topbar({ title: "Settings" })}
     <div class="settings">
-      <button class="acct-card" data-action="go:profile">${avatarEl(state.me, 48)}<div><div class="name">${esc(state.me.displayName)}</div><div class="handle">@${esc(state.me.username)}</div></div><div class="grow"></div><span class="chev">${icon("chevron")}</span></button>
+      <button class="acct-card" data-action="go:profile">${avatarEl(state.me, 48)}<div><div class="name">${esc(state.me.displayName)}${verifiedBadge(state.me.username, 13)}</div><div class="handle">@${esc(state.me.username)}</div></div><div class="grow"></div><span class="chev">${icon("chevron")}</span></button>
       <div class="group-title">Preferences</div>
       <div class="group">
         ${navRow("moon", "Theme", state.theme === "dark" ? "Dark" : "Light", "theme:toggle")}
@@ -501,11 +522,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.11", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.12", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.11 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.12 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -523,7 +544,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.11</div>
+      <div class="ver">Version 0.1.12</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
@@ -548,7 +569,7 @@ function profileScreen() {
   return `<div class="profile-cover"><div class="profile-top"><button class="iconbtn" data-action="go:settings" aria-label="Settings">${icon("settings")}</button></div></div>
     <div class="profile-head">
       <div style="display:flex;align-items:flex-end;justify-content:space-between">${avatarEl(state.me, 78)}</div>
-      <div class="name">${esc(state.me.displayName)}</div>
+      <div class="name">${esc(state.me.displayName)}${verifiedBadge(state.me.username, 16)}</div>
       <div class="handle">@${esc(state.me.username)}</div>
       <div class="bio">${linkify(state.me.note)}</div>
       <div class="stats"><div class="stat"><b>${state.posts.length}</b><span>posts</span></div><div class="stat"><b>${state.me.followers.toLocaleString()}</b><span>followers</span></div><div class="stat"><b>${state.me.following}</b><span>following</span></div></div>
@@ -698,6 +719,19 @@ function publish() {
   toast("Post published");
 }
 
+function openLightbox(src) {
+  const box = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  if (!box || !img || !src) return;
+  img.src = src;
+  box.hidden = false;
+}
+
+function closeLightbox() {
+  const box = document.getElementById("lightbox");
+  if (box) box.hidden = true;
+}
+
 /* ---------------------------------------------------------------- events */
 document.addEventListener("click", (event) => {
   const el = event.target.closest("[data-action]");
@@ -783,6 +817,12 @@ document.addEventListener("click", (event) => {
       render();
       break;
     }
+    case "view-image":
+      openLightbox(arg);
+      break;
+    case "close-viewer":
+      closeLightbox();
+      break;
     case "send":
       sendMessage();
       break;

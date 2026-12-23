@@ -46,8 +46,6 @@ import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Visibility
 import com.exelyn.lyndex.domain.model.request.NewPostRequest
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import com.exelyn.lyndex.utils.getPlatformUriObject
 import com.exelyn.lyndex.utils.toKmpUri
 import io.github.vinceglb.filekit.PlatformFile
@@ -137,12 +135,10 @@ fun LxCreateScreen(
             ).last()
             when (result) {
                 is Resource.Success -> {
-                    playSfx(Sfx.POST)
                     publishing = false
                     onPublished()
                 }
                 is Resource.Error -> {
-                    playSfx(Sfx.ERROR)
                     toast(result.message.orEmpty())
                     publishing = false
                 }

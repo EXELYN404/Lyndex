@@ -24,8 +24,6 @@ data class Message(
     val likedByIds: List<String> = emptyList(),
     val deliveryState: MessageDeliveryState = MessageDeliveryState.SENT,
     val kind: String = "text",
-    val audioUrl: String? = null,
-    val audioDurationMs: Long? = null,
     val imageUrl: String? = null,
     val replyTo: MessageReply? = null,
     val reactions: List<MessageReaction> = emptyList()
@@ -47,13 +45,17 @@ data class MessageReply(
     val body: String,
     val kind: String = "text",
     val username: String = "",
-    val displayName: String = ""
+    val displayName: String = "",
+    val imageUrl: String? = null
 ) {
+    val imageSource: String?
+        get() = imageUrl ?: body
+            .takeIf { it.startsWith(EMBEDDED_IMAGE_PREFIX) }
+            ?.removePrefix(EMBEDDED_IMAGE_PREFIX)
+
     val preview: String
         get() = when {
-            kind == "voice" -> "Voice note"
-            kind == "image" -> "Photo"
-            body.startsWith(EMBEDDED_IMAGE_PREFIX) -> "Photo"
+            imageSource != null || kind == "image" -> "Photo"
             body.isBlank() -> "Message"
             body.length > 90 -> body.take(87) + "…"
             else -> body

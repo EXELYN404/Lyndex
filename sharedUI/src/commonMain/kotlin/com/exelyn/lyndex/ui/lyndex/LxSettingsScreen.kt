@@ -140,12 +140,15 @@ fun LxSettingsScreen(
                 ) {
                     LxAvatar(me, size = 48.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            me?.displayname ?: me?.username ?: "Lyndex account",
-                            color = p.text,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                me?.displayname ?: me?.username ?: "Lyndex account",
+                                color = p.text,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            LxVerifiedBadge(me?.username, 12.dp, Modifier.padding(start = 3.dp))
+                        }
                         Text("@${me?.username.orEmpty()}", color = p.muted, fontSize = 11.5.sp)
                     }
                     Icon(

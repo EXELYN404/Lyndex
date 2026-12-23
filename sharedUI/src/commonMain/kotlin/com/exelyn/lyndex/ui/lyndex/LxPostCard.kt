@@ -37,8 +37,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
@@ -83,14 +81,18 @@ fun LxPostCard(
                 Column(
                     Modifier.weight(1f).clickable { onOpenAccount(post.account) },
                 ) {
-                    Text(
-                        post.account.displayname ?: post.account.username,
-                        color = p.text,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            post.account.displayname ?: post.account.username,
+                            color = p.text,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        LxVerifiedBadge(post.account.username, 12.dp, Modifier.padding(start = 3.dp))
+                    }
                     Text(
                         "@${post.account.username} · ${relativeTime(post.createdAt)}",
                         color = p.muted,
@@ -216,7 +218,7 @@ fun LxPostCard(
                         liked = next
                         likeBusy = true
                         scope.launch {
-                            if (!onLike(next)) liked = !next else if (next) playSfx(Sfx.LIKE)
+                            if (!onLike(next)) liked = !next
                             likeBusy = false
                         }
                     },

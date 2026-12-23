@@ -146,11 +146,7 @@ class LyndexDirectMessagesService(
 
     override fun sendMessage(newMessage: NewMessage): Flow<Resource<Message>> = flowResult {
         val accountId = api.currentUserId()
-        val kind = when {
-            newMessage.imageUrl != null || newMessage.type == "image" -> "image"
-            newMessage.audioUrl != null || newMessage.type == "voice" -> "voice"
-            else -> "text"
-        }
+        val kind = if (newMessage.imageUrl != null || newMessage.type == "image") "image" else "text"
         val pending = PendingMessage(
             localId = "local-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000)}",
             conversationId = newMessage.conversationId,
@@ -158,8 +154,6 @@ class LyndexDirectMessagesService(
             text = newMessage.message.orEmpty(),
             createdAt = Clock.System.now().toString(),
             kind = kind,
-            audioUrl = newMessage.audioUrl,
-            audioDurationMs = newMessage.audioDurationMs,
             imageUrl = newMessage.imageUrl,
             replyToId = newMessage.inReplyToId,
             replyPreview = newMessage.replyPreview
@@ -434,10 +428,6 @@ class LyndexDirectMessagesService(
                     put("p_body", pending.text)
                     put("p_kind", pending.kind)
                     put("p_client_message_id", pending.localId)
-                    if (pending.audioUrl != null) put("p_audio_url", pending.audioUrl)
-                    if (pending.audioDurationMs != null) {
-                        put("p_audio_duration_ms", pending.audioDurationMs)
-                    }
                     if (pending.imageUrl != null) put("p_image_url", pending.imageUrl)
                     if (pending.replyToId != null) put("p_reply_to_id", pending.replyToId)
                 }
@@ -459,14 +449,16 @@ class LyndexDirectMessagesService(
             body = row.body,
             createdAt = row.createdAt,
             kind = row.kind,
-            audioUrl = row.audioUrl,
-            audioDurationMs = row.audioDurationMs,
             imageUrl = row.imageUrl,
             replyTo = pending.replyToId?.let {
+                val preview = pending.replyPreview.orEmpty()
                 LyndexMessageReplyDto(
                     id = it,
-                    body = pending.replyPreview.orEmpty(),
-                    kind = if (pending.replyPreview == "Voice note") "voice" else "text"
+                    body = preview,
+                    kind = if (preview.startsWith(EMBEDDED_IMAGE_PREFIX)) "image" else "text",
+                    imageUrl = preview
+                        .takeIf { value -> value.startsWith(EMBEDDED_IMAGE_PREFIX) }
+                        ?.removePrefix(EMBEDDED_IMAGE_PREFIX)
                 )
             },
             sender = author
@@ -488,14 +480,16 @@ class LyndexDirectMessagesService(
         timestamp = createdAt,
         deliveryState = MessageDeliveryState.PENDING,
         kind = kind,
-        audioUrl = audioUrl,
-        audioDurationMs = audioDurationMs,
         imageUrl = imageUrl,
         replyTo = replyToId?.let {
+            val preview = replyPreview.orEmpty()
             MessageReply(
                 id = it,
-                body = replyPreview.orEmpty(),
-                kind = if (replyPreview == "Voice note") "voice" else "text"
+                body = preview,
+                kind = if (preview.startsWith(EMBEDDED_IMAGE_PREFIX)) "image" else "text",
+                imageUrl = preview
+                    .takeIf { value -> value.startsWith(EMBEDDED_IMAGE_PREFIX) }
+                    ?.removePrefix(EMBEDDED_IMAGE_PREFIX)
             )
         }
     )
@@ -545,8 +539,6 @@ class LyndexDirectMessagesService(
         val body: String,
         @SerialName("created_at") val createdAt: String = "",
         val kind: String = "text",
-        @SerialName("audio_url") val audioUrl: String? = null,
-        @SerialName("audio_duration_ms") val audioDurationMs: Long? = null,
         @SerialName("image_url") val imageUrl: String? = null
     )
 

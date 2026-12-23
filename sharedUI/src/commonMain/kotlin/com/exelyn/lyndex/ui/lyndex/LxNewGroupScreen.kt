@@ -144,14 +144,17 @@ fun LxNewGroupScreen(
                             LxAvatar(account, size = 42.dp)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                account.displayname ?: account.username,
-                                color = p.text,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    account.displayname ?: account.username,
+                                    color = p.text,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                LxVerifiedBadge(account.username, 11.dp, Modifier.padding(start = 3.dp))
+                            }
                             Text(
                                 "@${account.username}",
                                 color = p.muted,

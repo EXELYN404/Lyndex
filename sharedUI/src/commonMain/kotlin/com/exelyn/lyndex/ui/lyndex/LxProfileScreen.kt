@@ -127,14 +127,19 @@ fun LxProfileScreen(
                 ) {
                     LxAvatar(account, size = 78.dp, border = 3.dp)
                 }
-                Text(
-                    account.displayname ?: account.username,
-                    color = p.text,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.6).sp,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 10.dp),
-                )
+                ) {
+                    Text(
+                        account.displayname ?: account.username,
+                        color = p.text,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.6).sp,
+                    )
+                    LxVerifiedBadge(account.username, 17.dp, Modifier.padding(start = 5.dp))
+                }
                 Text("@${account.username}", color = p.muted, fontSize = 12.5.sp)
                 if (account.note.isNotBlank()) {
                     Text(

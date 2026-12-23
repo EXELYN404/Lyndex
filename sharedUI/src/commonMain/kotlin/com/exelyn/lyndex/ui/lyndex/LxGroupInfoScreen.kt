@@ -289,14 +289,20 @@ fun LxGroupInfoScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 LxAvatar(account, size = 34.dp)
-                                Text(
-                                    account.displayname ?: account.username,
-                                    color = p.text,
-                                    fontSize = 12.5.sp,
-                                    modifier = Modifier.weight(1f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                Row(
+                                    Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        account.displayname ?: account.username,
+                                        color = p.text,
+                                        fontSize = 12.5.sp,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    LxVerifiedBadge(account.username, 11.dp, Modifier.padding(start = 3.dp))
+                                }
                                 Text(
                                     if (checked) "Selected" else "Add",
                                     color = if (checked) p.accent else p.muted,
@@ -340,14 +346,17 @@ fun LxGroupInfoScreen(
                     ) {
                         LxAvatar(account, size = 40.dp)
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                account.displayname ?: account.username,
-                                color = p.text,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    account.displayname ?: account.username,
+                                    color = p.text,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                LxVerifiedBadge(account.username, 11.dp, Modifier.padding(start = 3.dp))
+                            }
                             Text("@${account.username}", color = p.muted, fontSize = 11.sp)
                         }
                         if (canManage && account.id != myId) {

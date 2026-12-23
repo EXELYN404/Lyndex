@@ -7,8 +7,6 @@ data class NewMessage(
     val mediaIds: List<String>? = null,
     val inReplyToId: String? = null,
     val sensitive: Boolean? = null,
-    val audioUrl: String? = null,
-    val audioDurationMs: Long? = null,
     val imageUrl: String? = null,
     val replyPreview: String? = null
 )

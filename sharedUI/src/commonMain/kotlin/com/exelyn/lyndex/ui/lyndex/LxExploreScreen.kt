@@ -41,8 +41,6 @@ import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import com.exelyn.lyndex.ui.composables.explore.trending.TrendingRange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
@@ -189,12 +187,15 @@ fun LxExploreScreen(
                 ) {
                     LxAvatar(account, size = 42.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            account.displayname ?: account.username,
-                            color = p.text,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                account.displayname ?: account.username,
+                                color = p.text,
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            LxVerifiedBadge(account.username, 12.dp, Modifier.padding(start = 3.dp))
+                        }
                         Text(
                             "@${account.username} · ${account.followersCount} followers",
                             color = p.muted,
@@ -230,8 +231,7 @@ fun LxExploreScreen(
                                         } else {
                                             followingIds - account.id
                                         }
-                                        if (result.data.following) playSfx(Sfx.FOLLOW)
-                                    }
+                                                                            }
                                     is Resource.Error -> toast(result.message.orEmpty())
                                     is Resource.Loading -> Unit
                                 }

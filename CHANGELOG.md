@@ -4,6 +4,34 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.12] - 2026-12-23
+
+### Added
+
+- Verified badge for the developer account @exelyn404: an Instagram-style blue
+  check shown to everyone, next to the display name across the timeline, post
+  detail, comments, profiles, chat headers and sender labels, notifications,
+  inbox, member lists and Settings.
+
+### Changed
+
+- Chat photos now render as borderless rounded cards with a subtle shadow and a
+  timestamp overlay, instead of a coloured message bubble. Tapping a photo opens
+  a full-screen viewer with pinch zoom and double-tap reset.
+- The compose field shows upload progress while a photo is being sent.
+- Photo replies show a small thumbnail in the quote panel instead of a raw link.
+
+### Fixed
+
+- Reply metadata now carries the parent photo URL, and the client also reads the
+  text-marker fallback, so quoted images stay images.
+
+### Removed
+
+- Voice notes, recording controls, microphone permission, platform recording
+  APIs and voice-note mapping. Chats are text and photos only.
+- All interface sounds and the uisfx asset pack. The app is silent.
+
 ## [0.1.11] - 2026-12-23
 
 ### Added

@@ -39,8 +39,6 @@ import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -120,13 +118,18 @@ fun LxAccountProfileScreen(
                         Spacer(Modifier.height(10.dp))
                     }
                     LxAvatar(current, size = 78.dp, border = 3.dp)
-                    Text(
-                        current.displayname ?: current.username,
-                        color = p.text,
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(top = 10.dp),
-                    )
+                    ) {
+                        Text(
+                            current.displayname ?: current.username,
+                            color = p.text,
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        LxVerifiedBadge(current.username, 17.dp, Modifier.padding(start = 5.dp))
+                    }
                     Text("@${current.username}", color = p.muted, fontSize = 12.5.sp)
                     if (current.note.isNotBlank()) {
                         Text(
@@ -183,8 +186,7 @@ fun LxAccountProfileScreen(
                                                     )
                                                 }
                                                 following = result.data.following
-                                                if (result.data.following) playSfx(Sfx.FOLLOW)
-                                            }
+                                                                                            }
                                             is Resource.Error -> toast(result.message.orEmpty())
                                             is Resource.Loading -> Unit
                                         }

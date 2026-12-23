@@ -5,6 +5,7 @@ import com.exelyn.lyndex.di.AppComponent.LyndexClient
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Conversation
+import com.exelyn.lyndex.domain.model.EMBEDDED_IMAGE_PREFIX
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.MessageDeliveryState
@@ -110,8 +111,7 @@ data class LyndexLastMessageDto(
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("delivered_at") val deliveredAt: String? = null,
     @SerialName("read_at") val readAt: String? = null,
-    val kind: String = "text",
-    @SerialName("audio_duration_ms") val audioDurationMs: Long? = null
+    val kind: String = "text"
 )
 
 @Serializable
@@ -137,7 +137,8 @@ data class LyndexMessageReplyDto(
     val body: String = "",
     val kind: String = "text",
     val username: String = "",
-    @SerialName("display_name") val displayName: String = ""
+    @SerialName("display_name") val displayName: String = "",
+    @SerialName("image_url") val imageUrl: String? = null
 )
 
 @Serializable
@@ -155,8 +156,6 @@ data class LyndexMessageDto(
     @SerialName("delivered_at") val deliveredAt: String? = null,
     @SerialName("read_at") val readAt: String? = null,
     val kind: String = "text",
-    @SerialName("audio_url") val audioUrl: String? = null,
-    @SerialName("audio_duration_ms") val audioDurationMs: Long? = null,
     @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("like_count") val likeCount: Int = 0,
     val liked: Boolean = false,
@@ -350,9 +349,8 @@ fun LyndexConversationDto.toConversation(): Conversation = Conversation(
     accounts = if (kind == "group") members.map { it.toAccount() }
     else listOfNotNull(other?.toAccount()),
     lastMessageText = when {
-        lastMessage?.kind == "voice" -> "Voice note"
         lastMessage?.kind == "image" -> "Photo"
-        lastMessage?.body?.startsWith("lyndex-image:") == true -> "Photo"
+        lastMessage?.body?.startsWith(EMBEDDED_IMAGE_PREFIX) == true -> "Photo"
         else -> lastMessage?.body
     },
     lastMessageId = lastMessage?.id,
@@ -392,8 +390,6 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
         else -> MessageDeliveryState.SENT
     },
     kind = kind,
-    audioUrl = audioUrl,
-    audioDurationMs = audioDurationMs,
     imageUrl = imageUrl,
     replyTo = replyTo?.let {
         MessageReply(
@@ -401,7 +397,8 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
             body = it.body,
             kind = it.kind,
             username = it.username,
-            displayName = it.displayName.ifBlank { it.username }
+            displayName = it.displayName.ifBlank { it.username },
+            imageUrl = it.imageUrl
         )
     },
     reactions = reactions.map { MessageReaction(it.emoji, it.count) },

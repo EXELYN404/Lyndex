@@ -183,8 +183,14 @@ fun LxInboxScreen(
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f, fill = false),
                             )
+                            LxVerifiedBadge(
+                                conversation.accounts.firstOrNull()?.username,
+                                11.dp,
+                                Modifier.padding(start = 3.dp),
+                            )
+                            Spacer(Modifier.weight(1f))
                             if (!outgoing) {
                                 Text(
                                     relativeTime(conversation.lastActivityAt.orEmpty()),

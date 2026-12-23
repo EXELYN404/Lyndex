@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -40,10 +40,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -70,21 +69,17 @@ import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Account
 import com.exelyn.lyndex.domain.model.Chat
-import com.exelyn.lyndex.domain.model.MediaAttachment
+import com.exelyn.lyndex.domain.model.EMBEDDED_IMAGE_PREFIX
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
-import com.exelyn.lyndex.domain.service.general.NetworkProxy
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import com.exelyn.lyndex.utils.toKmpUri
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlin.math.roundToInt
-import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -92,11 +87,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.vectorResource
-import org.openani.mediamp.compose.rememberMediampPlayer
-import org.openani.mediamp.playUri
 import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.arrow_left
-import lyndex.app.generated.resources.autoplay
 import lyndex.app.generated.resources.chatbubble
 import lyndex.app.generated.resources.check
 import lyndex.app.generated.resources.check_double
@@ -106,8 +98,6 @@ import lyndex.app.generated.resources.copy
 import lyndex.app.generated.resources.error
 import lyndex.app.generated.resources.heart
 import lyndex.app.generated.resources.heart_filled
-import lyndex.app.generated.resources.mic
-import lyndex.app.generated.resources.pause
 import lyndex.app.generated.resources.photo
 import lyndex.app.generated.resources.send
 import lyndex.app.generated.resources.trash
@@ -131,11 +121,9 @@ fun LxChatScreen(
     var sending by remember { mutableStateOf(false) }
     var replyingTo by remember { mutableStateOf<Message?>(null) }
     var actionMessage by remember { mutableStateOf<Message?>(null) }
-    var recording by remember { mutableStateOf(false) }
-    var recordingStartedAt by remember { mutableLongStateOf(0L) }
-    var recordingSeconds by remember { mutableLongStateOf(0L) }
+    var uploadingImage by remember { mutableStateOf(false) }
+    var viewerUrl by remember { mutableStateOf<String?>(null) }
     var typingUsers by remember { mutableStateOf<List<Account>>(emptyList()) }
-    var heardMessageId by remember { mutableStateOf<String?>(null) }
     var loadingEarlier by remember { mutableStateOf(false) }
     var removedMessageIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -211,64 +199,37 @@ fun LxChatScreen(
         }
     }
     LaunchedEffect(chat?.messages?.lastOrNull()?.id) {
-        val last = chat?.messages?.lastOrNull()
-        if (last != null && heardMessageId != null && last.id != heardMessageId && !last.isAuthor) {
-            playSfx(Sfx.RECEIVE)
-        }
-        heardMessageId = last?.id
         val lastIndex = chat?.messages?.lastIndex ?: -1
         if (lastIndex >= 0) listState.scrollToItem(lastIndex)
     }
-    LaunchedEffect(recording) {
-        while (recording) {
-            recordingSeconds = (Clock.System.now().toEpochMilliseconds() - recordingStartedAt) / 1000
-            delay(250)
-        }
-    }
 
-    fun submit(
-        text: String,
-        audioUrl: String? = null,
-        audioDurationMs: Long? = null,
-        imageUrl: String? = null,
-    ) {
+    fun submit(text: String, imageUrl: String? = null) {
         if (sending) return
         val reply = replyingTo
+        val replyPreview = reply?.let { message ->
+            message.imageSource?.let { EMBEDDED_IMAGE_PREFIX + it } ?: message.text
+        }
         sending = true
         scope.launch {
             appComponent.directMessagesService.sendMessage(
                 NewMessage(
                     conversationId = conversationId,
                     message = text,
-                    type = when {
-                        imageUrl != null -> "image"
-                        audioUrl != null -> "voice"
-                        else -> "text"
-                    },
+                    type = if (imageUrl != null) "image" else "text",
                     inReplyToId = reply?.id,
-                    replyPreview = reply?.let {
-                        when (it.kind) {
-                            "voice" -> "Voice note"
-                            "image" -> "Photo"
-                            else -> it.text
-                        }
-                    },
-                    audioUrl = audioUrl,
-                    audioDurationMs = audioDurationMs,
+                    replyPreview = replyPreview,
                     imageUrl = imageUrl,
                 )
             ).collect { result ->
                 when (result) {
                     is Resource.Success -> {
-                        playSfx(Sfx.SEND)
                         if (result.data.deliveryState == MessageDeliveryState.PENDING) {
                             toast("Pesan masuk antrean dan akan dikirim saat online.")
                         }
                     }
                     is Resource.Error -> {
-                        playSfx(Sfx.ERROR)
                         toast(result.message.orEmpty())
-                        if (audioUrl == null && input.isBlank()) input = text
+                        if (imageUrl == null && input.isBlank()) input = text
                     }
                     is Resource.Loading -> Unit
                 }
@@ -279,31 +240,9 @@ fun LxChatScreen(
         }
     }
 
-    fun startRecording() {
-        if (sending || recording) return
-        if (!appComponent.platform.requestVoicePermission()) {
-            toast("Izinkan mikrofon, lalu ketuk mic sekali lagi.")
-            return
-        }
-        if (!appComponent.platform.startVoiceRecording()) {
-            toast("Tidak bisa mulai merekam audio.")
-            return
-        }
-        recordingStartedAt = Clock.System.now().toEpochMilliseconds()
-        recordingSeconds = 0
-        recording = true
-    }
-
-    fun cancelRecording() {
-        if (!recording) return
-        recording = false
-        recordingSeconds = 0
-        appComponent.platform.cancelVoiceRecording()
-    }
-
     fun sendImage(file: PlatformFile) {
-        if (sending) return
-        sending = true
+        if (sending || uploadingImage) return
+        uploadingImage = true
         scope.launch {
             var url: String? = null
             appComponent.directMessagesService.uploadImage(file.toKmpUri()).collect { result ->
@@ -313,61 +252,8 @@ fun LxChatScreen(
                     is Resource.Loading -> Unit
                 }
             }
-            sending = false
+            uploadingImage = false
             if (url != null) submit("", imageUrl = url)
-        }
-    }
-
-    fun sendRecording() {
-        if (sending || !recording) return
-        recording = false
-        scope.launch {
-            val voice = appComponent.platform.stopVoiceRecording()
-            if (voice == null) {
-                toast("Rekaman gagal disimpan. Coba rekam ulang.")
-                return@launch
-            }
-            recordingSeconds = 0
-            sending = true
-            var uploaded: MediaAttachment? = null
-            appComponent.postEditorService.uploadMedia(voice.uri).collect { result ->
-                when (result) {
-                    is Resource.Success -> uploaded = result.data
-                    is Resource.Error -> toast(result.message.orEmpty())
-                    is Resource.Loading -> Unit
-                }
-            }
-            val media = uploaded
-            if (media == null) {
-                sending = false
-                return@launch
-            }
-            appComponent.directMessagesService.sendMessage(
-                NewMessage(
-                    conversationId = conversationId,
-                    message = "",
-                    type = "voice",
-                    inReplyToId = replyingTo?.id,
-                    replyPreview = replyingTo?.let {
-                        when (it.kind) {
-                            "voice" -> "Voice note"
-                            "image" -> "Photo"
-                            else -> it.text
-                        }
-                    },
-                    audioUrl = media.url,
-                    audioDurationMs = voice.durationMs,
-                )
-            ).collect { result ->
-                when (result) {
-                    is Resource.Success -> Unit
-                    is Resource.Error -> toast(result.message.orEmpty())
-                    is Resource.Loading -> Unit
-                }
-            }
-            replyingTo = null
-            load()
-            sending = false
         }
     }
 
@@ -411,14 +297,22 @@ fun LxChatScreen(
             Column(
                 Modifier.weight(1f).clickable(onClick = openHeader),
             ) {
-                Text(
-                    chat?.name.orEmpty(),
-                    color = p.text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        chat?.name.orEmpty(),
+                        color = p.text,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    LxVerifiedBadge(
+                        if (chat?.isGroup == true) null else chat?.username,
+                        13.dp,
+                        Modifier.padding(start = 4.dp),
+                    )
+                }
                 Text(
                     if (chat?.isGroup == true) {
                         "${chat?.memberCount ?: 0} members"
@@ -474,6 +368,7 @@ fun LxChatScreen(
                                 showSenderName = currentChat.isGroup && !message.isAuthor && changedSender,
                                 onOpenActions = { actionMessage = message },
                                 onSwipeReply = { replyingTo = message },
+                                onOpenImage = { viewerUrl = it },
                                 onOpenAccount = onOpenAccount,
                                 onReact = { emoji ->
                                     if (message.deliveryState != MessageDeliveryState.PENDING) {
@@ -522,11 +417,8 @@ fun LxChatScreen(
             ) {
                 LxReplyQuote(
                     label = "Replying to ${reply.senderName.orEmpty().ifBlank { "message" }}",
-                    preview = when (reply.kind) {
-                        "voice" -> "Voice note"
-                        "image" -> "Photo"
-                        else -> reply.text
-                    },
+                    preview = reply.displayText,
+                    imageUrl = reply.imageSource,
                     mine = false,
                     modifier = Modifier.weight(1f),
                     bottomPadding = 0.dp,
@@ -544,76 +436,71 @@ fun LxChatScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
-                Modifier.size(38.dp).clip(CircleShape)
+                Modifier.size(40.dp).clip(CircleShape)
                     .background(p.fill)
-                    .clickable(enabled = !sending && !recording) { imagePicker.launch() },
+                    .clickable(enabled = !sending && !uploadingImage) { imagePicker.launch() },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    vectorResource(Res.drawable.photo),
-                    contentDescription = "Send photo",
-                    tint = p.text,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Box(
-                Modifier.size(42.dp).clip(CircleShape)
-                    .background(if (recording) p.danger else p.fill)
-                    .clickable { if (recording) cancelRecording() else startRecording() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    vectorResource(if (recording) Res.drawable.close else Res.drawable.mic),
-                    contentDescription = if (recording) "Cancel recording" else "Record voice note",
-                    tint = if (recording) p.accentContrast else p.text,
-                    modifier = Modifier.size(19.dp),
-                )
+                if (uploadingImage) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(17.dp),
+                        strokeWidth = 2.dp,
+                        color = p.text,
+                    )
+                } else {
+                    Icon(
+                        vectorResource(Res.drawable.photo),
+                        contentDescription = "Send photo",
+                        tint = p.text,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
             Box(
                 Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(15.dp)).background(p.fill)
                     .padding(horizontal = 13.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (recording) {
+                if (input.isEmpty()) {
                     Text(
-                        "Recording ${recordingSeconds}s · tap send when done",
-                        color = p.danger,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                } else {
-                    if (input.isEmpty()) {
-                        Text("Message ${chat?.name.orEmpty()}…", color = p.faint, fontSize = 13.sp)
-                    }
-                    BasicTextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        textStyle = TextStyle(color = p.text, fontSize = 13.sp),
-                        cursorBrush = SolidColor(p.text),
-                        maxLines = 4,
-                        modifier = Modifier.fillMaxWidth(),
+                        if (uploadingImage) "Uploading photo…" else "Message ${chat?.name.orEmpty()}…",
+                        color = p.faint,
+                        fontSize = 13.sp,
                     )
                 }
+                BasicTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    textStyle = TextStyle(color = p.text, fontSize = 13.sp),
+                    cursorBrush = SolidColor(p.text),
+                    maxLines = 4,
+                    enabled = !uploadingImage,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Box(
                 Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(p.accent)
-                    .clickable(enabled = !sending && (recording || input.isNotBlank())) {
-                        if (recording) {
-                            sendRecording()
-                        } else {
-                            val text = input.trim()
-                            input = ""
-                            submit(text)
-                        }
+                    .clickable(enabled = !sending && !uploadingImage && input.isNotBlank()) {
+                        val text = input.trim()
+                        input = ""
+                        submit(text)
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    vectorResource(Res.drawable.send),
-                    contentDescription = "Send",
-                    tint = p.accentContrast,
-                    modifier = Modifier.size(19.dp),
-                )
+                if (sending) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(17.dp),
+                        strokeWidth = 2.dp,
+                        color = p.accentContrast,
+                    )
+                } else {
+                    Icon(
+                        vectorResource(Res.drawable.send),
+                        contentDescription = "Send",
+                        tint = p.accentContrast,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
     }
@@ -659,6 +546,9 @@ fun LxChatScreen(
             }
         )
     }
+    viewerUrl?.let { url ->
+        LxChatImageViewer(url = url, onDismiss = { viewerUrl = null })
+    }
 }
 
 @Composable
@@ -668,6 +558,7 @@ private fun LxReplyQuote(
     mine: Boolean,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 8.dp,
+    imageUrl: String? = null,
 ) {
     val p = LocalLxPalette.current
     val dark = p.bg.luminance() < 0.5f
@@ -704,6 +595,15 @@ private fun LxReplyQuote(
                 .background(Brush.verticalGradient(listOf(barColor, barColor.copy(alpha = 0.35f))))
         )
         Spacer(Modifier.width(8.dp))
+        if (imageUrl != null) {
+            AsyncImage(
+                model = imageUrl,
+                contentDescription = "Replied photo",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(7.dp)),
+            )
+            Spacer(Modifier.width(7.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 label,
@@ -736,6 +636,7 @@ private fun LxBubble(
     showSenderName: Boolean,
     onOpenActions: () -> Unit,
     onSwipeReply: () -> Unit,
+    onOpenImage: (String) -> Unit,
     onOpenAccount: (String, String) -> Unit,
     onReact: (String) -> Unit,
 ) {
@@ -785,18 +686,28 @@ private fun LxBubble(
             horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
         ) {
             if (showSenderName) {
-                Text(
-                    message.senderUsername ?: message.senderName.orEmpty(),
-                    color = p.muted,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 7.dp, bottom = 3.dp).clickable {
-                        val username = message.senderUsername.orEmpty()
-                        if (username.isNotBlank()) {
-                            onOpenAccount(message.senderId.orEmpty(), username)
-                        }
-                    },
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 7.dp, bottom = 3.dp),
+                ) {
+                    Text(
+                        message.senderUsername ?: message.senderName.orEmpty(),
+                        color = p.muted,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable {
+                            val username = message.senderUsername.orEmpty()
+                            if (username.isNotBlank()) {
+                                onOpenAccount(message.senderId.orEmpty(), username)
+                            }
+                        },
+                    )
+                    LxVerifiedBadge(
+                        message.senderUsername,
+                        10.dp,
+                        Modifier.padding(start = 3.dp),
+                    )
+                }
             }
             val density = LocalDensity.current
             val swipeThreshold = with(density) { 52.dp.toPx() }
@@ -832,18 +743,14 @@ private fun LxBubble(
                             )
                         },
                 ) {
-                    Column(
-                        Modifier.clip(
-                            RoundedCornerShape(
-                                topStart = 20.dp,
-                                topEnd = 20.dp,
-                                bottomStart = if (mine) 20.dp else 5.dp,
-                                bottomEnd = if (mine) 5.dp else 20.dp,
-                            )
-                        ).background(bubbleColor)
-                            .combinedClickable(onClick = {}, onLongClick = onOpenActions)
-                            .padding(horizontal = 13.dp, vertical = 9.dp),
-                    ) {
+                    val imageSource = message.imageSource
+                    val bubbleShape = RoundedCornerShape(
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = if (mine) 20.dp else 5.dp,
+                        bottomEnd = if (mine) 5.dp else 20.dp,
+                    )
+                    val replyBlock: @Composable () -> Unit = {
                         message.replyTo?.let { reply ->
                             val quotedIsMine = chat.messages.firstOrNull { it.id == reply.id }?.isAuthor == true
                             val replyLabel = when {
@@ -855,45 +762,59 @@ private fun LxBubble(
                             LxReplyQuote(
                                 label = replyLabel,
                                 preview = reply.preview,
+                                imageUrl = reply.imageSource,
                                 mine = mine,
                             )
                         }
-                        if (message.imageSource != null) {
-                            AsyncImage(
-                                model = message.imageSource,
-                                contentDescription = "Photo",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .sizeIn(maxWidth = 220.dp, maxHeight = 280.dp)
-                                    .clip(RoundedCornerShape(14.dp)),
-                            )
-                        } else if (message.kind == "voice" && message.audioUrl != null) {
-                            LxVoiceBubble(
-                                url = message.audioUrl!!,
-                                durationMs = message.audioDurationMs ?: 0L,
-                                tint = textColor,
-                            )
-                        } else if (message.text.isNotBlank()) {
-                            Text(
-                                message.text,
-                                color = textColor,
-                                fontSize = 13.5.sp,
-                                lineHeight = 19.sp,
+                    }
+                    if (imageSource != null) {
+                        Column {
+                            if (message.replyTo != null) {
+                                Box(
+                                    Modifier.width(220.dp).clip(bubbleShape).background(bubbleColor)
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                ) { replyBlock() }
+                                Spacer(Modifier.height(4.dp))
+                            }
+                            LxChatImageCard(
+                                url = imageSource,
+                                mine = mine,
+                                timestamp = if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
+                                deliveryState = message.deliveryState,
+                                onOpen = { onOpenImage(imageSource) },
+                                onLongClick = onOpenActions,
                             )
                         }
-                        Row(
-                            modifier = Modifier.padding(top = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    } else {
+                        Column(
+                            Modifier.clip(bubbleShape)
+                                .background(bubbleColor)
+                                .combinedClickable(onClick = {}, onLongClick = onOpenActions)
+                                .padding(horizontal = 13.dp, vertical = 9.dp),
                         ) {
-                            Text(
-                                if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
-                                color = textColor.copy(alpha = 0.55f),
-                                fontSize = 10.sp,
-                            )
-                            if (mine) {
-                                Spacer(Modifier.size(1.dp))
-                                LxMessageStatus(message.deliveryState, textColor, p.danger)
+                            replyBlock()
+                            if (message.text.isNotBlank()) {
+                                Text(
+                                    message.text,
+                                    color = textColor,
+                                    fontSize = 13.5.sp,
+                                    lineHeight = 19.sp,
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.padding(top = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
+                                    color = textColor.copy(alpha = 0.55f),
+                                    fontSize = 10.sp,
+                                )
+                                if (mine) {
+                                    Spacer(Modifier.size(1.dp))
+                                    LxMessageStatus(message.deliveryState, textColor, p.danger)
+                                }
                             }
                         }
                     }
@@ -1007,58 +928,54 @@ private fun LxReactionChip(
 }
 
 @Composable
-private fun LxVoiceBubble(url: String, durationMs: Long, tint: Color) {
-    val player = rememberMediampPlayer()
-    val state by player.state.collectAsState()
-    var ready by remember(url) { mutableStateOf(false) }
-    LaunchedEffect(url) {
-        runCatching {
-            player.playUri(NetworkProxy.url(url), playWhenReady = false)
-            ready = true
-        }
-    }
-    DisposableEffect(url) {
-        onDispose { runCatching { player.pause() } }
-    }
-    Row(
-        Modifier.fillMaxWidth().clickable {
-            if (state.playWhenReady) {
-                player.pause()
-            } else if (ready) {
-                player.play()
-            }
-        }.padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
-    ) {
-        Box(
-            Modifier.size(32.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                vectorResource(if (state.playWhenReady) Res.drawable.pause else Res.drawable.autoplay),
-                contentDescription = if (state.playWhenReady) "Pause" else "Play",
-                tint = tint,
-                modifier = Modifier.size(16.dp),
+private fun LxChatImageCard(
+    url: String,
+    mine: Boolean,
+    timestamp: String,
+    deliveryState: MessageDeliveryState,
+    onOpen: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val p = LocalLxPalette.current
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier.width(220.dp).height(275.dp)
+            .shadow(
+                elevation = 1.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.18f),
+                spotColor = Color.Black.copy(alpha = 0.22f),
             )
-        }
-        Row(
-            Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            listOf(6, 11, 17, 9, 14, 7, 16, 10, 19, 8, 13, 6, 15, 9, 12).forEach { height ->
-                Box(
-                    Modifier.size(width = 2.dp, height = height.dp)
-                        .clip(CircleShape).background(tint.copy(alpha = 0.55f))
+            .clip(shape)
+            .combinedClickable(onClick = onOpen, onLongClick = onLongClick),
+    ) {
+        AsyncImage(
+            model = url,
+            contentDescription = "Photo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            Modifier.align(Alignment.BottomEnd).fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.52f))
+                    )
                 )
+                .padding(start = 12.dp, end = 9.dp, top = 34.dp, bottom = 8.dp),
+        ) {
+            Row(
+                Modifier.align(Alignment.BottomEnd),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(timestamp, color = Color.White.copy(alpha = 0.92f), fontSize = 10.sp)
+                if (mine) {
+                    LxMessageStatus(deliveryState, Color.White, p.danger)
+                }
             }
         }
-        Text(
-            formatDuration(durationMs),
-            color = tint.copy(alpha = 0.72f),
-            fontSize = 10.sp,
-        )
     }
 }
 
@@ -1110,7 +1027,7 @@ private fun LxMessageActions(
             if (!pending) {
                 LxActionRow(Res.drawable.chatbubble, "Reply", p.text, onReply)
             }
-            if (message.text.isNotBlank()) {
+            if (message.imageSource == null && message.text.isNotBlank()) {
                 LxActionRow(Res.drawable.copy, "Copy text", p.text, onCopy)
             }
             if (!pending) {
@@ -1145,10 +1062,6 @@ private fun LxActionRow(
     }
 }
 
-private fun formatDuration(ms: Long): String {
-    val totalSeconds = (ms / 1000).coerceAtLeast(0)
-    return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
-}
 
 @Composable
 private fun LxMessageStatus(

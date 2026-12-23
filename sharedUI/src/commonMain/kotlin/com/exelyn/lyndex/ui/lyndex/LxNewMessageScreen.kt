@@ -110,12 +110,15 @@ fun LxNewMessageScreen(
                             LxAvatar(account, size = 42.dp)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                account.displayname ?: account.username,
-                                color = p.text,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    account.displayname ?: account.username,
+                                    color = p.text,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                LxVerifiedBadge(account.username, 11.dp, Modifier.padding(start = 3.dp))
+                            }
                             Text("@${account.username}", color = p.muted, fontSize = 11.5.sp)
                         }
                         if (busyId == account.id) {

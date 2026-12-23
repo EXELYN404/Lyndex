@@ -19,9 +19,15 @@ class ThreadFeatureMappingTest {
     }
 
     @Test
-    fun voiceReplyPreviewHidesBody() {
-        val reply = MessageReply(id = "m1", body = "ignored", kind = "voice")
-        assertEquals("Voice note", reply.preview)
+    fun imageReplyExposesThumbnailSource() {
+        val reply = MessageReply(
+            id = "m1",
+            body = "",
+            kind = "image",
+            imageUrl = "https://example.test/thumb.jpg",
+        )
+        assertEquals("Photo", reply.preview)
+        assertEquals("https://example.test/thumb.jpg", reply.imageSource)
     }
 
     @Test
@@ -30,17 +36,13 @@ class ThreadFeatureMappingTest {
             id = "m2",
             body = "Latest",
             sender = author,
-            kind = "voice",
-            audioUrl = "https://example.test/a.m4a",
-            audioDurationMs = 4200,
+            kind = "text",
             likeCount = 3,
             liked = true,
             replyTo = LyndexMessageReplyDto(id = "m1", body = "Parent", username = "nova")
         ).toMessage("u1")
 
-        assertEquals("voice", message.kind)
-        assertEquals("https://example.test/a.m4a", message.audioUrl)
-        assertEquals(4200L, message.audioDurationMs)
+        assertEquals("text", message.kind)
         assertEquals(3, message.likesCount)
         assertTrue(message.liked)
         assertEquals("m1", message.replyTo?.id)
@@ -61,10 +63,12 @@ class ThreadFeatureMappingTest {
         assertEquals("https://example.test/photo.jpg", message.imageSource)
         assertEquals("Photo", message.displayText)
         assertEquals("Photo", MessageReply(id = "m3", body = "", kind = "image").preview)
-        assertEquals(
-            "Photo",
-            MessageReply(id = "m3", body = "lyndex-image:https://example.test/photo.jpg").preview
+        val fallback = MessageReply(
+            id = "m3",
+            body = "lyndex-image:https://example.test/photo.jpg",
         )
+        assertEquals("Photo", fallback.preview)
+        assertEquals("https://example.test/photo.jpg", fallback.imageSource)
     }
 
     @Test

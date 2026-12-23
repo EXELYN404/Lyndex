@@ -162,18 +162,31 @@ fun LxNotificationsScreen(
                         }
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            buildString {
-                                append(notification.account.displayname ?: notification.account.username)
-                                append(" ")
-                                append(notificationText(notification.type))
-                            },
-                            color = p.text,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                notification.account.displayname ?: notification.account.username,
+                                color = p.text,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            LxVerifiedBadge(
+                                notification.account.username,
+                                11.dp,
+                                Modifier.padding(start = 3.dp),
+                            )
+                            Text(
+                                notificationText(notification.type),
+                                color = p.text,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 4.dp).weight(2f, fill = false),
+                            )
+                        }
                         Text(relativeTime(notification.createdAt), color = p.muted, fontSize = 11.sp)
                     }
                     notification.post?.mediaAttachments?.firstOrNull()?.let { media ->

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -50,8 +51,6 @@ import com.exelyn.lyndex.domain.model.Post
 import com.exelyn.lyndex.domain.service.general.ReplyChildrenState
 import com.exelyn.lyndex.domain.service.general.ReplyNode
 import com.exelyn.lyndex.domain.service.utils.Resource
-import com.exelyn.lyndex.utils.Sfx
-import com.exelyn.lyndex.utils.playSfx
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
@@ -171,12 +170,19 @@ fun LxPostScreen(
                     ) {
                         LxAvatar(current.account, size = 38.dp)
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                current.account.displayname ?: current.account.username,
-                                color = p.text,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    current.account.displayname ?: current.account.username,
+                                    color = p.text,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                LxVerifiedBadge(
+                                    current.account.username,
+                                    12.dp,
+                                    Modifier.padding(start = 3.dp),
+                                )
+                            }
                             Text("@${current.account.username}", color = p.muted, fontSize = 11.5.sp)
                         }
                         if (current.account.id != myId) {
@@ -201,8 +207,7 @@ fun LxPostScreen(
                                                 when (it) {
                                                     is Resource.Success -> {
                                                         following = it.data.following
-                                                        if (it.data.following) playSfx(Sfx.FOLLOW)
-                                                    }
+                                                                                                            }
                                                     is Resource.Error -> toast(it.message.orEmpty())
                                                     is Resource.Loading -> Unit
                                                 }
@@ -388,15 +393,24 @@ fun LxPostScreen(
                         }
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    reply.account.displayname ?: reply.account.username,
-                                    color = p.text,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(1f).clickable {
-                                        onOpenAccount(reply.account.id, reply.account.username)
-                                    },
-                                )
+                                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        reply.account.displayname ?: reply.account.username,
+                                        color = p.text,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false).clickable {
+                                            onOpenAccount(reply.account.id, reply.account.username)
+                                        },
+                                    )
+                                    LxVerifiedBadge(
+                                        reply.account.username,
+                                        11.dp,
+                                        Modifier.padding(start = 3.dp),
+                                    )
+                                }
                                 Text(relativeTime(reply.createdAt), color = p.muted, fontSize = 10.5.sp)
                             }
                             val parentAccount = reply.inReplyToId?.let { parentId ->

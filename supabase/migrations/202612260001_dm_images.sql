@@ -128,7 +128,8 @@ as $$
                 'body', parent.body,
                 'kind', parent.kind,
                 'username', parent_author.username,
-                'display_name', parent_author.display_name
+                'display_name', parent_author.display_name,
+                'image_url', parent.image_url
             )
             from public.messages parent
             join public.profiles parent_author on parent_author.id = parent.sender_id
