@@ -720,13 +720,10 @@ private fun LxBubble(
             val maxSwipe = with(density) { 76.dp.toPx() }
             var swipe by remember(message.id) { mutableFloatStateOf(0f) }
             val animatedSwipe by animateFloatAsState(swipe, label = "swipe-reply")
-            val shift = if (mine) -animatedSwipe else animatedSwipe
+            val shift = if (mine) animatedSwipe * 0.32f else animatedSwipe
             val replyAlpha = (animatedSwipe / swipeThreshold).coerceIn(0f, 1f)
 
-            Box(
-                Modifier.fillMaxWidth(),
-                contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart,
-            ) {
+            Box(contentAlignment = Alignment.CenterStart) {
                 Icon(
                     vectorResource(Res.drawable.undo),
                     contentDescription = "Reply",
@@ -739,10 +736,9 @@ private fun LxBubble(
                             detectHorizontalDragGestures(
                                 onDragStart = { swipe = 0f },
                                 onHorizontalDrag = { change, dragAmount ->
-                                    val delta = dragAmount * if (mine) -1f else 1f
-                                    if (delta > 0f || swipe > 0f) {
+                                    if (dragAmount > 0f || swipe > 0f) {
                                         change.consume()
-                                        swipe = (swipe + delta).coerceIn(0f, maxSwipe)
+                                        swipe = (swipe + dragAmount).coerceIn(0f, maxSwipe)
                                     }
                                 },
                                 onDragEnd = {
