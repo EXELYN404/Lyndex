@@ -537,7 +537,7 @@ a { color: var(--text); text-decoration: none; }
 .bubble.them { align-self: flex-start; background: var(--fill); border-bottom-left-radius: 6px; }
 .bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-contrast); border-bottom-right-radius: 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
 .bubble .stamp { display: block; font-size: 10px; opacity: 0.6; margin-top: 4px; }
-.chat-day { align-self: center; font-size: 10px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 2px 0 6px; }
+.chat-day { align-self: center; margin-top: auto; font-size: 10px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding: 2px 0 6px; }
 .chat-receipt { align-self: flex-end; font-size: 10px; color: var(--faint); padding-right: 4px; margin-top: -4px; }
 .chat-compose { display: flex; align-items: center; gap: 9px; padding: 10px 14px 16px; border-top: 1px solid var(--stroke); background: var(--bg); position: sticky; bottom: 0; z-index: 12; }
 .chat-compose .input { flex: 1; padding: 10px 13px; }

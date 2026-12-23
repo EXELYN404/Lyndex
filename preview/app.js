@@ -458,7 +458,7 @@ function messagesScreen() {
 function conversationRow(conv) {
   return `<button class="conv" data-action="conv:${conv.id}">
     ${avatarStack(conv.accounts, 46)}
-    <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc(C.messagePreview(conv))}</div></div>
+    <div class="who"><div class="top"><span class="name">${esc(C.conversationTitle(conv))}</span><span class="time">${timeAgo(conv.updatedAt)}</span></div><div class="preview">${esc((conv.accounts || []).map((a) => `@${a.username}`).join(", "))} · ${esc(C.messagePreview(conv))}</div></div>
     ${conv.unread ? `<span class="unread-dot"></span>` : ""}
   </button>`;
 }
@@ -484,14 +484,15 @@ function settingsScreen() {
       <div class="group">
         ${navRow("user", "Edit profile", "", "edit-profile")}
         ${navRow("bell", "Notifications", state.notifications.filter((n) => n.unread).length ? `${state.notifications.filter((n) => n.unread).length} new` : "On", "go:notifications")}
+        ${navRow("bell", "System notifications", "Android", "toast:Open Android notification settings")}
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.1", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.2", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.1 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.2 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -509,7 +510,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.1</div>
+      <div class="ver">Version 0.1.2</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">

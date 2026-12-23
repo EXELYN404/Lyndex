@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
+import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
@@ -40,8 +41,9 @@ class LyndexDirectMessagesService(
             )
         }
         val items = conversations()
+            .distinctBy { it.id }
             .map { it.toConversation() }
-            .sortedByDescending { it.lastActivityAt.orEmpty() }
+            .sortedByDescending { sortableTime(it.lastActivityAt) }
         PagePaginatedResponse(
             data = items,
             currentPage = page,
@@ -70,7 +72,7 @@ class LyndexDirectMessagesService(
     }
 
     override fun getUnreadCount(): Flow<Resource<Int>> = flowResult {
-        conversations().sumOf { it.unreadCount }
+        conversations().distinctBy { it.id }.sumOf { it.unreadCount }
     }
 
     override fun getChatMessages(
@@ -91,8 +93,9 @@ class LyndexDirectMessagesService(
             id = conversation.id,
             isLocal = true,
             messages = messages
-                .map { it.toMessage(api.currentUserId()) }
-                .sortedBy { it.timestamp },
+                .distinctBy { it.id }
+                .sortedBy { messageTime(it.createdAt) }
+                .map { it.toMessage(api.currentUserId()) },
             muted = false,
             name = conversation.other?.displayName ?: conversation.other?.username.orEmpty(),
             timeAgo = conversation.updatedAt,
@@ -203,6 +206,15 @@ class LyndexDirectMessagesService(
     private fun <T> flowOfError(message: String): Flow<Resource<T>> = flow {
         emit(Resource.Error(message))
     }
+
+    /** Epoch millis for sorting; missing or malformed server timestamps sort last. */
+    private fun sortableTime(iso: String?): Long =
+        iso?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
+            ?: 0L
+
+    private fun messageTime(iso: String?): Long =
+        sortableTime(iso).takeIf { it > 0L } ?: Long.MAX_VALUE
 
     @Serializable
     private data class InsertedMessage(

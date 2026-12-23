@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +49,9 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.di.LocalAppComponent
 import com.exelyn.lyndex.domain.service.general.Session
+import com.exelyn.lyndex.domain.service.platform.PlatformFeatures
 import com.exelyn.lyndex.ui.theme.LyndexTheme
+import com.exelyn.lyndex.utils.PushPermissionRequester
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
@@ -144,6 +147,11 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
     val unread by appComponent.directMessagesBadgeState.count.collectAsState()
     val stack = remember { mutableStateListOf<LxRoute>() }
     var route by remember { mutableStateOf<LxRoute>(LxRoute.Home) }
+    var notificationPermissionAsked by rememberSaveable { mutableStateOf(false) }
+
+    if (PlatformFeatures.supportsPushNotifications && !notificationPermissionAsked) {
+        PushPermissionRequester { notificationPermissionAsked = true }
+    }
 
     val go: (LxRoute) -> Unit = { next ->
         if (next != route) {
@@ -164,6 +172,12 @@ private fun LxShell(appComponent: AppComponent, activeUserName: String?, exitApp
         isBackEnabled = route !is LxRoute.Home,
         onBackCompleted = back,
     )
+
+    LaunchedEffect(Unit) {
+        appComponent.directMessageIntentHandler.pendingChatOpen.collect { conversationId ->
+            if (!conversationId.isNullOrBlank()) go(LxRoute.Chat(conversationId))
+        }
+    }
 
     CompositionLocalProvider(LocalLxToast provides notify) {
         Scaffold(

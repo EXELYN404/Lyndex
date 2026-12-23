@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -47,6 +48,12 @@ class DirectMessagesBadgeRefresher(
                             launch {
                                 pushNotificationIntentHandler.pushRefreshSignals.collect {
                                     refreshInternal()
+                                }
+                            }
+                            launch {
+                                while (true) {
+                                    refreshInternal()
+                                    delay(30_000)
                                 }
                             }
                         }

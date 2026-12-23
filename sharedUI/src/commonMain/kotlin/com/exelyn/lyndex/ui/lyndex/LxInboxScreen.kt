@@ -114,8 +114,13 @@ fun LxInboxScreen(
                             fontSize = 10.5.sp,
                         )
                     }
+                    val handles = conversation.accounts
+                        .mapNotNull { it.username.takeIf(String::isNotBlank) }
+                        .joinToString(", ") { "@$it" }
                     Text(
-                        conversation.lastMessageText.orEmpty(),
+                        listOf(handles, conversation.lastMessageText.orEmpty())
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · "),
                         color = p.muted,
                         fontSize = 12.sp,
                         maxLines = 1,

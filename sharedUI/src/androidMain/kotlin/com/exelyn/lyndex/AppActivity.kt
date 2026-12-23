@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
+import com.exelyn.lyndex.domain.service.notifications.DirectMessageNotificationWorkManager
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
 import java.io.File
@@ -36,6 +37,11 @@ class AppActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleNewIntent(intent, this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        DirectMessageNotificationWorkManager(this).checkNow()
     }
 
     private fun handleNewIntent(intent: Intent, appActivity: AppActivity) {
@@ -68,6 +74,10 @@ class AppActivity : ComponentActivity() {
         } else if (destination == "push_notification") {
             val pushNotificationIntentHandler = MyApplication.appComponent.pushNotificationIntentHandler
             pushNotificationIntentHandler.onNotificationsOpen(accountId)
+        } else if (destination == "direct_message") {
+            MyApplication.appComponent.directMessageIntentHandler.onChatOpen(
+                intent.getStringExtra("conversation_id")
+            )
         }
     }
 

@@ -11,6 +11,8 @@ import androidx.work.WorkerParameters
 import coil3.SingletonImageLoader
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.service.icon.AndroidAppIconManager
+import com.exelyn.lyndex.domain.service.notifications.DirectMessageNotificationTask
+import com.exelyn.lyndex.domain.service.notifications.DirectMessageNotificationWorkManager
 import com.exelyn.lyndex.utils.AppBuildConfig
 import com.exelyn.lyndex.utils.configureLogger
 import com.exelyn.lyndex.widget.notifications.work_manager.LatestImageTask
@@ -36,6 +38,7 @@ class MyApplication : Application(), Configuration.Provider {
         }
         val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         configureLogger(isDebug) //debug
+        DirectMessageNotificationWorkManager(this).ensurePeriodic()
         super.onCreate()
     }
 
@@ -58,6 +61,11 @@ private class MyWorkerFactory(val appComponent: AppComponent): WorkerFactory() {
             appComponent
         )
         LatestImageTask::class.java.name -> LatestImageTask(
+            appContext,
+            workerParameters,
+            appComponent
+        )
+        DirectMessageNotificationTask::class.java.name -> DirectMessageNotificationTask(
             appContext,
             workerParameters,
             appComponent

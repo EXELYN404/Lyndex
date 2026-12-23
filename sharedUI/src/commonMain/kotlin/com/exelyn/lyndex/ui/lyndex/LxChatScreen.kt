@@ -42,6 +42,8 @@ import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.service.utils.Resource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import lyndex.app.generated.resources.Res
@@ -62,20 +64,22 @@ fun LxChatScreen(
     var input by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
 
-    fun load() {
-        scope.launch {
-            appComponent.directMessagesService.getChatMessages(conversationId).collect {
-                if (it is Resource.Success) chat = it.data
-                if (it is Resource.Error) toast(it.message.orEmpty())
-            }
-            appComponent.directMessagesService.markConversationAsRead(conversationId).collect {}
+    suspend fun load() {
+        appComponent.directMessagesService.getChatMessages(conversationId).collect {
+            if (it is Resource.Success) chat = it.data
+            if (it is Resource.Error) toast(it.message.orEmpty())
+        }
+        appComponent.directMessagesService.markConversationAsRead(conversationId).collect {}
+    }
+    LaunchedEffect(conversationId) {
+        while (isActive) {
+            load()
+            delay(5_000)
         }
     }
-    LaunchedEffect(conversationId) { load() }
-    LaunchedEffect(chat?.messages?.size) {
-        val size = chat?.messages?.size ?: 0
-        // Item 0 is the day label, so the last message is at index size.
-        if (size > 0) listState.animateScrollToItem(size)
+    LaunchedEffect(chat?.messages?.lastOrNull()?.id) {
+        val lastIndex = chat?.messages?.lastIndex ?: -1
+        if (lastIndex >= 0) listState.scrollToItem(lastIndex)
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
@@ -96,9 +100,8 @@ fun LxChatScreen(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
         ) {
-            item { Text("TODAY", color = p.faint, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             val currentChat = chat
             if (currentChat == null) {
                 item { LxLoading() }

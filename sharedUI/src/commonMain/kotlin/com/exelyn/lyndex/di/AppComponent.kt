@@ -58,6 +58,7 @@ import com.exelyn.lyndex.domain.service.preferences.UserPreferences
 import com.exelyn.lyndex.domain.service.atelier.AtelierAuthInterceptor
 import com.exelyn.lyndex.ui.events.AccountIntentHandler
 import com.exelyn.lyndex.ui.events.BackToTopTrigger
+import com.exelyn.lyndex.ui.events.DirectMessageIntentHandler
 import com.exelyn.lyndex.ui.events.DirectMessagesBadgeRefresher
 import com.exelyn.lyndex.ui.events.DirectMessagesBadgeState
 import com.exelyn.lyndex.ui.events.GlobalNavigator
@@ -120,6 +121,7 @@ abstract class AppComponent : ViewModelGraph {
 
     abstract val accountIntentHandler: AccountIntentHandler
     abstract val pushNotificationIntentHandler: PushNotificationIntentHandler
+    abstract val directMessageIntentHandler: DirectMessageIntentHandler
 
     abstract val authService: AuthService
     abstract val accountService: AccountService

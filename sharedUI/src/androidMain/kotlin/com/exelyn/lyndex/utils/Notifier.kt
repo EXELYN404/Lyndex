@@ -14,10 +14,12 @@ import java.util.concurrent.ThreadLocalRandom
 
 class Notifier(var context: Context) {
     private val channelId = context.packageName
+    private val dmChannelId = "${context.packageName}.dm"
     private val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     init {
         createNotificationChannel()
+        createDirectMessageChannel()
     }
 
     fun showNotification(
@@ -77,6 +79,48 @@ class Notifier(var context: Context) {
         nm.notify(accountId, notificationId, builtNotification)
     }
 
+    fun showDirectMessage(
+        title: String,
+        body: String,
+        conversationId: String,
+        unreadCount: Int,
+        accountId: String? = null
+    ) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+
+        val deepLinkIntent = Intent(context, AppActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("navigation_destination", "direct_message")
+            putExtra("conversation_id", conversationId)
+            if (accountId != null) putExtra("account_id", accountId)
+        }
+        val requestCode = conversationId.hashCode()
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            requestCode,
+            deepLinkIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builtNotification = Notification.Builder(context, dmChannelId)
+            .setTicker("$title: $body")
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setNumber(unreadCount)
+            .setGroup("lyndex_dm")
+            .setOnlyAlertOnce(false)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .build()
+
+        nm.notify(accountId, conversationId.hashCode(), builtNotification)
+    }
+
     private fun createNotificationChannel() {
         val name = context.getString(R.string.notifications)
         val descriptionText = context.getString(R.string.notification_channel_description)
@@ -85,6 +129,18 @@ class Notifier(var context: Context) {
             NotificationChannel(channelId, name, importance).apply {
                 description = descriptionText
             }
+        nm.createNotificationChannel(channel)
+    }
+
+    private fun createDirectMessageChannel() {
+        val channel = NotificationChannel(
+            dmChannelId,
+            "Direct messages",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "New Lyndex direct messages"
+            enableVibration(true)
+        }
         nm.createNotificationChannel(channel)
     }
 }
