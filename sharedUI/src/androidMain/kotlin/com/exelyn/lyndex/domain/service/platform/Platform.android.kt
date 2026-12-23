@@ -16,6 +16,7 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import co.touchlab.kermit.Logger
 import com.exelyn.lyndex.MyApplication
 import com.exelyn.lyndex.domain.service.general.BackendType
@@ -31,6 +32,8 @@ import kotlinx.coroutines.withContext
 import org.unifiedpush.android.connector.UnifiedPush
 import java.io.File
 import java.io.RandomAccessFile
+import java.net.HttpURLConnection
+import java.net.URL
 
 @Inject
 actual class Platform actual constructor(
@@ -250,6 +253,78 @@ actual class Platform actual constructor(
         recordingFile?.delete()
         recordingFile = null
         recordingStartedAt = 0L
+    }
+
+    actual suspend fun installUpdate(
+        url: String,
+        fileName: String,
+        onProgress: (Float) -> Unit,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val apk = File(dir, fileName)
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = true
+                connectTimeout = 20_000
+                readTimeout = 60_000
+                setRequestProperty("User-Agent", "Lyndex")
+                connect()
+            }
+            if (connection.responseCode !in 200..299) {
+                error("Download failed (${connection.responseCode})")
+            }
+            val total = connection.contentLengthLong
+            connection.inputStream.use { input ->
+                apk.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastPercent = -1
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        if (total > 0) {
+                            val percent = ((done * 100) / total).toInt()
+                            if (percent != lastPercent) {
+                                lastPercent = percent
+                                withContext(Dispatchers.Main) {
+                                    onProgress((done.toFloat() / total).coerceIn(0f, 1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            connection.disconnect()
+            if (apk.length() < 1_000_000) error("The downloaded update is incomplete")
+            withContext(Dispatchers.Main) { openInstaller(apk) }
+            Result.success(Unit)
+        } catch (error: Throwable) {
+            Result.failure(error)
+        }
+    }
+
+    private fun openInstaller(apk: File) {
+        val activity = MyApplication.currentActivity?.get()
+        val host = activity ?: context
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !host.packageManager.canRequestPackageInstalls()
+        ) {
+            val settings = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${host.packageName}"),
+            )
+            if (activity == null) settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            host.startActivity(settings)
+            error("Allow installs from Lyndex, then tap Install again.")
+        }
+        val uri = FileProvider.getUriForFile(host, "${host.packageName}.provider", apk)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        host.startActivity(intent)
     }
 
     private fun writeWavHeader(file: RandomAccessFile, dataSize: Long, sampleRate: Int) {

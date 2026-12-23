@@ -157,6 +157,7 @@ data class LyndexMessageDto(
     val kind: String = "text",
     @SerialName("audio_url") val audioUrl: String? = null,
     @SerialName("audio_duration_ms") val audioDurationMs: Long? = null,
+    @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("like_count") val likeCount: Int = 0,
     val liked: Boolean = false,
     val reactions: List<LyndexMessageReactionDto> = emptyList(),
@@ -186,34 +187,6 @@ data class LyndexCommentDto(
     @SerialName("reply_count") val replyCount: Int = 0,
     val author: LyndexAuthorDto
 )
-
-@Serializable
-data class LyndexStoryDto(
-    val id: String,
-    @SerialName("media_url") val mediaUrl: String,
-    @SerialName("media_type") val mediaType: String = "image",
-    val caption: String = "",
-    val visibility: String = "followers",
-    @SerialName("created_at") val createdAt: String = "",
-    @SerialName("expires_at") val expiresAt: String = "",
-    val seen: Boolean = false,
-    @SerialName("view_count") val viewCount: Int = 0,
-    val author: LyndexAuthorDto
-)
-
-fun LyndexStoryDto.toStory(): com.exelyn.lyndex.domain.model.Story =
-    com.exelyn.lyndex.domain.model.Story(
-        id = id,
-        author = author.toAccount(),
-        mediaUrl = mediaUrl,
-        mediaType = mediaType,
-        caption = caption,
-        visibility = visibility,
-        createdAt = createdAt,
-        expiresAt = expiresAt,
-        seen = seen,
-        viewCount = viewCount
-    )
 
 @Serializable
 data class LyndexFollowRow(
@@ -378,6 +351,8 @@ fun LyndexConversationDto.toConversation(): Conversation = Conversation(
     else listOfNotNull(other?.toAccount()),
     lastMessageText = when {
         lastMessage?.kind == "voice" -> "Voice note"
+        lastMessage?.kind == "image" -> "Photo"
+        lastMessage?.body?.startsWith("lyndex-image:") == true -> "Photo"
         else -> lastMessage?.body
     },
     lastMessageId = lastMessage?.id,
@@ -419,6 +394,7 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
     kind = kind,
     audioUrl = audioUrl,
     audioDurationMs = audioDurationMs,
+    imageUrl = imageUrl,
     replyTo = replyTo?.let {
         MessageReply(
             id = it.id,

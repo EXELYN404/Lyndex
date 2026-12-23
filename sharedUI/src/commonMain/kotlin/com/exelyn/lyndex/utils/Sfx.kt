@@ -1,8 +1,8 @@
 package com.exelyn.lyndex.utils
 
 /**
- * Short interface sounds. Android synthesises them with ToneGenerator, so the app
- * ships no audio assets and every other target degrades to silence.
+ * Short interface sounds from the UI SFX "soft" pack (https://github.com/romainsimon/uisfx).
+ * Android plays the bundled MP3 assets; other targets are silent for now.
  */
 enum class Sfx {
     TAP,

@@ -13,6 +13,7 @@ data class PendingMessage(
     val kind: String = "text",
     val audioUrl: String? = null,
     val audioDurationMs: Long? = null,
+    val imageUrl: String? = null,
     val replyToId: String? = null,
     val replyPreview: String? = null
 )

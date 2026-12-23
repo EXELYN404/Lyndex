@@ -3,10 +3,8 @@ import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthorDto
 import com.exelyn.lyndex.domain.service.lyndex.LyndexCommentDto
 import com.exelyn.lyndex.domain.service.lyndex.LyndexMessageDto
 import com.exelyn.lyndex.domain.service.lyndex.LyndexMessageReplyDto
-import com.exelyn.lyndex.domain.service.lyndex.LyndexStoryDto
 import com.exelyn.lyndex.domain.service.lyndex.toMessage
 import com.exelyn.lyndex.domain.service.lyndex.toPost
-import com.exelyn.lyndex.domain.service.lyndex.toStory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -50,6 +48,26 @@ class ThreadFeatureMappingTest {
     }
 
     @Test
+    fun imageMessageMapsUrlAndReplyPreview() {
+        val message = LyndexMessageDto(
+            id = "m3",
+            body = "",
+            sender = author,
+            kind = "image",
+            imageUrl = "https://example.test/photo.jpg"
+        ).toMessage("u1")
+
+        assertEquals("image", message.kind)
+        assertEquals("https://example.test/photo.jpg", message.imageSource)
+        assertEquals("Photo", message.displayText)
+        assertEquals("Photo", MessageReply(id = "m3", body = "", kind = "image").preview)
+        assertEquals(
+            "Photo",
+            MessageReply(id = "m3", body = "lyndex-image:https://example.test/photo.jpg").preview
+        )
+    }
+
+    @Test
     fun commentMapsParentAndLikes() {
         val comment = LyndexCommentDto(
             id = "c2",
@@ -66,25 +84,5 @@ class ThreadFeatureMappingTest {
         assertTrue(comment.favourited)
         assertEquals(2, comment.replyCount)
         assertEquals("nova", comment.account.username)
-    }
-
-    @Test
-    fun storyMapsExpiryAndViewerCount() {
-        val story = LyndexStoryDto(
-            id = "s1",
-            mediaUrl = "https://example.test/s.jpg",
-            mediaType = "image",
-            caption = "Sunset",
-            createdAt = "2026-12-22T10:00:00Z",
-            expiresAt = "2026-12-23T10:00:00Z",
-            seen = true,
-            viewCount = 7,
-            author = author
-        ).toStory()
-
-        assertEquals("Sunset", story.caption)
-        assertEquals(7, story.viewCount)
-        assertTrue(story.seen)
-        assertEquals("nova", story.author.username)
     }
 }

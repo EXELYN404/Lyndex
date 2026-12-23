@@ -477,8 +477,8 @@ function chatScreen() {
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
   return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
-    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${linkify(m.content)}<span class="stamp"><span class="stamp-text">${timeAgo(m.createdAt)}</span>${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
-    <div class="chat-compose"><div class="input">${icon("image")}<input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
+    <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map((m) => `<div class="bubble ${m.accountId === "me" ? "me" : "them"}">${m.image ? `<img class="chat-photo" src="${m.image}" alt="Photo" loading="lazy">` : linkify(m.content)}<span class="stamp"><span class="stamp-text">${timeAgo(m.createdAt)}</span>${m.accountId === "me" ? receiptEl(m.receipt) : ""}</span></div>`).join("")}</div>
+    <div class="chat-compose"><div class="input"><button class="iconbtn" data-action="chat-image" aria-label="Send photo">${icon("image")}</button><input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
 
 function settingsScreen() {
@@ -489,6 +489,10 @@ function settingsScreen() {
       <div class="group">
         ${navRow("moon", "Theme", state.theme === "dark" ? "Dark" : "Light", "theme:toggle")}
       </div>
+      <div class="group-title">Updates</div>
+      <div class="group">
+        ${navRow("check", "Update app", "Check for updates", "toast:You are on the latest version")}
+      </div>
       <div class="group-title">Account</div>
       <div class="group">
         ${navRow("user", "Edit profile", "", "edit-profile")}
@@ -497,11 +501,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.4", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.11", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.4 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.11 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -519,7 +523,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.4</div>
+      <div class="ver">Version 0.1.11</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">
@@ -630,6 +634,17 @@ function sendMessage() {
   const value = (input?.value || "").trim();
   if (!value || !state.activeConv) return;
   const message = { ...C.messageFromJson({ id: `m${Date.now()}`, content: value, created_at: new Date().toISOString(), account: { id: "me" } }), receipt: "sent" };
+  state.messages[state.activeConv] = [...(state.messages[state.activeConv] || []), message];
+  state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? { ...C.mergeMessage(c, message), unreadCount: 0 } : c)));
+  render();
+  screenEl.scrollTop = screenEl.scrollHeight;
+  setTimeout(() => setReceipt(message.id, "delivered"), 900);
+  setTimeout(() => setReceipt(message.id, "read"), 2200);
+}
+
+function sendChatImage() {
+  if (!state.activeConv) return;
+  const message = { ...C.messageFromJson({ id: `m${Date.now()}`, content: "lyndex-image:assets/media/03.webp", created_at: new Date().toISOString(), account: { id: "me" } }), image: "assets/media/03.webp", receipt: "sent" };
   state.messages[state.activeConv] = [...(state.messages[state.activeConv] || []), message];
   state.conversations = C.sortConversations(state.conversations.map((c) => (c.id === state.activeConv ? { ...C.mergeMessage(c, message), unreadCount: 0 } : c)));
   render();
@@ -770,6 +785,9 @@ document.addEventListener("click", (event) => {
     }
     case "send":
       sendMessage();
+      break;
+    case "chat-image":
+      sendChatImage();
       break;
     case "media":
       state.mediaIndex = Number(arg);

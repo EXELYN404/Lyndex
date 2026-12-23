@@ -76,4 +76,10 @@ actual class Platform actual constructor(
     actual fun startVoiceRecording(): Boolean = false
     actual suspend fun stopVoiceRecording(): VoiceRecording? = null
     actual fun cancelVoiceRecording() {}
+
+    actual suspend fun installUpdate(
+        url: String,
+        fileName: String,
+        onProgress: (Float) -> Unit,
+    ): Result<Unit> = Result.failure(IllegalStateException("In-app updates are only available on Android"))
 }

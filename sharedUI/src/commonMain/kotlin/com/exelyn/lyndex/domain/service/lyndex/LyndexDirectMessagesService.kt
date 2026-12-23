@@ -3,6 +3,7 @@ package com.exelyn.lyndex.domain.service.lyndex
 import androidx.compose.ui.graphics.ImageBitmap
 import com.exelyn.lyndex.di.AppScope
 import com.exelyn.lyndex.domain.model.Account
+import com.exelyn.lyndex.domain.model.EMBEDDED_IMAGE_PREFIX
 import com.exelyn.lyndex.domain.model.Chat
 import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
@@ -43,7 +44,8 @@ import kotlin.time.Instant
 class LyndexDirectMessagesService(
     private val api: LyndexApi,
     private val outbox: DirectMessageOutbox,
-    private val fileService: FileService
+    private val fileService: FileService,
+    private val postEditorService: LyndexPostEditorService
 ) : DirectMessagesService {
     private var lastOutboxFlush = 0L
     private val sendLock = Mutex()
@@ -140,11 +142,15 @@ class LyndexDirectMessagesService(
     }
 
     override fun uploadImage(uri: KmpUri): Flow<Resource<MediaAttachment>> =
-        flowOfError("Image messages are not available yet")
+        postEditorService.uploadMedia(uri)
 
     override fun sendMessage(newMessage: NewMessage): Flow<Resource<Message>> = flowResult {
         val accountId = api.currentUserId()
-        val kind = if (newMessage.audioUrl != null || newMessage.type == "voice") "voice" else "text"
+        val kind = when {
+            newMessage.imageUrl != null || newMessage.type == "image" -> "image"
+            newMessage.audioUrl != null || newMessage.type == "voice" -> "voice"
+            else -> "text"
+        }
         val pending = PendingMessage(
             localId = "local-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000)}",
             conversationId = newMessage.conversationId,
@@ -154,6 +160,7 @@ class LyndexDirectMessagesService(
             kind = kind,
             audioUrl = newMessage.audioUrl,
             audioDurationMs = newMessage.audioDurationMs,
+            imageUrl = newMessage.imageUrl,
             replyToId = newMessage.inReplyToId,
             replyPreview = newMessage.replyPreview
         )
@@ -402,7 +409,17 @@ class LyndexDirectMessagesService(
         }
         if (!claimed) return null
         return try {
-            trySend(pending)
+            trySend(pending) ?: if (pending.imageUrl != null) {
+                trySend(
+                    pending.copy(
+                        kind = "text",
+                        text = EMBEDDED_IMAGE_PREFIX + pending.imageUrl,
+                        imageUrl = null,
+                    )
+                )
+            } else {
+                null
+            }
         } finally {
             sendLock.withLock { inFlightSends.remove(pending.localId) }
         }
@@ -421,6 +438,7 @@ class LyndexDirectMessagesService(
                     if (pending.audioDurationMs != null) {
                         put("p_audio_duration_ms", pending.audioDurationMs)
                     }
+                    if (pending.imageUrl != null) put("p_image_url", pending.imageUrl)
                     if (pending.replyToId != null) put("p_reply_to_id", pending.replyToId)
                 }
             )
@@ -443,6 +461,7 @@ class LyndexDirectMessagesService(
             kind = row.kind,
             audioUrl = row.audioUrl,
             audioDurationMs = row.audioDurationMs,
+            imageUrl = row.imageUrl,
             replyTo = pending.replyToId?.let {
                 LyndexMessageReplyDto(
                     id = it,
@@ -471,6 +490,7 @@ class LyndexDirectMessagesService(
         kind = kind,
         audioUrl = audioUrl,
         audioDurationMs = audioDurationMs,
+        imageUrl = imageUrl,
         replyTo = replyToId?.let {
             MessageReply(
                 id = it,
@@ -526,7 +546,8 @@ class LyndexDirectMessagesService(
         @SerialName("created_at") val createdAt: String = "",
         val kind: String = "text",
         @SerialName("audio_url") val audioUrl: String? = null,
-        @SerialName("audio_duration_ms") val audioDurationMs: Long? = null
+        @SerialName("audio_duration_ms") val audioDurationMs: Long? = null,
+        @SerialName("image_url") val imageUrl: String? = null
     )
 
     @Serializable

@@ -4,6 +4,27 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.11] - 2026-12-23
+
+### Added
+
+- Send photos in direct and group chats, with an image picker, upload, inline
+  preview and a text-marker fallback for backends that have not applied the
+  image-message migration yet.
+- In-app update installer: Settings checks on tap, downloads the signed APK
+  inside Lyndex, then opens the Android package installer to update over the
+  current install. No browser or GitHub page is involved.
+
+### Changed
+
+- All interface sounds now use the MIT-licensed UI SFX "soft" pack (uisfx)
+  instead of generated tones. Attribution is kept in `third_party/uisfx`.
+
+### Removed
+
+- The story feature, including the timeline rail, viewer, composer, service,
+  models and backend mapping. Posts remain unchanged.
+
 ## [0.1.10] - 2026-12-23
 
 ### Fixed

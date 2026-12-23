@@ -16,6 +16,7 @@ data class AppRelease(
     val tag: String,
     val name: String,
     val url: String,
+    val apkUrl: String?,
     val publishedAt: String,
 )
 
@@ -38,6 +39,9 @@ class GithubUpdateService(
                 tag = it.tagName,
                 name = it.name.ifBlank { it.tagName },
                 url = it.htmlUrl,
+                apkUrl = it.assets.firstOrNull { asset ->
+                    asset.name.endsWith(".apk", ignoreCase = true)
+                }?.downloadUrl,
                 publishedAt = it.publishedAt,
             )
         }
@@ -49,6 +53,13 @@ class GithubUpdateService(
         val name: String = "",
         @SerialName("html_url") val htmlUrl: String,
         @SerialName("published_at") val publishedAt: String = "",
+        val assets: List<GithubAsset> = emptyList(),
+    )
+
+    @Serializable
+    private data class GithubAsset(
+        val name: String,
+        @SerialName("browser_download_url") val downloadUrl: String,
     )
 
     private companion object {

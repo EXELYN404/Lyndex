@@ -31,6 +31,13 @@ expect class Platform(
     fun startVoiceRecording(): Boolean
     suspend fun stopVoiceRecording(): VoiceRecording?
     fun cancelVoiceRecording()
+
+    /** Downloads a release APK and opens the system installer. */
+    suspend fun installUpdate(
+        url: String,
+        fileName: String,
+        onProgress: (Float) -> Unit,
+    ): Result<Unit>
 }
 
 data class VoiceRecording(

@@ -74,7 +74,9 @@ fun LxSettingsScreen(
     }
     val currentVersion = stringResource(Res.string.version_name)
     var latestRelease by remember { mutableStateOf<AppRelease?>(null) }
-    var checkingUpdate by remember { mutableStateOf(true) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var installingUpdate by remember { mutableStateOf(false) }
+    var installProgress by remember { mutableStateOf(0f) }
     var updateError by remember { mutableStateOf<String?>(null) }
     val updateAvailable = latestRelease?.tag?.isNewerThan(currentVersion) == true
 
@@ -86,9 +88,29 @@ fun LxSettingsScreen(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
-            updateError = error.message ?: "Could not reach GitHub"
+            updateError = error.message ?: "Could not check for updates"
         } finally {
             checkingUpdate = false
+        }
+    }
+
+    fun installUpdate(release: AppRelease) {
+        val apkUrl = release.apkUrl
+        if (apkUrl == null) {
+            updateError = "This release has no APK asset"
+            return
+        }
+        if (installingUpdate) return
+        installingUpdate = true
+        installProgress = 0f
+        updateError = null
+        scope.launch {
+            val result = appComponent.platform.installUpdate(
+                url = apkUrl,
+                fileName = "lyndex-${release.tag.removePrefix("v")}.apk",
+            ) { installProgress = it }
+            result.onFailure { updateError = it.message ?: "Could not install the update" }
+            installingUpdate = false
         }
     }
 
@@ -101,7 +123,6 @@ fun LxSettingsScreen(
             if (it is Resource.Success) me = it.data
         }
     }
-    LaunchedEffect(Unit) { checkForUpdate() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().background(p.bg),
@@ -152,19 +173,28 @@ fun LxSettingsScreen(
                     Res.drawable.download,
                     "Update app",
                     when {
+                        installingUpdate -> "Installing ${(installProgress * 100).toInt()}%"
                         checkingUpdate -> "Checking…"
                         updateError != null -> "Tap to retry"
-                        updateAvailable -> "${latestRelease?.tag} available"
-                        latestRelease != null -> "Up to date"
-                        else -> "Check now"
+                        updateAvailable -> "${latestRelease?.tag} — Install"
+                        latestRelease != null -> "Up to date — check again"
+                        else -> "Check for updates"
                     },
                 ) {
                     val release = latestRelease
                     if (updateAvailable && release != null) {
-                        uriHandler.openUri(release.url)
-                    } else if (!checkingUpdate) {
+                        installUpdate(release)
+                    } else if (!checkingUpdate && !installingUpdate) {
                         scope.launch { checkForUpdate() }
                     }
+                }
+                if (installingUpdate) {
+                    Text(
+                        "Downloading the signed APK inside Lyndex. The system installer opens when it is ready.",
+                        color = p.muted,
+                        fontSize = 11.5.sp,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
                 }
                 if (updateError != null) {
                     Text(

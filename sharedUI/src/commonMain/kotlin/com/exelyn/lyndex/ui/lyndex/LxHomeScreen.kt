@@ -161,11 +161,7 @@ fun LxHomeScreen(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(bottom = 102.dp),
         ) {
-            item {
-                Spacer(Modifier.height(12.dp))
-                LxStoriesRow(appComponent = appComponent, me = me, onOpenAccount = onOpenAccount)
-                Spacer(Modifier.height(4.dp))
-            }
+            item { Spacer(Modifier.height(12.dp)) }
 
             item {
                 Row(

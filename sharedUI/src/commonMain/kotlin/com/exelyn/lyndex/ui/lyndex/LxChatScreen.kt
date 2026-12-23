@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -76,6 +78,11 @@ import com.exelyn.lyndex.domain.service.general.NetworkProxy
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.Sfx
 import com.exelyn.lyndex.utils.playSfx
+import com.exelyn.lyndex.utils.toKmpUri
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitMode
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
@@ -83,6 +90,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.vectorResource
 import org.openani.mediamp.compose.rememberMediampPlayer
 import org.openani.mediamp.playUri
@@ -100,6 +108,7 @@ import lyndex.app.generated.resources.heart
 import lyndex.app.generated.resources.heart_filled
 import lyndex.app.generated.resources.mic
 import lyndex.app.generated.resources.pause
+import lyndex.app.generated.resources.photo
 import lyndex.app.generated.resources.send
 import lyndex.app.generated.resources.trash
 import lyndex.app.generated.resources.undo
@@ -217,7 +226,12 @@ fun LxChatScreen(
         }
     }
 
-    fun submit(text: String, audioUrl: String? = null, audioDurationMs: Long? = null) {
+    fun submit(
+        text: String,
+        audioUrl: String? = null,
+        audioDurationMs: Long? = null,
+        imageUrl: String? = null,
+    ) {
         if (sending) return
         val reply = replyingTo
         sending = true
@@ -226,11 +240,22 @@ fun LxChatScreen(
                 NewMessage(
                     conversationId = conversationId,
                     message = text,
-                    type = if (audioUrl != null) "voice" else "text",
+                    type = when {
+                        imageUrl != null -> "image"
+                        audioUrl != null -> "voice"
+                        else -> "text"
+                    },
                     inReplyToId = reply?.id,
-                    replyPreview = reply?.let { if (it.kind == "voice") "Voice note" else it.text },
+                    replyPreview = reply?.let {
+                        when (it.kind) {
+                            "voice" -> "Voice note"
+                            "image" -> "Photo"
+                            else -> it.text
+                        }
+                    },
                     audioUrl = audioUrl,
-                    audioDurationMs = audioDurationMs
+                    audioDurationMs = audioDurationMs,
+                    imageUrl = imageUrl,
                 )
             ).collect { result ->
                 when (result) {
@@ -276,6 +301,23 @@ fun LxChatScreen(
         appComponent.platform.cancelVoiceRecording()
     }
 
+    fun sendImage(file: PlatformFile) {
+        if (sending) return
+        sending = true
+        scope.launch {
+            var url: String? = null
+            appComponent.directMessagesService.uploadImage(file.toKmpUri()).collect { result ->
+                when (result) {
+                    is Resource.Success -> url = result.data.url
+                    is Resource.Error -> toast(result.message.orEmpty())
+                    is Resource.Loading -> Unit
+                }
+            }
+            sending = false
+            if (url != null) submit("", imageUrl = url)
+        }
+    }
+
     fun sendRecording() {
         if (sending || !recording) return
         recording = false
@@ -307,7 +349,11 @@ fun LxChatScreen(
                     type = "voice",
                     inReplyToId = replyingTo?.id,
                     replyPreview = replyingTo?.let {
-                        if (it.kind == "voice") "Voice note" else it.text
+                        when (it.kind) {
+                            "voice" -> "Voice note"
+                            "image" -> "Photo"
+                            else -> it.text
+                        }
                     },
                     audioUrl = media.url,
                     audioDurationMs = voice.durationMs,
@@ -323,6 +369,13 @@ fun LxChatScreen(
             load()
             sending = false
         }
+    }
+
+    val imagePicker = rememberFilePickerLauncher(
+        type = FileKitType.Image,
+        mode = FileKitMode.Single,
+    ) { file ->
+        file?.let(::sendImage)
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).imePadding()) {
@@ -469,7 +522,11 @@ fun LxChatScreen(
             ) {
                 LxReplyQuote(
                     label = "Replying to ${reply.senderName.orEmpty().ifBlank { "message" }}",
-                    preview = if (reply.kind == "voice") "Voice note" else reply.text,
+                    preview = when (reply.kind) {
+                        "voice" -> "Voice note"
+                        "image" -> "Photo"
+                        else -> reply.text
+                    },
                     mine = false,
                     modifier = Modifier.weight(1f),
                     bottomPadding = 0.dp,
@@ -486,6 +543,19 @@ fun LxChatScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Box(
+                Modifier.size(38.dp).clip(CircleShape)
+                    .background(p.fill)
+                    .clickable(enabled = !sending && !recording) { imagePicker.launch() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    vectorResource(Res.drawable.photo),
+                    contentDescription = "Send photo",
+                    tint = p.text,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
             Box(
                 Modifier.size(42.dp).clip(CircleShape)
                     .background(if (recording) p.danger else p.fill)
@@ -788,7 +858,16 @@ private fun LxBubble(
                                 mine = mine,
                             )
                         }
-                        if (message.kind == "voice" && message.audioUrl != null) {
+                        if (message.imageSource != null) {
+                            AsyncImage(
+                                model = message.imageSource,
+                                contentDescription = "Photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .sizeIn(maxWidth = 220.dp, maxHeight = 280.dp)
+                                    .clip(RoundedCornerShape(14.dp)),
+                            )
+                        } else if (message.kind == "voice" && message.audioUrl != null) {
                             LxVoiceBubble(
                                 url = message.audioUrl!!,
                                 durationMs = message.audioDurationMs ?: 0L,
@@ -1004,7 +1083,7 @@ private fun LxMessageActions(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
             Text(
-                if (message.kind == "voice") "Voice note" else message.text,
+                message.displayText,
                 color = p.text,
                 fontSize = 13.sp,
                 maxLines = 2,

@@ -14,13 +14,13 @@ private val sfxAttributes by lazy {
 
 private val Sfx.rawResource: Int
     get() = when (this) {
-        Sfx.TAP -> R.raw.sfx_tap
-        Sfx.SEND -> R.raw.sfx_send
-        Sfx.RECEIVE -> R.raw.sfx_receive
-        Sfx.LIKE -> R.raw.sfx_like
-        Sfx.FOLLOW -> R.raw.sfx_follow
-        Sfx.POST -> R.raw.sfx_post
-        Sfx.ERROR -> R.raw.sfx_error
+        Sfx.TAP -> R.raw.uisfx_press
+        Sfx.SEND -> R.raw.uisfx_send
+        Sfx.RECEIVE -> R.raw.uisfx_receive
+        Sfx.LIKE -> R.raw.uisfx_reaction
+        Sfx.FOLLOW -> R.raw.uisfx_select
+        Sfx.POST -> R.raw.uisfx_complete
+        Sfx.ERROR -> R.raw.uisfx_error
     }
 
 actual fun playSfx(sfx: Sfx) {

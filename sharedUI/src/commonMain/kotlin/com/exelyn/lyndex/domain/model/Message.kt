@@ -26,9 +26,21 @@ data class Message(
     val kind: String = "text",
     val audioUrl: String? = null,
     val audioDurationMs: Long? = null,
+    val imageUrl: String? = null,
     val replyTo: MessageReply? = null,
     val reactions: List<MessageReaction> = emptyList()
-)
+) {
+    /** Falls back to the text marker used until the image column is deployed. */
+    val imageSource: String?
+        get() = imageUrl ?: text
+            .takeIf { it.startsWith(EMBEDDED_IMAGE_PREFIX) }
+            ?.removePrefix(EMBEDDED_IMAGE_PREFIX)
+
+    val displayText: String
+        get() = if (imageSource != null) "Photo" else text
+}
+
+const val EMBEDDED_IMAGE_PREFIX = "lyndex-image:"
 
 data class MessageReply(
     val id: String,
@@ -40,6 +52,8 @@ data class MessageReply(
     val preview: String
         get() = when {
             kind == "voice" -> "Voice note"
+            kind == "image" -> "Photo"
+            body.startsWith(EMBEDDED_IMAGE_PREFIX) -> "Photo"
             body.isBlank() -> "Message"
             body.length > 90 -> body.take(87) + "…"
             else -> body
