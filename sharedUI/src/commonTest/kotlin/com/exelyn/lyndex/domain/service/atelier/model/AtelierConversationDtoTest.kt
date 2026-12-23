@@ -46,28 +46,28 @@ class AtelierConversationDtoTest {
                   "userName": "lyndex"
                 },
                 {
-                  "account": "hiebeler05@atelier.photos",
-                  "activityPubProfile": "https://atelier.photos/actors/hiebeler05",
-                  "avatarUrl": "https://dze8wklcbv7qo.cloudfront.net/f0d96962eead4b9b8c7da37c05a56f37.jpg",
+                  "account": "mira@lyndex.example",
+                  "activityPubProfile": "https://lyndex.example/actors/mira",
+                  "avatarUrl": "https://lyndex.example/avatars/mira.jpg",
                   "bio": "Posting photos of nature",
                   "bioHtml": "<p>Posting photos of nature</p>",
                   "createdAt": "2026-06-03T14:31:23.752Z",
                   "followersCount": 115,
                   "followingCount": 154,
-                  "headerUrl": "https://dze8wklcbv7qo.cloudfront.net/0fa19d1a0b3b46f5a0cf68ce11e3a019.jpg",
+                  "headerUrl": "https://lyndex.example/headers/mira.jpg",
                   "id": "7647176742108400565",
                   "includeProfilePageInSearchEngines": true,
                   "includePublicPostsInSearchEngines": true,
                   "isLocal": true,
                   "isSupporterFlagEnabled": false,
-                  "name": "Emanuel",
+                  "name": "Mira",
                   "photosCount": 37,
                   "publishedAt": "2026-06-03T14:31:23.751Z",
                   "statusesCount": 59,
                   "type": "person",
                   "updatedAt": "2026-12-04T19:06:42.033Z",
-                  "url": "https://atelier.photos/@hiebeler05",
-                  "userName": "hiebeler05"
+                  "url": "https://lyndex.example/@mira",
+                  "userName": "mira"
                 }
               ],
               "summary": "hallooooooo"
@@ -86,8 +86,8 @@ class AtelierConversationDtoTest {
         assertEquals(2, dto.participants.size)
         assertEquals("Lyndex Tester", dto.participants[0].displayname)
         assertEquals("lyndex", dto.participants[0].username)
-        assertEquals("Emanuel", dto.participants[1].displayname)
-        assertEquals("hiebeler05", dto.participants[1].username)
+        assertEquals("Mira", dto.participants[1].displayname)
+        assertEquals("mira", dto.participants[1].username)
 
         val domain = dto.toDomain()
         assertEquals("7714282926048807311", domain.id)
