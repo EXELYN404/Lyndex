@@ -4,6 +4,12 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.13] - 2026-12-23
+
+### Added
+
+- @shiho997 now receives the same verified badge as @exelyn404.
+
 ## [0.1.12] - 2026-12-23
 
 ### Added

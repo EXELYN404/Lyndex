@@ -52,7 +52,7 @@ const ACCOUNTS = {
   kai: { id: "a2", username: "kai", avatar: "assets/avatars/kai.webp", display_name: "Kai Moreno", note: "", followers_count: 2190, following_count: 180, bot: false },
   mira: { id: "a3", username: "mira", avatar: "assets/avatars/mira.webp", display_name: "Mira Sol", note: "", followers_count: 8904, following_count: 421, bot: false },
   theo: { id: "a4", username: "theo", avatar: "assets/avatars/theo.webp", display_name: "Theo Lind", note: "", followers_count: 1560, following_count: 96, bot: false },
-  june: { id: "a5", username: "june", avatar: "assets/avatars/june.webp", display_name: "June Park", note: "", followers_count: 3320, following_count: 240, bot: false },
+  june: { id: "a5", username: "shiho997", avatar: "assets/avatars/june.webp", display_name: "Shiho", note: "", followers_count: 3320, following_count: 240, bot: false },
 };
 
 const RAW_ME = {
@@ -67,7 +67,7 @@ const RAW_ME = {
 };
 
 const RAW_POSTS = [
-  { id: "p0", created_at: ago(18), content: "Lyndex 0.1.12 is taking shape: quieter chats, photo-first messages and a verified developer account. #lyndex #build", account: RAW_ME, media_attachments: [{ id: "m0", type: "image", url: "assets/media/10.webp", description: "Lyndex preview" }], favourites_count: 96, reblogs_count: 7, replies_count: 3, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
+  { id: "p0", created_at: ago(18), content: "Lyndex 0.1.13 is taking shape: quieter chats, photo-first messages and a verified developer account. #lyndex #build", account: RAW_ME, media_attachments: [{ id: "m0", type: "image", url: "assets/media/10.webp", description: "Lyndex preview" }], favourites_count: 96, reblogs_count: 7, replies_count: 3, sensitive: false, url: "", visibility: "public", application: { name: "Lyndex" } },
   { id: "p1", created_at: ago(38), content: "Golden hour on the ridge. Portra 400, pushed one stop. #film #landscape", account: ACCOUNTS.nova, media_attachments: [
     { id: "m1a", type: "image", url: "assets/media/01.webp", description: "Ridge at golden hour" },
     { id: "m1b", type: "image", url: "assets/media/02.webp", description: "Pine shadow" },
@@ -241,7 +241,7 @@ function avatarStack(accounts, size) {
   return `<div class="avatar-stack">${accounts.slice(0, 2).map((a) => avatarEl(a, size)).join("")}</div>`;
 }
 
-const VERIFIED_USERNAMES = new Set(["exelyn404"]);
+const VERIFIED_USERNAMES = new Set(["exelyn404", "shiho997"]);
 
 function verifiedBadge(username, size = 13) {
   const handle = String(username || "").replace(/^@/, "").trim().toLowerCase();
@@ -334,7 +334,7 @@ function postCard(post, index) {
 }
 
 function timelineFor(tab) {
-  const local = new Set(["exelyn404", "nova", "kai", "june"]);
+  const local = new Set(["exelyn404", "shiho997", "nova", "kai"]);
   if (tab === "local") return state.posts.filter((p) => local.has(p.account.username));
   if (tab === "global") return [...state.posts].sort((a, b) => b.likes - a.likes);
   return state.posts;
@@ -522,11 +522,11 @@ function settingsScreen() {
       </div>
       <div class="group-title">About</div>
       <div class="group">
-        ${navRow("code", "About Lyndex", "0.1.12", "go:about")}
+        ${navRow("code", "About Lyndex", "0.1.13", "go:about")}
         ${navRow("globe", "Source code", "GitHub", "open-url:https://github.com/EXELYN404/Lyndex")}
         ${navRow("shield", "License", "GPLv3", "open-url:https://www.gnu.org/licenses/gpl-3.0.html")}
       </div>
-      <div class="legal">Lyndex 0.1.12 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
+      <div class="legal">Lyndex 0.1.13 (preview) · Exelyn Research · GPLv3<br>No ads, no tracking.</div>
     </div>`;
 }
 
@@ -544,7 +544,7 @@ function aboutScreen() {
     <div class="about-hero">
       <img src="assets/logo.svg" alt="Lyndex">
       <h2>Lyndex</h2>
-      <div class="ver">Version 0.1.12</div>
+      <div class="ver">Version 0.1.13</div>
       <div class="by">by Exelyn Research</div>
     </div>
     <div class="about-links">

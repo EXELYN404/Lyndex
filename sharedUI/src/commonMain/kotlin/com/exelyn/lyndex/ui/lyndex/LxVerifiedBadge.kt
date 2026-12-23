@@ -16,7 +16,7 @@ import lyndex.app.generated.resources.Res
 import lyndex.app.generated.resources.check
 import org.jetbrains.compose.resources.vectorResource
 
-private val verifiedUsernames = setOf("exelyn404")
+private val verifiedUsernames = setOf("exelyn404", "shiho997")
 private val verifiedBlue = Color(0xFF3897F0)
 
 fun isVerifiedUsername(username: String?): Boolean =

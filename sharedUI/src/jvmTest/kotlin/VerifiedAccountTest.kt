@@ -5,9 +5,11 @@ import kotlin.test.assertTrue
 
 class VerifiedAccountTest {
     @Test
-    fun developerAccountIsVerified() {
+    fun verifiedAccountsAreRecognized() {
         assertTrue(isVerifiedUsername("exelyn404"))
         assertTrue(isVerifiedUsername("@Exelyn404"))
+        assertTrue(isVerifiedUsername("shiho997"))
+        assertTrue(isVerifiedUsername("@Shiho997"))
     }
 
     @Test
