@@ -2,6 +2,7 @@ package com.exelyn.lyndex.ui.lyndex
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
@@ -423,26 +425,17 @@ fun LxChatScreen(
         }
         replyingTo?.let { reply ->
             Row(
-                Modifier.fillMaxWidth().background(p.fill).padding(horizontal = 14.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().background(p.bg).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Box(Modifier.width(3.dp).height(30.dp).clip(RoundedCornerShape(2.dp)).background(p.accent))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "Replying to ${reply.senderName.orEmpty().ifBlank { "message" }}",
-                        color = p.accent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        if (reply.kind == "voice") "Voice note" else reply.text,
-                        color = p.muted,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                LxReplyQuote(
+                    label = "Replying to ${reply.senderName.orEmpty().ifBlank { "message" }}",
+                    preview = if (reply.kind == "voice") "Voice note" else reply.text,
+                    mine = false,
+                    modifier = Modifier.weight(1f),
+                    bottomPadding = 0.dp,
+                )
                 LxIconButton(
                     Res.drawable.close,
                     "Cancel reply",
@@ -558,6 +551,59 @@ fun LxChatScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
+private fun LxReplyQuote(
+    label: String,
+    preview: String,
+    mine: Boolean,
+    modifier: Modifier = Modifier,
+    bottomPadding: Dp = 8.dp,
+) {
+    val p = LocalLxPalette.current
+    val shape = RoundedCornerShape(10.dp)
+    val container = if (mine) p.bg.copy(alpha = 0.06f) else p.text.copy(alpha = 0.07f)
+    val outline = if (mine) p.bg.copy(alpha = 0.16f) else p.text.copy(alpha = 0.11f)
+    val barColor = if (mine) p.accentContrast.copy(alpha = 0.55f) else p.accent.copy(alpha = 0.9f)
+    val labelColor = if (mine) p.accentContrast.copy(alpha = 0.78f) else p.text.copy(alpha = 0.86f)
+    val previewColor = if (mine) p.accentContrast.copy(alpha = 0.60f) else p.text.copy(alpha = 0.58f)
+
+    Row(
+        modifier.fillMaxWidth().padding(bottom = bottomPadding)
+            .clip(shape)
+            .background(container)
+            .border(1.dp, outline, shape)
+            .padding(horizontal = 8.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.width(2.5.dp).height(28.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(barColor)
+        )
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                color = labelColor,
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                preview,
+                color = previewColor,
+                fontSize = 11.5.sp,
+                lineHeight = 15.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 private fun LxBubble(
     message: Message,
     chat: Chat,
@@ -628,37 +674,11 @@ private fun LxBubble(
                         chat.isGroup -> "Replying to ${reply.username.ifBlank { reply.displayName }}"
                         else -> "Replying to a message"
                     }
-                    Row(
-                        Modifier.fillMaxWidth().padding(bottom = 7.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (mine) p.accentContrast.copy(alpha = 0.12f)
-                                else p.bg.copy(alpha = 0.6f)
-                            )
-                            .padding(horizontal = 9.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            Modifier.width(3.dp).height(30.dp).clip(RoundedCornerShape(2.dp))
-                                .background(if (mine) p.accentContrast else p.accent)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Column {
-                            Text(
-                                replyLabel,
-                                color = textColor.copy(alpha = 0.9f),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                reply.preview,
-                                color = textColor.copy(alpha = 0.72f),
-                                fontSize = 11.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                    LxReplyQuote(
+                        label = replyLabel,
+                        preview = reply.preview,
+                        mine = mine,
+                    )
                 }
                 if (message.kind == "voice" && message.audioUrl != null) {
                     LxVoiceBubble(
