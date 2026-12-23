@@ -25,6 +25,7 @@ const ICONS = {
   code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  gamepad: '<path d="M7 7h10c3 0 5.1 2.4 4.6 5.4l-1 5c-.4 2-2.9 2.5-4.3.8l-1.8-2.2H9.5l-1.8 2.2c-1.4 1.7-3.9 1.2-4.3-.8l-1-5C1.9 9.4 4 7 7 7z" fill="currentColor"/><path d="M7.4 10v4M5.4 12h4" stroke="var(--gp-cut, var(--fill))" stroke-width="1.9" stroke-linecap="round"/><circle cx="17" cy="11" r="1.2" fill="var(--gp-cut, var(--fill))" stroke="none"/><circle cx="19.2" cy="13.2" r="1.2" fill="var(--gp-cut, var(--fill))" stroke="none"/>',
   camera: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
@@ -184,6 +185,33 @@ const state = {
   activePost: "p1",
   comments: Object.fromEntries(Object.entries(COMMENTS).map(([key, list]) => [key, [...list]])),
   profileTab: "posts",
+};
+
+const GAME_HOST = "Aria";
+const GAME_GUEST = "Nova";
+const LYN_WORDS = [
+  { word: "BAKSO", forbidden: ["bulat", "kuah", "mie"] },
+  { word: "KOPI", forbidden: ["pahit", "hitam", "pagi"] },
+  { word: "SENJA", forbidden: ["oranye", "langit", "sore"] },
+  { word: "SEPEDA", forbidden: ["roda", "kayuh", "jalan"] },
+  { word: "HUJAN", forbidden: ["air", "awan", "payung"] },
+];
+
+const playState = {
+  mode: "duo",
+  open: false,
+  stage: "setup",
+  room: null,
+  role: "guess",
+  round: 1,
+  wordIndex: 0,
+  timeLeft: 60,
+  scores: { [GAME_HOST]: 0, [GAME_GUEST]: 0 },
+  feed: [],
+  error: "",
+  lastResult: null,
+  timerId: null,
+  simTimer: null,
 };
 
 const NAV_SCREENS = ["home", "explore", "upload", "messages", "profile", "settings"];
@@ -485,7 +513,7 @@ function chatScreen() {
   const conv = state.conversations.find((c) => c.id === state.activeConv);
   if (!conv) return messagesScreen();
   const messages = state.messages[conv.id] || [];
-  return `<div class="topbar">${`<button class="iconbtn" data-action="back">${icon("back")}</button>`}${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}${verifiedBadge(conv.accounts?.[0]?.username, 12)}</div><div class="status">Direct message</div></div><div class="grow"></div></div>
+  return `<div class="topbar"><button class="iconbtn" data-action="back">${icon("back")}</button>${avatarEl(conv.accounts[0], 36)}<div class="who"><div class="name">${esc(C.conversationTitle(conv))}${verifiedBadge(conv.accounts?.[0]?.username, 12)}</div><div class="status">Direct message</div></div><div class="grow"></div><button class="iconbtn play-top" data-action="play-sheet" aria-label="Buka Lyn Play" title="Lyn Play">${icon("gamepad")}</button></div>
     <div class="chat-scroll"><div class="chat-day">Today</div>${messages.map(chatMessage).join("")}</div>
     <div class="chat-compose"><div class="input"><button class="iconbtn" data-action="chat-image" aria-label="Send photo">${icon("image")}</button><input id="chat-input" placeholder="Message ${esc(C.conversationTitle(conv))}…" autocomplete="off"></div><button class="send" data-action="send" aria-label="Send">${icon("send")}</button></div>`;
 }
@@ -493,6 +521,8 @@ function chatScreen() {
 function chatMessage(m) {
   const mine = m.accountId === "me";
   const stamp = `<span class="stamp-text">${timeAgo(m.createdAt)}</span>${mine ? receiptEl(m.receipt) : ""}`;
+  if (m.system) return `<div class="chat-system">${esc(m.content)}</div>`;
+  if (m.game === "lyn-kata") return chatGameCard(m);
   if (m.image) {
     return `<button class="chat-photo-card ${mine ? "me" : "them"}" data-action="view-image:${esc(m.image)}" aria-label="Open photo">
       <img src="${esc(m.image)}" alt="Photo" loading="lazy">
@@ -500,6 +530,50 @@ function chatMessage(m) {
     </button>`;
   }
   return `<div class="bubble ${mine ? "me" : "them"}">${linkify(m.content)}<span class="stamp">${stamp}</span></div>`;
+}
+
+function gameHostAccount() {
+  return { ...state.me, displayName: GAME_HOST };
+}
+
+function gameGuestAccount() {
+  return state.conversations.find((c) => c.id === "c1")?.accounts?.[0] || { displayName: GAME_GUEST, username: "nova", avatar: "assets/avatars/nova.webp" };
+}
+
+function playModeLabel(mode = playState.mode) {
+  return mode === "group" ? "Grup" : "Berdua";
+}
+
+function gameTeamLabel() {
+  return playState.mode === "group" ? "Nova & Kai" : GAME_GUEST;
+}
+
+function addGameSystem(text) {
+  const convId = state.activeConv || "c1";
+  if (!convId) return;
+  state.messages[convId] = [...(state.messages[convId] || []), { id: `s${Date.now()}-${Math.random().toString(16).slice(2)}`, system: true, content: text, created_at: new Date().toISOString() }];
+}
+
+function chatGameCard(m) {
+  const room = playState.room && playState.room.id === m.roomId ? playState.room : null;
+  const status = room?.status || m.status || "open";
+  const mode = room?.mode || m.mode || "duo";
+  const round = room?.round || 1;
+  const scores = room?.scores || playState.scores;
+  const open = status === "open" || status === "lobby";
+  const playing = status === "playing";
+  const title = open ? `${GAME_HOST} mengajak main` : playing ? "Lyn Kata berlangsung" : "Lyn Kata selesai";
+  const big = open ? "5 ronde" : playing ? `Ronde ${round}/5` : `${scores[GAME_HOST]}–${scores[GAME_GUEST]}`;
+  const team = mode === "group" ? "Nova & Kai" : GAME_GUEST;
+  const sub = open ? "60 detik · kata sehari-hari" : playing ? (playState.role === "guess" ? "Kamu menebak" : "Kamu memberi petunjuk") : `${GAME_HOST} ${scores[GAME_HOST]} · ${team} ${scores[GAME_GUEST]}`;
+  const tag = open ? "Menunggu" : playing ? "Live" : "Selesai";
+  const button = open ? (room?.joined ? "Buka" : "Gabung") : playing ? "Buka" : "Lihat";
+  const action = m.roomId ? `play-join:${m.roomId}` : "play-sheet";
+  return `<div class="chat-game-card">
+    <div class="chat-game-top"><span class="chat-game-mark">${icon("gamepad")}</span><div><span class="chat-game-kicker">LYN KATA</span><strong>${esc(title)}</strong></div><span class="chat-game-live ${open ? "wait" : playing ? "" : "done"}"><i></i>${tag}</span></div>
+    <div class="chat-game-body"><span class="chat-game-word">${esc(big)}</span><span class="chat-game-forbidden">${esc(sub)}</span></div>
+    <div class="chat-game-foot"><span>${playModeLabel(mode)} · ${mode === "group" ? "3–12" : "2"} pemain</span><button data-action="${action}">${button}</button></div>
+  </div>`;
 }
 
 function settingsScreen() {
@@ -596,6 +670,7 @@ function panel() {
   return `<div class="panel-brand"><img src="assets/logo.svg" alt=""><div><h1>Lyndex</h1><p>Single network · Exelyn Research</p></div></div>
     <div class="panel-card"><h2>Theme</h2><div class="theme-seg"><button class="${state.theme === "dark" ? "active" : ""}" data-action="theme:dark">${icon("moon")} Dark</button><button class="${state.theme === "light" ? "active" : ""}" data-action="theme:light">${icon("sun")} Light</button></div></div>
     <div class="panel-card"><h2>Screens</h2><div class="screen-list">${SCREEN_LINKS.map(([key, label]) => `<button class="screen-btn ${active === key ? "active" : ""}" data-action="go:${key}"><span class="dot"></span>${label}</button>`).join("")}</div></div>
+    <div class="panel-card"><h2>Lyn Play</h2><button class="panel-play" data-action="play-preview"><span class="panel-play-icon">${icon("gamepad")}</span><span class="panel-play-copy"><b>Lyn Kata</b><small>Tebak kata di chat</small></span><span class="panel-play-arrow">${icon("chevron")}</span></button></div>
     <div class="panel-card"><h2>Lyn core</h2>
       <div class="kv"><span class="k">Modules migrated</span><span class="v">5</span></div>
       <div class="kv"><span class="k">Assertions</span><span class="v">48 / 48</span></div>
@@ -727,6 +802,369 @@ function openLightbox(src) {
   box.hidden = false;
 }
 
+function playSheetHTML() {
+  switch (playState.stage) {
+    case "join": return joinSheetHTML();
+    case "lobby": return lobbySheetHTML();
+    case "round": return roundSheetHTML();
+    case "round-result": return roundResultHTML();
+    case "result": return resultSheetHTML();
+    default: return setupSheetHTML();
+  }
+}
+
+function playFrame(inner, { kicker = "Lyndex Play", label = "Lyn Kata", right = "" } = {}) {
+  return `<div class="play-backdrop" data-action="play-close"></div>
+    <section class="play-sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">
+      <div class="play-grabber"></div>
+      <header class="play-head">
+        <span class="play-head-mark">${icon("gamepad")}</span>
+        <div class="play-head-copy"><span>${esc(kicker)}</span><h2>${esc(label)}</h2></div>
+        ${right || `<button class="play-close" data-action="play-close" aria-label="Tutup">${icon("x")}</button>`}
+      </header>
+      ${inner}
+    </section>`;
+}
+
+function playPersonRow(account, tag) {
+  return `<div class="play-person">${avatarEl(account, 38)}<div class="who"><b>${esc(account.displayName || account.username)}</b><small>${esc(tag)}</small></div><span class="play-person-check">${icon("check")}</span></div>`;
+}
+
+function setupSheetHTML() {
+  const group = playState.mode === "group";
+  const card = LYN_WORDS[0];
+  return playFrame(`
+      <div class="play-modes" role="group" aria-label="Mode bermain">
+        <button class="${group ? "" : "active"}" data-action="play-mode:duo"><b>Berdua</b><span>2 pemain</span></button>
+        <button class="${group ? "active" : ""}" data-action="play-mode:group"><b>Grup</b><span>3–12 pemain</span></button>
+      </div>
+      <div class="play-hero">
+        <div class="play-hero-top"><span>Kata rahasia</span><span class="play-clock">${icon("clock")}60</span></div>
+        <strong class="play-word">${card.word}</strong>
+        <p class="play-ban">Jangan sebut <b>${card.forbidden.join("</b>, <b>")}</b></p>
+      </div>
+      <div class="play-progress">
+        <span class="play-round">Ronde <b>1</b>/5</span>
+        <span class="play-dots"><i class="on"></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <button class="play-start" data-action="play-start"><span>Buat room</span>${icon("chevron")}</button>
+      <p class="play-note">Room muncul di chat.</p>
+  `, { kicker: "Lyndex Play", label: "Lyn Kata" });
+}
+
+function joinSheetHTML() {
+  const host = gameHostAccount();
+  const guest = gameGuestAccount();
+  return playFrame(`
+      <div class="play-invite">
+        <div class="play-invite-host">${avatarEl(host, 44)}<div><strong>${GAME_HOST} mengajak main</strong><span>${playState.mode === "group" ? "Room grup" : "Room berdua"}</span></div></div>
+        <div class="play-invite-stats"><span><b>60</b> detik</span><span><b>${playState.mode === "group" ? "3–12" : "2"}</b> pemain</span><span><b>5</b> ronde</span></div>
+      </div>
+      <div class="play-roster">${playPersonRow(host, "Pembuat room")}${playPersonRow(guest, "Kamu")}</div>
+      <button class="play-start" data-action="play-join-room"><span>Gabung room</span>${icon("chevron")}</button>
+      <button class="play-link" data-action="play-close">Nanti</button>
+  `, { kicker: "Undangan", label: "Lyn Kata" });
+}
+
+function lobbySheetHTML() {
+  const host = gameHostAccount();
+  const guest = gameGuestAccount();
+  const players = [playPersonRow(host, "Pembuat room"), playPersonRow(guest, "Kamu")];
+  if (playState.mode === "group") players.push(playPersonRow({ ...ACCOUNTS.kai, displayName: "Kai" }, "Siap"));
+  return playFrame(`
+      <div class="play-statusline"><i></i>${playState.mode === "group" ? "3" : "2"} pemain siap</div>
+      <div class="play-roster">${players.join("")}</div>
+      <div class="play-invite-stats"><span><b>${playModeLabel()}</b></span><span><b>5</b> ronde</span><span><b>60</b> detik</span></div>
+      <button class="play-start" data-action="play-ready"><span>Siap</span>${icon("chevron")}</button>
+      <p class="play-note">${GAME_HOST} memulai ronde.</p>
+  `, { kicker: "Room Lyn Kata", label: "Siap main?" });
+}
+
+function playFeedHTML() {
+  if (!playState.feed.length) {
+    return `<div class="play-empty">${playState.role === "guess" ? `${GAME_HOST} belum memberi petunjuk.` : "Tulis petunjuk pertama."}</div>`;
+  }
+  return playState.feed.map((item) => item.system
+    ? `<div class="play-chat-system">${esc(item.text)}</div>`
+    : `<div class="play-chat ${item.from === GAME_GUEST ? "me" : "them"}"><span>${esc(item.from)}</span><p>${esc(item.text)}</p></div>`).join("");
+}
+
+function roundSheetHTML() {
+  const blind = playState.role === "guess";
+  const card = LYN_WORDS[playState.wordIndex];
+  const right = `<div class="play-head-right"><span class="play-clock" id="play-timer">${String(playState.timeLeft).padStart(2, "0")}</span><button class="play-close" data-action="play-close" aria-label="Tutup">${icon("x")}</button></div>`;
+  const hero = blind
+    ? `<div class="play-hero blind"><div class="play-blind"><span class="play-blind-mark">${icon("lock")}</span><strong>Kata disembunyikan</strong><p>${GAME_HOST} memberi petunjuk.</p></div></div>`
+    : `<div class="play-hero"><div class="play-hero-top"><span>Kata rahasia</span></div><strong class="play-word">${card.word}</strong><p class="play-ban">Jangan sebut <b>${card.forbidden.join("</b>, <b>")}</b></p></div>`;
+  return playFrame(`
+      <div class="play-role"><span class="play-role-tag">${blind ? (playState.mode === "group" ? "Kamu & Kai menebak" : "Kamu menebak") : "Kamu memberi petunjuk"}</span><span class="play-score">${GAME_HOST} ${playState.scores[GAME_HOST]} · ${gameTeamLabel()} ${playState.scores[GAME_GUEST]}</span></div>
+      ${hero}
+      <div class="play-feed" id="play-feed">${playFeedHTML()}</div>
+      <div class="play-compose"><input id="game-input" placeholder="${blind ? "Tulis tebakan…" : "Beri petunjuk…"}" autocomplete="off"><button data-action="game-send" aria-label="Kirim">${icon("send")}</button></div>
+      ${playState.error ? `<p class="play-error">${esc(playState.error)}</p>` : ""}
+      <div class="play-round-foot"><button class="play-link" data-action="game-skip">Lewati</button><span class="play-demo">${blind ? `Demo · jawab ${card.word.toLowerCase()}` : "Aria menebak"}</span></div>
+  `, { kicker: `Ronde ${playState.round}/5`, label: "Lyn Kata", right });
+}
+
+function roundResultHTML() {
+  const card = LYN_WORDS[playState.wordIndex];
+  const result = playState.lastResult || { correct: false, scorer: GAME_GUEST };
+  return playFrame(`
+      <div class="play-result ${result.correct ? "good" : "bad"}">
+        <span class="play-result-kicker">${result.correct ? `${result.scorer === GAME_HOST ? GAME_HOST : gameTeamLabel()} dapat 1 poin` : "Tidak ada poin"}</span>
+        <strong>${card.word}</strong>
+        <p>${GAME_HOST} ${playState.scores[GAME_HOST]} · ${gameTeamLabel()} ${playState.scores[GAME_GUEST]}</p>
+      </div>
+      <button class="play-start" data-action="play-next"><span>${playState.round >= 5 ? "Lihat hasil" : "Ronde berikutnya"}</span>${icon("chevron")}</button>
+      <p class="play-note">${playState.round >= 5 ? "5 ronde selesai." : `Ronde ${playState.round + 1} · ${playState.role === "guess" ? "kamu memberi petunjuk" : "kamu menebak"}`}</p>
+  `, { kicker: `Ronde ${playState.round}/5`, label: result.correct ? "Benar" : "Waktu habis" });
+}
+
+function resultSheetHTML() {
+  const scores = playState.scores;
+  const team = gameTeamLabel();
+  const winner = scores[GAME_HOST] === scores[GAME_GUEST] ? "Seri" : `${scores[GAME_HOST] > scores[GAME_GUEST] ? GAME_HOST : team} menang`;
+  return playFrame(`
+      <div class="play-final">
+        <span class="play-final-kicker">${winner}</span>
+        <div class="play-final-score"><span>${GAME_HOST}<b>${scores[GAME_HOST]}</b></span><span>${team}<b>${scores[GAME_GUEST]}</b></span></div>
+      </div>
+      <button class="play-start" data-action="play-again"><span>Main lagi</span>${icon("chevron")}</button>
+      <button class="play-link" data-action="play-close">Kembali ke chat</button>
+  `, { kicker: "5 ronde", label: "Selesai" });
+}
+
+function renderPlaySheet() {
+  const layer = document.getElementById("play-layer");
+  if (!layer) return;
+  layer.innerHTML = playSheetHTML();
+  if (playState.stage === "round" && !playState.timerId) startTimer();
+}
+
+function openPlaySheet() {
+  const layer = document.getElementById("play-layer");
+  if (!layer) return;
+  if (!playState.room) playState.stage = "setup";
+  else if (playState.room.status === "open") playState.stage = playState.room.joined ? "lobby" : "join";
+  else if (playState.room.status === "lobby") playState.stage = "lobby";
+  else if (playState.room.status === "playing") playState.stage = playState.stage === "round-result" ? "round-result" : "round";
+  else playState.stage = "result";
+  playState.open = true;
+  renderPlaySheet();
+  layer.hidden = false;
+  requestAnimationFrame(() => layer.classList.add("open"));
+}
+
+function openJoinRoom(roomId) {
+  const layer = document.getElementById("play-layer");
+  const room = playState.room;
+  if (!layer || !room || room.id !== roomId) return;
+  if (room.status === "open") playState.stage = room.joined ? "lobby" : "join";
+  else if (room.status === "lobby") playState.stage = "lobby";
+  else if (room.status === "playing") playState.stage = playState.stage === "round-result" ? "round-result" : "round";
+  else playState.stage = "result";
+  playState.open = true;
+  renderPlaySheet();
+  layer.hidden = false;
+  requestAnimationFrame(() => layer.classList.add("open"));
+}
+
+function closePlaySheet() {
+  const layer = document.getElementById("play-layer");
+  stopTimer();
+  if (!layer) return;
+  playState.open = false;
+  layer.classList.remove("open");
+  setTimeout(() => {
+    if (!playState.open) {
+      layer.hidden = true;
+      layer.innerHTML = "";
+    }
+  }, 220);
+}
+
+function startChatGame() {
+  if (!state.activeConv) return;
+  clearGameTimers();
+  playState.scores = { [GAME_HOST]: 0, [GAME_GUEST]: 0 };
+  const room = { id: `room${Date.now()}`, host: GAME_HOST, guest: GAME_GUEST, mode: playState.mode, status: "open", joined: false, round: 1, scores: playState.scores };
+  playState.room = room;
+  playState.round = 1;
+  playState.wordIndex = 0;
+  playState.role = "guess";
+  playState.timeLeft = 60;
+  playState.feed = [];
+  playState.error = "";
+  playState.lastResult = null;
+  const message = { id: `g${Date.now()}`, game: "lyn-kata", roomId: room.id, mode: playState.mode, status: "open", created_at: new Date().toISOString(), accountId: "me", receipt: "sent" };
+  state.messages[state.activeConv] = [...(state.messages[state.activeConv] || []), message];
+  closePlaySheet();
+  render();
+  screenEl.scrollTop = screenEl.scrollHeight;
+  toast("Room dibuat. Tunggu pemain gabung.");
+}
+
+function joinRoom() {
+  if (!playState.room) return;
+  playState.room.joined = true;
+  playState.room.status = "lobby";
+  addGameSystem(`${GAME_GUEST} bergabung ke Lyn Kata`);
+  playState.stage = "lobby";
+  playState.error = "";
+  render();
+  renderPlaySheet();
+  toast("Kamu bergabung");
+}
+
+function readyGame() {
+  if (!playState.room) return;
+  playState.room.status = "playing";
+  playState.room.joined = true;
+  playState.room.round = 1;
+  playState.scores = { [GAME_HOST]: 0, [GAME_GUEST]: 0 };
+  playState.room.scores = playState.scores;
+  playState.round = 1;
+  playState.wordIndex = 0;
+  playState.role = "guess";
+  playState.timeLeft = 60;
+  playState.feed = [{ system: true, text: `Ronde 1 · ${GAME_HOST} memberi petunjuk` }];
+  playState.error = "";
+  playState.lastResult = null;
+  playState.stage = "round";
+  addGameSystem("Ronde 1 dimulai");
+  render();
+  renderPlaySheet();
+}
+
+function clearGameTimers() {
+  if (playState.timerId) {
+    clearInterval(playState.timerId);
+    playState.timerId = null;
+  }
+  if (playState.simTimer) {
+    clearTimeout(playState.simTimer);
+    playState.simTimer = null;
+  }
+}
+
+function startTimer() {
+  clearGameTimers();
+  if (playState.stage !== "round") return;
+  const paint = () => {
+    const el = document.getElementById("play-timer");
+    if (el) el.textContent = String(Math.max(0, playState.timeLeft)).padStart(2, "0");
+  };
+  paint();
+  playState.timerId = setInterval(() => {
+    playState.timeLeft -= 1;
+    paint();
+    if (playState.timeLeft <= 0) endRound(false);
+  }, 1000);
+}
+
+function stopTimer() {
+  clearGameTimers();
+}
+
+function normalizeText(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+}
+
+function sendGameInput() {
+  if (playState.stage !== "round") return;
+  const input = document.getElementById("game-input");
+  const value = (input?.value || "").trim();
+  if (!value) return;
+  const card = LYN_WORDS[playState.wordIndex];
+  if (playState.role === "clue") {
+    if (normalizeText(value).includes(normalizeText(card.word))) {
+      playState.error = "Jangan sebut kata rahasianya.";
+      renderPlaySheet();
+      return;
+    }
+    const banned = card.forbidden.find((word) => normalizeText(value).includes(normalizeText(word)));
+    if (banned) {
+      playState.error = `Jangan sebut “${banned}”.`;
+      renderPlaySheet();
+      return;
+    }
+    playState.error = "";
+    playState.feed = [...playState.feed, { from: GAME_GUEST, text: value }];
+    renderPlaySheet();
+    clearGameTimers();
+    startTimer();
+    playState.simTimer = setTimeout(() => {
+      if (playState.stage !== "round") return;
+      playState.feed = [...playState.feed, { from: GAME_HOST, text: `${card.word}?` }];
+      endRound(true);
+    }, 900);
+  } else {
+    playState.feed = [...playState.feed, { from: GAME_GUEST, text: value }];
+    if (normalizeText(value) === normalizeText(card.word)) {
+      endRound(true);
+    } else {
+      playState.error = "Belum. Coba lagi.";
+      renderPlaySheet();
+    }
+  }
+}
+
+function endRound(correct) {
+  if (playState.stage !== "round") return;
+  stopTimer();
+  const card = LYN_WORDS[playState.wordIndex];
+  const scorer = playState.role === "guess" ? GAME_GUEST : GAME_HOST;
+  if (correct) playState.scores[scorer] += 1;
+  playState.lastResult = { correct, scorer };
+  playState.stage = "round-result";
+  if (playState.room) playState.room.round = playState.round;
+  addGameSystem(correct ? `${scorer === GAME_HOST ? GAME_HOST : gameTeamLabel()} menebak ${card.word}` : `Waktu habis · ${card.word}`);
+  render();
+  renderPlaySheet();
+}
+
+function nextRound() {
+  if (playState.stage !== "round-result") return;
+  if (playState.round >= 5) {
+    playState.stage = "result";
+    if (playState.room) playState.room.status = "finished";
+    addGameSystem(`Selesai · ${GAME_HOST} ${playState.scores[GAME_HOST]} – ${GAME_GUEST} ${playState.scores[GAME_GUEST]}`);
+    render();
+    renderPlaySheet();
+    return;
+  }
+  playState.round += 1;
+  playState.wordIndex = (playState.wordIndex + 1) % LYN_WORDS.length;
+  playState.role = playState.role === "guess" ? "clue" : "guess";
+  playState.timeLeft = 60;
+  playState.error = "";
+  playState.lastResult = null;
+  playState.feed = [{ system: true, text: `Ronde ${playState.round} · ${playState.role === "guess" ? `${GAME_HOST} memberi petunjuk` : "Kamu memberi petunjuk"}` }];
+  playState.stage = "round";
+  if (playState.room) playState.room.round = playState.round;
+  render();
+  renderPlaySheet();
+}
+
+function playAgain() {
+  if (!playState.room) return;
+  playState.room.status = "lobby";
+  playState.room.round = 1;
+  playState.room.joined = true;
+  playState.scores = { [GAME_HOST]: 0, [GAME_GUEST]: 0 };
+  playState.room.scores = playState.scores;
+  playState.round = 1;
+  playState.wordIndex = 0;
+  playState.role = "guess";
+  playState.timeLeft = 60;
+  playState.feed = [];
+  playState.error = "";
+  playState.lastResult = null;
+  playState.stage = "lobby";
+  render();
+  renderPlaySheet();
+}
+
 function closeLightbox() {
   const box = document.getElementById("lightbox");
   if (box) box.hidden = true;
@@ -829,6 +1267,48 @@ document.addEventListener("click", (event) => {
     case "chat-image":
       sendChatImage();
       break;
+    case "play-preview":
+      state.activeConv = "c1";
+      state.screen = "chat";
+      state.back = "messages";
+      if (!playState.room) playState.stage = "setup";
+      render();
+      openPlaySheet();
+      break;
+    case "play-sheet":
+      openPlaySheet();
+      break;
+    case "play-join":
+      openJoinRoom(arg);
+      break;
+    case "play-join-room":
+      joinRoom();
+      break;
+    case "play-ready":
+      readyGame();
+      break;
+    case "game-send":
+      sendGameInput();
+      break;
+    case "game-skip":
+      endRound(false);
+      break;
+    case "play-next":
+      nextRound();
+      break;
+    case "play-again":
+      playAgain();
+      break;
+    case "play-close":
+      closePlaySheet();
+      break;
+    case "play-mode":
+      playState.mode = arg;
+      renderPlaySheet();
+      break;
+    case "play-start":
+      startChatGame();
+      break;
     case "media":
       state.mediaIndex = Number(arg);
       render();
@@ -885,9 +1365,17 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && playState.open) {
+    closePlaySheet();
+    return;
+  }
   if (event.key === "Enter" && event.target.id === "chat-input") {
     event.preventDefault();
     sendMessage();
+  }
+  if (event.key === "Enter" && event.target.id === "game-input") {
+    event.preventDefault();
+    sendGameInput();
   }
   if (event.key === "Enter" && event.target.id === "comment-input") {
     event.preventDefault();
@@ -918,3 +1406,11 @@ screenEl.addEventListener("dblclick", (event) => {
 /* ------------------------------------------------------------------ init */
 document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 render();
+
+if (new URLSearchParams(location.search).get("demo") === "game") {
+  state.screen = "chat";
+  state.activeConv = "c1";
+  state.back = "messages";
+  startChatGame();
+  openPlaySheet();
+}
