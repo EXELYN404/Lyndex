@@ -82,20 +82,25 @@ fun LxStoriesRow(
         file ?: return@rememberFilePickerLauncher
         scope.launch {
             publishing = true
-            appComponent.storyService.publishStory(
-                uri = appComponent.platform.toSafeUri(file),
-                caption = ""
-            ).collect { result ->
-                when (result) {
-                    is Resource.Success -> {
-                        toast("Story published · visible for 24 hours")
-                        refresh()
+            try {
+                appComponent.storyService.publishStory(
+                    uri = appComponent.platform.toSafeUri(file),
+                    caption = ""
+                ).collect { result ->
+                    when (result) {
+                        is Resource.Success -> {
+                            toast("Story published · visible for 24 hours")
+                            refresh()
+                        }
+                        is Resource.Error -> toast(result.message.orEmpty())
+                        is Resource.Loading -> Unit
                     }
-                    is Resource.Error -> toast(result.message.orEmpty())
-                    is Resource.Loading -> Unit
                 }
+            } catch (error: Throwable) {
+                toast(error.message ?: "Could not publish story")
+            } finally {
+                publishing = false
             }
-            publishing = false
         }
     }
 

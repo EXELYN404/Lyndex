@@ -23,6 +23,8 @@ import lyndex.app.generated.resources.code
 import lyndex.app.generated.resources.license
 import lyndex.app.generated.resources.software
 import lyndex.app.generated.resources.shield
+import lyndex.app.generated.resources.version_name
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LxAboutScreen(onBack: () -> Unit) {
@@ -43,7 +45,7 @@ fun LxAboutScreen(onBack: () -> Unit) {
                 letterSpacing = (-1.1).sp,
                 modifier = Modifier.padding(top = 14.dp),
             )
-            Text("Version 0.1.6", color = p.muted, fontSize = 12.sp)
+            Text("Version ${stringResource(Res.string.version_name)}", color = p.muted, fontSize = 12.sp)
             Text(
                 "by Exelyn Research",
                 color = p.text,

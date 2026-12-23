@@ -243,6 +243,7 @@ class LyndexPostService(
         emit(Resource.Error(message))
     }
 
+    @kotlinx.serialization.Serializable
     private data class JsonElementHolder(val ok: Boolean = true)
 
     @kotlinx.serialization.Serializable

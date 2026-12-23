@@ -1,19 +1,38 @@
 package com.exelyn.lyndex.utils
 
-import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import com.exelyn.lyndex.MyApplication
+import com.exelyn.lyndex.R
 
-private val tones by lazy { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
+private val sfxAttributes by lazy {
+    AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+}
+
+private val Sfx.rawResource: Int
+    get() = when (this) {
+        Sfx.TAP -> R.raw.sfx_tap
+        Sfx.SEND -> R.raw.sfx_send
+        Sfx.RECEIVE -> R.raw.sfx_receive
+        Sfx.LIKE -> R.raw.sfx_like
+        Sfx.FOLLOW -> R.raw.sfx_follow
+        Sfx.POST -> R.raw.sfx_post
+        Sfx.ERROR -> R.raw.sfx_error
+    }
 
 actual fun playSfx(sfx: Sfx) {
-    val (tone, duration) = when (sfx) {
-        Sfx.TAP -> ToneGenerator.TONE_PROP_BEEP to 35
-        Sfx.SEND -> ToneGenerator.TONE_PROP_ACK to 60
-        Sfx.RECEIVE -> ToneGenerator.TONE_PROP_PROMPT to 90
-        Sfx.LIKE -> ToneGenerator.TONE_PROP_BEEP2 to 70
-        Sfx.FOLLOW -> ToneGenerator.TONE_PROP_ACK to 70
-        Sfx.POST -> ToneGenerator.TONE_PROP_ACK to 110
-        Sfx.ERROR -> ToneGenerator.TONE_PROP_NACK to 110
+    val context = MyApplication.currentActivity?.get()?.applicationContext ?: return
+    runCatching {
+        val player = MediaPlayer.create(context, sfx.rawResource, sfxAttributes, 0) ?: return
+        player.setVolume(0.7f, 0.7f)
+        player.setOnCompletionListener { it.release() }
+        player.setOnErrorListener { failed, _, _ ->
+            failed.release()
+            true
+        }
+        player.start()
     }
-    runCatching { tones.startTone(tone, duration) }
 }

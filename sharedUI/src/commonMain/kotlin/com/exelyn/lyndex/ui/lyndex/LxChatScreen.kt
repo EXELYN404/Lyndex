@@ -1,6 +1,7 @@
 package com.exelyn.lyndex.ui.lyndex
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
@@ -14,10 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -38,6 +41,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,12 +54,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.exelyn.lyndex.di.AppComponent
@@ -69,6 +76,7 @@ import com.exelyn.lyndex.domain.service.general.NetworkProxy
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.Sfx
 import com.exelyn.lyndex.utils.playSfx
+import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -94,6 +102,7 @@ import lyndex.app.generated.resources.mic
 import lyndex.app.generated.resources.pause
 import lyndex.app.generated.resources.send
 import lyndex.app.generated.resources.trash
+import lyndex.app.generated.resources.undo
 
 @Composable
 fun LxChatScreen(
@@ -402,6 +411,7 @@ fun LxChatScreen(
                                 showAvatar = !message.isAuthor && changedSender,
                                 showSenderName = currentChat.isGroup && !message.isAuthor && changedSender,
                                 onOpenActions = { actionMessage = message },
+                                onSwipeReply = { replyingTo = message },
                                 onOpenAccount = onOpenAccount,
                                 onReact = { emoji ->
                                     if (message.deliveryState != MessageDeliveryState.PENDING) {
@@ -642,6 +652,7 @@ private fun LxBubble(
     showAvatar: Boolean,
     showSenderName: Boolean,
     onOpenActions: () -> Unit,
+    onSwipeReply: () -> Unit,
     onOpenAccount: (String, String) -> Unit,
     onReact: (String) -> Unit,
 ) {
@@ -704,82 +715,122 @@ private fun LxBubble(
                     },
                 )
             }
-            Column(
-                Modifier.clip(
-                    RoundedCornerShape(
-                        topStart = 20.dp,
-                        topEnd = 20.dp,
-                        bottomStart = if (mine) 20.dp else 5.dp,
-                        bottomEnd = if (mine) 5.dp else 20.dp,
-                    )
-                ).background(bubbleColor)
-                    .combinedClickable(onClick = {}, onLongClick = onOpenActions)
-                    .padding(horizontal = 13.dp, vertical = 9.dp),
+            val density = LocalDensity.current
+            val swipeThreshold = with(density) { 52.dp.toPx() }
+            val maxSwipe = with(density) { 76.dp.toPx() }
+            var swipe by remember(message.id) { mutableFloatStateOf(0f) }
+            val animatedSwipe by animateFloatAsState(swipe, label = "swipe-reply")
+            val shift = if (mine) -animatedSwipe else animatedSwipe
+            val replyAlpha = (animatedSwipe / swipeThreshold).coerceIn(0f, 1f)
+
+            Box(
+                Modifier.fillMaxWidth(),
+                contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart,
             ) {
-                message.replyTo?.let { reply ->
-                    val quotedIsMine = chat.messages.firstOrNull { it.id == reply.id }?.isAuthor == true
-                    val replyLabel = when {
-                        mine -> "You replied"
-                        quotedIsMine -> "Replying to you"
-                        chat.isGroup -> "Replying to ${reply.username.ifBlank { reply.displayName }}"
-                        else -> "Replying to a message"
-                    }
-                    LxReplyQuote(
-                        label = replyLabel,
-                        preview = reply.preview,
-                        mine = mine,
-                    )
-                }
-                if (message.kind == "voice" && message.audioUrl != null) {
-                    LxVoiceBubble(
-                        url = message.audioUrl!!,
-                        durationMs = message.audioDurationMs ?: 0L,
-                        tint = textColor,
-                    )
-                } else if (message.text.isNotBlank()) {
-                    Text(
-                        message.text,
-                        color = textColor,
-                        fontSize = 13.5.sp,
-                        lineHeight = 19.sp,
-                    )
-                }
-                Row(
-                    modifier = Modifier.padding(top = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                Icon(
+                    vectorResource(Res.drawable.undo),
+                    contentDescription = "Reply",
+                    tint = p.accent.copy(alpha = 0.55f * replyAlpha),
+                    modifier = Modifier.size(19.dp),
+                )
+                Column(
+                    Modifier.offset { IntOffset(shift.roundToInt(), 0) }
+                        .pointerInput(message.id, mine) {
+                            detectHorizontalDragGestures(
+                                onDragStart = { swipe = 0f },
+                                onHorizontalDrag = { change, dragAmount ->
+                                    val delta = dragAmount * if (mine) -1f else 1f
+                                    if (delta > 0f || swipe > 0f) {
+                                        change.consume()
+                                        swipe = (swipe + delta).coerceIn(0f, maxSwipe)
+                                    }
+                                },
+                                onDragEnd = {
+                                    if (swipe >= swipeThreshold) onSwipeReply()
+                                    swipe = 0f
+                                },
+                                onDragCancel = { swipe = 0f },
+                            )
+                        },
                 ) {
-                    Text(
-                        if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
-                        color = textColor.copy(alpha = 0.55f),
-                        fontSize = 10.sp,
-                    )
-                    if (mine) {
-                        Spacer(Modifier.size(1.dp))
-                        LxMessageStatus(message.deliveryState, textColor, p.danger)
+                    Column(
+                        Modifier.clip(
+                            RoundedCornerShape(
+                                topStart = 20.dp,
+                                topEnd = 20.dp,
+                                bottomStart = if (mine) 20.dp else 5.dp,
+                                bottomEnd = if (mine) 5.dp else 20.dp,
+                            )
+                        ).background(bubbleColor)
+                            .combinedClickable(onClick = {}, onLongClick = onOpenActions)
+                            .padding(horizontal = 13.dp, vertical = 9.dp),
+                    ) {
+                        message.replyTo?.let { reply ->
+                            val quotedIsMine = chat.messages.firstOrNull { it.id == reply.id }?.isAuthor == true
+                            val replyLabel = when {
+                                mine -> "You replied"
+                                quotedIsMine -> "Replying to you"
+                                chat.isGroup -> "Replying to ${reply.username.ifBlank { reply.displayName }}"
+                                else -> "Replying to a message"
+                            }
+                            LxReplyQuote(
+                                label = replyLabel,
+                                preview = reply.preview,
+                                mine = mine,
+                            )
+                        }
+                        if (message.kind == "voice" && message.audioUrl != null) {
+                            LxVoiceBubble(
+                                url = message.audioUrl!!,
+                                durationMs = message.audioDurationMs ?: 0L,
+                                tint = textColor,
+                            )
+                        } else if (message.text.isNotBlank()) {
+                            Text(
+                                message.text,
+                                color = textColor,
+                                fontSize = 13.5.sp,
+                                lineHeight = 19.sp,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.padding(top = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                if (mine) status else relativeTime(message.timestamp).ifBlank { message.timeAgo },
+                                color = textColor.copy(alpha = 0.55f),
+                                fontSize = 10.sp,
+                            )
+                            if (mine) {
+                                Spacer(Modifier.size(1.dp))
+                                LxMessageStatus(message.deliveryState, textColor, p.danger)
+                            }
+                        }
                     }
-                }
-            }
-            if (message.reactions.isNotEmpty() || message.likesCount > 0) {
-                Row(
-                    Modifier.padding(top = 2.dp, start = 5.dp, end = 5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    if (message.likesCount > 0) {
-                        LxReactionChip(
-                            emoji = "❤️",
-                            count = message.likesCount,
-                            selected = message.liked,
-                            onClick = { onReact("❤️") },
-                        )
-                    }
-                    message.reactions.filter { it.emoji != "❤️" }.forEach { reaction ->
-                        LxReactionChip(
-                            emoji = reaction.emoji,
-                            count = reaction.count,
-                            selected = false,
-                            onClick = { onReact(reaction.emoji) },
-                        )
+                    if (message.reactions.isNotEmpty() || message.likesCount > 0) {
+                        Row(
+                            Modifier.padding(top = 2.dp, start = 5.dp, end = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (message.likesCount > 0) {
+                                LxReactionChip(
+                                    emoji = "❤️",
+                                    count = message.likesCount,
+                                    selected = message.liked,
+                                    onClick = { onReact("❤️") },
+                                )
+                            }
+                            message.reactions.filter { it.emoji != "❤️" }.forEach { reaction ->
+                                LxReactionChip(
+                                    emoji = reaction.emoji,
+                                    count = reaction.count,
+                                    selected = false,
+                                    onClick = { onReact(reaction.emoji) },
+                                )
+                            }
+                        }
                     }
                 }
             }

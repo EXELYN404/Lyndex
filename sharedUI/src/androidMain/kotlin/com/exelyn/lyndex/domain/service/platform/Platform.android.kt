@@ -14,17 +14,16 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import co.touchlab.kermit.Logger
 import com.exelyn.lyndex.MyApplication
 import com.exelyn.lyndex.domain.service.general.BackendType
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
 import com.exelyn.lyndex.utils.KmpContext
 import com.exelyn.lyndex.utils.KmpUri
+import com.exelyn.lyndex.utils.toKmpUri
 import com.exelyn.lyndex.widget.notifications.NotificationWidgetReceiver
 import dev.zacsweers.metro.Inject
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.path
 import org.unifiedpush.android.connector.UnifiedPush
 import java.io.File
 
@@ -37,19 +36,7 @@ actual class Platform actual constructor(
     private var recordingStartedAt: Long = 0L
     private var recordingFile: File? = null
 
-    actual fun toSafeUri(platformFile: PlatformFile): KmpUri {
-        val file = File(platformFile.path)
-
-        val authority = "${context.packageName}.fileprovider"
-
-        val contentUri = FileProvider.getUriForFile(
-            context,
-            authority,
-            file
-        )
-
-        return contentUri
-    }
+    actual fun toSafeUri(platformFile: PlatformFile): KmpUri = platformFile.toKmpUri()
 
     actual fun prepareAuthBrowser(host: String, backendType: BackendType): Boolean = true
 
