@@ -4,6 +4,20 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.9] - 2026-12-23
+
+### Fixed
+
+- Story publishing no longer fails on the insert response; the created story is
+  reloaded with its author before it is shown.
+- Comment replies show `Replying to @username` inline, like a threaded reply.
+- Voice notes are recorded as PCM WAV with a working send button; the X button
+  now cancels a recording instead of sending it.
+- Media uploads infer audio/image/video MIME types from the file extension when
+  the picker returns no type, and the storage bucket accepts WAV voice notes.
+- Profile photo and header crop now support pinch zoom, a zoom slider and 90°
+  rotation in addition to dragging.
+
 ## [0.1.5] - 2026-12-22
 
 ### Added

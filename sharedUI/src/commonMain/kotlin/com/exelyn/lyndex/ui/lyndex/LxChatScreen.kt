@@ -254,65 +254,74 @@ fun LxChatScreen(
         }
     }
 
-    fun toggleRecording() {
-        if (sending) return
-        if (!recording) {
-            if (!appComponent.platform.requestVoicePermission()) {
-                toast("Izinkan mikrofon, lalu ketuk mic sekali lagi.")
-                return
+    fun startRecording() {
+        if (sending || recording) return
+        if (!appComponent.platform.requestVoicePermission()) {
+            toast("Izinkan mikrofon, lalu ketuk mic sekali lagi.")
+            return
+        }
+        if (!appComponent.platform.startVoiceRecording()) {
+            toast("Tidak bisa mulai merekam audio.")
+            return
+        }
+        recordingStartedAt = Clock.System.now().toEpochMilliseconds()
+        recordingSeconds = 0
+        recording = true
+    }
+
+    fun cancelRecording() {
+        if (!recording) return
+        recording = false
+        recordingSeconds = 0
+        appComponent.platform.cancelVoiceRecording()
+    }
+
+    fun sendRecording() {
+        if (sending || !recording) return
+        recording = false
+        scope.launch {
+            val voice = appComponent.platform.stopVoiceRecording()
+            if (voice == null) {
+                toast("Rekaman gagal disimpan. Coba rekam ulang.")
+                return@launch
             }
-            if (!appComponent.platform.startVoiceRecording()) {
-                toast("Tidak bisa mulai merekam audio.")
-                return
-            }
-            recordingStartedAt = Clock.System.now().toEpochMilliseconds()
             recordingSeconds = 0
-            recording = true
-        } else {
-            recording = false
-            scope.launch {
-                val voice = appComponent.platform.stopVoiceRecording()
-                if (voice == null) {
-                    toast("Rekaman terlalu pendek atau gagal disimpan.")
-                    return@launch
+            sending = true
+            var uploaded: MediaAttachment? = null
+            appComponent.postEditorService.uploadMedia(voice.uri).collect { result ->
+                when (result) {
+                    is Resource.Success -> uploaded = result.data
+                    is Resource.Error -> toast(result.message.orEmpty())
+                    is Resource.Loading -> Unit
                 }
-                sending = true
-                var uploaded: MediaAttachment? = null
-                appComponent.postEditorService.uploadMedia(voice.uri).collect { result ->
-                    when (result) {
-                        is Resource.Success -> uploaded = result.data
-                        is Resource.Error -> toast(result.message.orEmpty())
-                        is Resource.Loading -> Unit
-                    }
-                }
-                val media = uploaded
-                if (media == null) {
-                    sending = false
-                    return@launch
-                }
-                appComponent.directMessagesService.sendMessage(
-                    NewMessage(
-                        conversationId = conversationId,
-                        message = "",
-                        type = "voice",
-                        inReplyToId = replyingTo?.id,
-                        replyPreview = replyingTo?.let {
-                            if (it.kind == "voice") "Voice note" else it.text
-                        },
-                        audioUrl = media.url,
-                        audioDurationMs = voice.durationMs
-                    )
-                ).collect { result ->
-                    when (result) {
-                        is Resource.Success -> Unit
-                        is Resource.Error -> toast(result.message.orEmpty())
-                        is Resource.Loading -> Unit
-                    }
-                }
-                replyingTo = null
-                load()
-                sending = false
             }
+            val media = uploaded
+            if (media == null) {
+                sending = false
+                return@launch
+            }
+            appComponent.directMessagesService.sendMessage(
+                NewMessage(
+                    conversationId = conversationId,
+                    message = "",
+                    type = "voice",
+                    inReplyToId = replyingTo?.id,
+                    replyPreview = replyingTo?.let {
+                        if (it.kind == "voice") "Voice note" else it.text
+                    },
+                    audioUrl = media.url,
+                    audioDurationMs = voice.durationMs,
+                )
+            ).collect { result ->
+                when (result) {
+                    is Resource.Success -> Unit
+                    is Resource.Error -> toast(result.message.orEmpty())
+                    is Resource.Loading -> Unit
+                }
+            }
+            replyingTo = null
+            load()
+            sending = false
         }
     }
 
@@ -480,12 +489,12 @@ fun LxChatScreen(
             Box(
                 Modifier.size(42.dp).clip(CircleShape)
                     .background(if (recording) p.danger else p.fill)
-                    .clickable { toggleRecording() },
+                    .clickable { if (recording) cancelRecording() else startRecording() },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     vectorResource(if (recording) Res.drawable.close else Res.drawable.mic),
-                    contentDescription = if (recording) "Stop recording" else "Record voice note",
+                    contentDescription = if (recording) "Cancel recording" else "Record voice note",
                     tint = if (recording) p.accentContrast else p.text,
                     modifier = Modifier.size(19.dp),
                 )
@@ -497,7 +506,7 @@ fun LxChatScreen(
             ) {
                 if (recording) {
                     Text(
-                        "Recording ${recordingSeconds}s · tap ✕ to send",
+                        "Recording ${recordingSeconds}s · tap send when done",
                         color = p.danger,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -518,10 +527,14 @@ fun LxChatScreen(
             }
             Box(
                 Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(p.accent)
-                    .clickable(enabled = !sending && !recording && input.isNotBlank()) {
-                        val text = input.trim()
-                        input = ""
-                        submit(text)
+                    .clickable(enabled = !sending && (recording || input.isNotBlank())) {
+                        if (recording) {
+                            sendRecording()
+                        } else {
+                            val text = input.trim()
+                            input = ""
+                            submit(text)
+                        }
                     },
                 contentAlignment = Alignment.Center,
             ) {

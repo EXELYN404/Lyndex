@@ -30,6 +30,7 @@ expect class Platform(
     fun requestVoicePermission(): Boolean
     fun startVoiceRecording(): Boolean
     suspend fun stopVoiceRecording(): VoiceRecording?
+    fun cancelVoiceRecording()
 }
 
 data class VoiceRecording(

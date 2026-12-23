@@ -129,6 +129,7 @@ fun LxPostScreen(
 
     val current = post
     val flatReplies = remember(replies) { replies.flattenWithDepth() }
+    val replyById = remember(flatReplies) { flatReplies.associate { it.first.id to it.first } }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().background(p.bg),
@@ -397,6 +398,14 @@ fun LxPostScreen(
                                     },
                                 )
                                 Text(relativeTime(reply.createdAt), color = p.muted, fontSize = 10.5.sp)
+                            }
+                            reply.inReplyToId?.let(replyById::get)?.let { parent ->
+                                Text(
+                                    "Replying to @${parent.account.username}",
+                                    color = p.muted,
+                                    fontSize = 10.5.sp,
+                                    modifier = Modifier.padding(top = 2.dp),
+                                )
                             }
                             LxRichText(
                                 text = reply.content,

@@ -36,7 +36,7 @@ class LyndexStoryService(
             is Resource.Error -> error(upload.message ?: "Could not upload story")
             is Resource.Loading -> error("Story upload did not finish")
         }
-        val rows = api.post<List<LyndexStoryDto>>(
+        val rows = api.post<List<LyndexCreatedStory>>(
             path = "/stories",
             body = buildJsonObject {
                 put("author_id", api.currentUserId())
@@ -47,7 +47,12 @@ class LyndexStoryService(
             },
             prefer = "return=representation"
         )
-        rows.firstOrNull()?.toStory() ?: error("Story was not created")
+        val storyId = rows.firstOrNull()?.id ?: error("Story was not created")
+        val stories = api.json.decodeFromJsonElement<List<LyndexStoryDto>>(
+            api.rpc("get_stories")
+        )
+        stories.firstOrNull { it.id == storyId }?.toStory()
+            ?: error("Story was created but could not be loaded")
     }
 
     override fun markViewed(storyId: String): Flow<Resource<Unit>> = flowResult {
@@ -62,6 +67,9 @@ class LyndexStoryService(
         )
         Unit
     }
+
+    @kotlinx.serialization.Serializable
+    private data class LyndexCreatedStory(val id: String)
 
     private fun <T> flowResult(block: suspend () -> T): Flow<Resource<T>> = flow {
         emit(Resource.Loading())

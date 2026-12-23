@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -252,14 +255,71 @@ fun LxEditProfileScreen(
 
 @Composable
 internal fun LxImageCropOverlay(state: CropState, aspect: AspectRatio) {
+    val p = LocalLxPalette.current
     val style = cropperStyle(aspects = listOf(aspect))
     LaunchedEffect(state) {
         state.setInitialState(style)
         state.aspectLock = true
     }
+    val transform = state.transform
+    val scale = transform.scale.x.coerceIn(1f, 5f)
+    fun setScale(value: Float) {
+        val next = value.coerceIn(1f, 5f)
+        state.transform = state.transform.copy(scale = Offset(next, next))
+    }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             CropperPreview(state = state, modifier = Modifier.fillMaxSize())
+        }
+        Text(
+            "Pinch to zoom, then drag to reposition",
+            color = p.muted,
+            fontSize = 11.sp,
+            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp),
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "−",
+                color = p.text,
+                fontSize = 22.sp,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    .clickable { setScale(scale * 0.85f) }
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+            )
+            Slider(
+                value = scale,
+                onValueChange = { setScale(it) },
+                valueRange = 1f..5f,
+                colors = SliderDefaults.colors(
+                    thumbColor = p.accent,
+                    activeTrackColor = p.accent,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "+",
+                color = p.text,
+                fontSize = 22.sp,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    .clickable { setScale(scale * 1.15f) }
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+            )
+            Text(
+                "Rotate",
+                color = p.accent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(9.dp))
+                    .clickable {
+                        state.transform = state.transform.copy(
+                            angleDeg = (state.transform.angleDeg + 90) % 360
+                        )
+                    }
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            )
         }
         Row(
             Modifier.fillMaxWidth().padding(16.dp),

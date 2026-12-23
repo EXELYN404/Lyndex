@@ -15,6 +15,7 @@ import com.exelyn.lyndex.utils.LyndexBackend
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.github.vinceglb.filekit.ImageFormat
+import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,22 @@ class LyndexPostEditorService(
             .substringBefore(';')
             .trim()
             .lowercase()
-        val mimeType = normalizeMimeType(declared)
+        val guessed = when (file.extension.lowercase()) {
+            "wav" -> "audio/wav"
+            "m4a" -> "audio/mp4"
+            "mp3" -> "audio/mpeg"
+            "aac" -> "audio/aac"
+            "ogg" -> "audio/ogg"
+            "jpg", "jpeg" -> "image/jpeg"
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            "gif" -> "image/gif"
+            "heic", "heif" -> "image/heic"
+            "mp4" -> "video/mp4"
+            "mov" -> "video/quicktime"
+            else -> ""
+        }
+        val mimeType = normalizeMimeType(declared.ifBlank { guessed })
         val isImage = mimeType.startsWith("image/")
         val isGif = mimeType == "image/gif"
         val bytes = if (isImage && !isGif) {
@@ -76,6 +92,7 @@ class LyndexPostEditorService(
             "video/quicktime" -> "mov"
             "audio/mp4", "audio/m4a", "audio/aac" -> "m4a"
             "audio/mpeg" -> "mp3"
+            "audio/wav", "audio/x-wav", "audio/wave" -> "wav"
             "audio/ogg" -> "ogg"
             else -> "bin"
         }
