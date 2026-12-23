@@ -848,7 +848,7 @@ function setupSheetHTML() {
         <span class="play-dots"><i class="on"></i><i></i><i></i><i></i><i></i></span>
       </div>
       <button class="play-start" data-action="play-start"><span>Buat room</span>${icon("chevron")}</button>
-      <p class="play-note">Room muncul di chat.</p>
+      <p class="play-note">Room muncul di chat · jawaban diketik di kartu.</p>
   `, { kicker: "Lyndex Play", label: "Lyn Kata" });
 }
 
@@ -876,7 +876,7 @@ function lobbySheetHTML() {
       <div class="play-roster">${players.join("")}</div>
       <div class="play-invite-stats"><span><b>${playModeLabel()}</b></span><span><b>5</b> ronde</span><span><b>60</b> detik</span></div>
       <button class="play-start" data-action="play-ready"><span>Siap</span>${icon("chevron")}</button>
-      <p class="play-note">${GAME_HOST} memulai ronde.</p>
+      <p class="play-note">${GAME_HOST} mulai sebagai pemberi petunjuk · peran bergantian tiap ronde.</p>
   `, { kicker: "Room Lyn Kata", label: "Siap main?" });
 }
 
