@@ -47,6 +47,10 @@ interface DirectMessagesService {
 
     fun setMessageLiked(conversationId: String, messageId: String, liked: Boolean): Flow<Resource<Unit>>
 
+    fun reactToMessage(
+        conversationId: String, messageId: String, emoji: String
+    ): Flow<Resource<Unit>> = setMessageLiked(conversationId, messageId, true)
+
     fun getLikedBy(message: Message): Flow<Resource<List<Account>>>
 
     fun deleteMessage(conversationId: String, messageId: String): Flow<Resource<Boolean>>
@@ -119,6 +123,10 @@ class DirectMessagesServiceDelegate(
 
     override fun setMessageLiked(conversationId: String, messageId: String, liked: Boolean): Flow<Resource<Unit>> =
         current.setMessageLiked(conversationId, messageId, liked)
+
+    override fun reactToMessage(
+        conversationId: String, messageId: String, emoji: String
+    ): Flow<Resource<Unit>> = current.reactToMessage(conversationId, messageId, emoji)
 
     override fun getLikedBy(message: Message): Flow<Resource<List<Account>>> = current.getLikedBy(message)
 

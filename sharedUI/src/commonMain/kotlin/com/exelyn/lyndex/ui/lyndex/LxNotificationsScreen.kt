@@ -73,10 +73,14 @@ fun LxNotificationsScreen(
             delay(15_000)
         }
     }
-    val shown = items.filter {
-        when (filter) {
-            "mentions" -> it.type == NotificationType.MENTION || it.type == NotificationType.NEW_COMMENT
-            "follows" -> it.type == NotificationType.FOLLOW || it.type == NotificationType.FOLLOW_REQUEST
+    val shown = items.filter { notification ->
+        notification.type != NotificationType.DIRECT_MESSAGE && when (filter) {
+            "mentions" -> notification.type == NotificationType.MENTION ||
+                notification.type == NotificationType.NEW_COMMENT ||
+                notification.type == NotificationType.COMMENT_REPLY ||
+                notification.type == NotificationType.COMMENT_LIKE
+            "follows" -> notification.type == NotificationType.FOLLOW ||
+                notification.type == NotificationType.FOLLOW_REQUEST
             else -> true
         }
     }
@@ -181,19 +185,20 @@ fun LxNotificationsScreen(
 }
 
 private fun notificationIcon(type: NotificationType): DrawableResource = when (type) {
-    NotificationType.FAVOURITE -> Res.drawable.heart_filled
-    NotificationType.NEW_COMMENT, NotificationType.MENTION, NotificationType.DIRECT_MESSAGE ->
-        Res.drawable.chatbubble
+    NotificationType.FAVOURITE, NotificationType.COMMENT_LIKE -> Res.drawable.heart_filled
+    NotificationType.NEW_COMMENT, NotificationType.COMMENT_REPLY,
+    NotificationType.MENTION -> Res.drawable.chatbubble
     else -> Res.drawable.user_group
 }
 
 private fun notificationText(type: NotificationType): String = when (type) {
     NotificationType.FAVOURITE -> "liked your photo."
     NotificationType.NEW_COMMENT -> "commented on your photo."
+    NotificationType.COMMENT_REPLY -> "replied to your comment."
+    NotificationType.COMMENT_LIKE -> "liked your comment."
     NotificationType.MENTION -> "mentioned you in a post."
     NotificationType.FOLLOW -> "started following you."
     NotificationType.FOLLOW_REQUEST -> "requested to follow you."
-    NotificationType.DIRECT_MESSAGE -> "sent you a message."
     NotificationType.REBLOG -> "shared your post."
     else -> "interacted with you."
 }

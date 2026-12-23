@@ -255,6 +255,8 @@ class NotificationsWidget : GlanceAppWidget() {
             NotificationType.REBLOG -> R.string.reblogged_your_post
             NotificationType.FOLLOW_REQUEST -> R.string.follow_request
             NotificationType.NEW_COMMENT -> R.string.new_comment
+            NotificationType.COMMENT_REPLY -> R.string.new_comment
+            NotificationType.COMMENT_LIKE -> R.string.liked_your_post
             NotificationType.STATUS -> R.string.new_status
             NotificationType.UPDATE -> R.string.boosted_status_updated
             NotificationType.UNDEFINED -> R.string.notification

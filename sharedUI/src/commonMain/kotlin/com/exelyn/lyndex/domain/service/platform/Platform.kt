@@ -27,7 +27,15 @@ expect class Platform(
     fun openAppSettings()
     fun clearDeliveredNotifications(accountId: String? = null)
     fun unregisterPushNotifications(accountKey: String)
+    fun requestVoicePermission(): Boolean
+    fun startVoiceRecording(): Boolean
+    suspend fun stopVoiceRecording(): VoiceRecording?
 }
+
+data class VoiceRecording(
+    val uri: KmpUri,
+    val durationMs: Long
+)
 
 data class PreparedAuthData(
     val clientId: String,

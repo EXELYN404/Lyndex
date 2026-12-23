@@ -48,7 +48,8 @@ class DirectMessageNotificationTask(
                         ?: "Sent you a message",
                     conversationId = conversation.id,
                     unreadCount = conversation.unreadCount,
-                    accountId = session.accountId
+                    accountId = session.accountId,
+                    messageId = conversation.lastMessageId
                 )
             }
             if (latest > seenAt) prefs.edit().putLong(key, latest).apply()

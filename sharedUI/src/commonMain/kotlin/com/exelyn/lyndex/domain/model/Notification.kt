@@ -19,6 +19,8 @@ enum class NotificationType {
     FAVOURITE,
     UPDATE,
     NEW_COMMENT,
+    COMMENT_REPLY,
+    COMMENT_LIKE,
     DIRECT_MESSAGE,
     UNDEFINED
 }

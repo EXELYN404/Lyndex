@@ -45,6 +45,14 @@ interface PostService {
 
     fun createReply(postId: String, content: String): Flow<Resource<Post>>
 
+    fun createReplyTo(
+        postId: String, parentReplyId: String, content: String
+    ): Flow<Resource<Post>> = createReply(postId, content)
+
+    fun toggleCommentLike(commentId: String): Flow<Resource<Int>> = kotlinx.coroutines.flow.flow {
+        emit(Resource.Error("Comment likes are not available on this backend"))
+    }
+
     fun getReplies(postId: String): Flow<Resource<List<ReplyNode>>>
     fun postContext(postId: String): Flow<Resource<PostContext>>
 
@@ -195,6 +203,13 @@ class PostServiceDelegate(
     override fun createReply(
         postId: String, content: String
     ): Flow<Resource<Post>> = current.createReply(postId, content)
+
+    override fun createReplyTo(
+        postId: String, parentReplyId: String, content: String
+    ): Flow<Resource<Post>> = current.createReplyTo(postId, parentReplyId, content)
+
+    override fun toggleCommentLike(commentId: String): Flow<Resource<Int>> =
+        current.toggleCommentLike(commentId)
 
     override fun getReplies(postId: String): Flow<Resource<List<ReplyNode>>> =
         current.getReplies(postId)

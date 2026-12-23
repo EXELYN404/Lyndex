@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 
     <application
         android:name="com.exelyn.lyndex.MyApplication"
@@ -159,6 +160,9 @@
                 <action android:name="org.unifiedpush.android.distributor.UNREGISTER"/>
             </intent-filter>
         </receiver>
+        <receiver
+            android:name="com.exelyn.lyndex.domain.service.notifications.DirectMessageActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

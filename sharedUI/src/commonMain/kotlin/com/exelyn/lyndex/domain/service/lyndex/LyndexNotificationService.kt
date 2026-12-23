@@ -31,11 +31,14 @@ class LyndexNotificationService(
                     "author:profiles!posts_author_id_fkey(id,username,display_name,avatar_url)," +
                     "media:post_media(id,url,alt_text,width,height,position))",
                 "user_id" to "eq.${api.currentUserId()}",
+                "type" to "neq.message",
                 "order" to "created_at.desc",
                 "limit" to "50"
             )
         )
-        PaginatedResponse(rows.map { it.toNotification() })
+        PaginatedResponse(
+            rows.filter { it.type != "message" }.map { it.toNotification() }
+        )
     }
 
     override fun getUnreadCount(): Flow<Resource<Int>> = flowResult {
@@ -44,9 +47,10 @@ class LyndexNotificationService(
             mapOf(
                 "select" to "id,type,is_read,created_at",
                 "user_id" to "eq.${api.currentUserId()}",
+                "type" to "neq.message",
                 "is_read" to "eq.false"
             )
-        ).size
+        ).count { it.type != "message" }
     }
 
     override fun markNotifications(notificationId: String): Flow<Resource<Unit>> = flowResult {

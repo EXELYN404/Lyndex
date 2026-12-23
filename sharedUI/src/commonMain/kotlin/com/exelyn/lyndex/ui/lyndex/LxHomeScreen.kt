@@ -164,6 +164,12 @@ fun LxHomeScreen(
         }
 
         item {
+            Spacer(Modifier.height(12.dp))
+            LxStoriesRow(appComponent = appComponent, me = me)
+            Spacer(Modifier.height(4.dp))
+        }
+
+        item {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(18.dp)).background(p.surface)

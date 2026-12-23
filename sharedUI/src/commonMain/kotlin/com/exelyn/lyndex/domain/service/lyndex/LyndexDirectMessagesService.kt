@@ -7,6 +7,7 @@ import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.MessageDeliveryState
+import com.exelyn.lyndex.domain.model.MessageReply
 import com.exelyn.lyndex.domain.model.NewMessage
 import com.exelyn.lyndex.domain.model.PagePaginatedResponse
 import com.exelyn.lyndex.domain.model.PendingMessage
@@ -120,12 +121,18 @@ class LyndexDirectMessagesService(
 
     override fun sendMessage(newMessage: NewMessage): Flow<Resource<Message>> = flowResult {
         val accountId = api.currentUserId()
+        val kind = if (newMessage.audioUrl != null || newMessage.type == "voice") "voice" else "text"
         val pending = PendingMessage(
             localId = "local-${Clock.System.now().toEpochMilliseconds()}-${Random.nextInt(100_000)}",
             conversationId = newMessage.conversationId,
             accountId = accountId,
             text = newMessage.message.orEmpty(),
-            createdAt = Clock.System.now().toString()
+            createdAt = Clock.System.now().toString(),
+            kind = kind,
+            audioUrl = newMessage.audioUrl,
+            audioDurationMs = newMessage.audioDurationMs,
+            replyToId = newMessage.inReplyToId,
+            replyPreview = newMessage.replyPreview
         )
         outbox.add(pending)
         trySend(pending) ?: pending.toMessage()
@@ -133,10 +140,54 @@ class LyndexDirectMessagesService(
 
     override fun setMessageLiked(
         conversationId: String, messageId: String, liked: Boolean
-    ): Flow<Resource<Unit>> = flowOfSuccess(Unit)
+    ): Flow<Resource<Unit>> = flowResult {
+        if (liked) {
+            runCatching {
+                api.post<List<ReactionRow>>(
+                    path = "/message_reactions",
+                    body = buildJsonObject {
+                        put("message_id", messageId)
+                        put("user_id", api.currentUserId())
+                        put("emoji", "❤️")
+                    },
+                    prefer = "return=representation,resolution=merge-duplicates"
+                )
+            }
+        } else {
+            api.delete(
+                "/message_reactions",
+                mapOf(
+                    "message_id" to "eq.$messageId",
+                    "user_id" to "eq.${api.currentUserId()}"
+                )
+            )
+        }
+        Unit
+    }
 
-    override fun getLikedBy(message: Message): Flow<Resource<List<Account>>> =
-        flowOfSuccess(emptyList())
+    override fun reactToMessage(
+        conversationId: String, messageId: String, emoji: String
+    ): Flow<Resource<Unit>> = flowResult {
+        api.rpc(
+            "toggle_message_reaction",
+            buildJsonObject {
+                put("p_message", messageId)
+                put("p_emoji", emoji)
+            }
+        )
+        Unit
+    }
+
+    override fun getLikedBy(message: Message): Flow<Resource<List<Account>>> = flowResult {
+        val rows = api.get<List<LyndexMessageReactionUserRow>>(
+            "/message_reactions",
+            mapOf(
+                "select" to "user:profiles!message_reactions_user_id_fkey(id,username,display_name,avatar_url)",
+                "message_id" to "eq.${message.id}"
+            )
+        )
+        rows.mapNotNull { it.user?.toAccount() }
+    }
 
     override fun deleteMessage(
         conversationId: String, messageId: String
@@ -195,6 +246,10 @@ class LyndexDirectMessagesService(
                     put("conversation_id", pending.conversationId)
                     put("sender_id", pending.accountId)
                     put("body", pending.text)
+                    put("kind", pending.kind)
+                    if (pending.audioUrl != null) put("audio_url", pending.audioUrl)
+                    if (pending.audioDurationMs != null) put("audio_duration_ms", pending.audioDurationMs)
+                    if (pending.replyToId != null) put("reply_to_id", pending.replyToId)
                 },
                 prefer = "return=representation"
             ).firstOrNull() ?: error("Message was not created")
@@ -213,6 +268,16 @@ class LyndexDirectMessagesService(
             id = row.id,
             body = row.body,
             createdAt = row.createdAt,
+            kind = row.kind,
+            audioUrl = row.audioUrl,
+            audioDurationMs = row.audioDurationMs,
+            replyTo = pending.replyToId?.let {
+                LyndexMessageReplyDto(
+                    id = it,
+                    body = pending.replyPreview.orEmpty(),
+                    kind = if (pending.replyPreview == "Voice note") "voice" else "text"
+                )
+            },
             sender = author
         ).toMessage(pending.accountId)
     }
@@ -225,11 +290,21 @@ class LyndexDirectMessagesService(
         seen = false,
         text = text,
         timeAgo = createdAt,
-        type = "text",
+        type = kind,
         media = null,
         senderId = accountId,
         timestamp = createdAt,
-        deliveryState = MessageDeliveryState.PENDING
+        deliveryState = MessageDeliveryState.PENDING,
+        kind = kind,
+        audioUrl = audioUrl,
+        audioDurationMs = audioDurationMs,
+        replyTo = replyToId?.let {
+            MessageReply(
+                id = it,
+                body = replyPreview.orEmpty(),
+                kind = if (replyPreview == "Voice note") "voice" else "text"
+            )
+        }
     )
 
     private suspend fun currentAuthor(): LyndexAuthorDto {
@@ -275,6 +350,12 @@ class LyndexDirectMessagesService(
     private data class InsertedMessage(
         val id: String,
         val body: String,
-        @SerialName("created_at") val createdAt: String = ""
+        @SerialName("created_at") val createdAt: String = "",
+        val kind: String = "text",
+        @SerialName("audio_url") val audioUrl: String? = null,
+        @SerialName("audio_duration_ms") val audioDurationMs: Long? = null
     )
+
+    @Serializable
+    private data class ReactionRow(val message_id: String = "")
 }

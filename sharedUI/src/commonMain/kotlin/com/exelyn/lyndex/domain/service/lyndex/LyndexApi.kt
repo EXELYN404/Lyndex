@@ -8,6 +8,8 @@ import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.model.MediaAttachment
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.MessageDeliveryState
+import com.exelyn.lyndex.domain.model.MessageReaction
+import com.exelyn.lyndex.domain.model.MessageReply
 import com.exelyn.lyndex.domain.model.Notification
 import com.exelyn.lyndex.domain.model.NotificationType
 import com.exelyn.lyndex.domain.model.Post
@@ -105,7 +107,9 @@ data class LyndexLastMessageDto(
     val id: String,
     val body: String,
     @SerialName("sender_id") val senderId: String,
-    @SerialName("created_at") val createdAt: String = ""
+    @SerialName("created_at") val createdAt: String = "",
+    val kind: String = "text",
+    @SerialName("audio_duration_ms") val audioDurationMs: Long? = null
 )
 
 @Serializable
@@ -118,12 +122,34 @@ data class LyndexConversationDto(
 )
 
 @Serializable
+data class LyndexMessageReplyDto(
+    val id: String,
+    val body: String = "",
+    val kind: String = "text",
+    val username: String = "",
+    @SerialName("display_name") val displayName: String = ""
+)
+
+@Serializable
+data class LyndexMessageReactionDto(
+    val emoji: String,
+    val count: Int = 0
+)
+
+@Serializable
 data class LyndexMessageDto(
     val id: String,
     val body: String,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("delivered_at") val deliveredAt: String? = null,
     @SerialName("read_at") val readAt: String? = null,
+    val kind: String = "text",
+    @SerialName("audio_url") val audioUrl: String? = null,
+    @SerialName("audio_duration_ms") val audioDurationMs: Long? = null,
+    @SerialName("like_count") val likeCount: Int = 0,
+    val liked: Boolean = false,
+    val reactions: List<LyndexMessageReactionDto> = emptyList(),
+    @SerialName("reply_to") val replyTo: LyndexMessageReplyDto? = null,
     val sender: LyndexAuthorDto
 )
 
@@ -143,8 +169,40 @@ data class LyndexCommentDto(
     val id: String,
     val body: String,
     @SerialName("created_at") val createdAt: String = "",
+    @SerialName("parent_id") val parentId: String? = null,
+    @SerialName("like_count") val likeCount: Int = 0,
+    val liked: Boolean = false,
+    @SerialName("reply_count") val replyCount: Int = 0,
     val author: LyndexAuthorDto
 )
+
+@Serializable
+data class LyndexStoryDto(
+    val id: String,
+    @SerialName("media_url") val mediaUrl: String,
+    @SerialName("media_type") val mediaType: String = "image",
+    val caption: String = "",
+    val visibility: String = "followers",
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("expires_at") val expiresAt: String = "",
+    val seen: Boolean = false,
+    @SerialName("view_count") val viewCount: Int = 0,
+    val author: LyndexAuthorDto
+)
+
+fun LyndexStoryDto.toStory(): com.exelyn.lyndex.domain.model.Story =
+    com.exelyn.lyndex.domain.model.Story(
+        id = id,
+        author = author.toAccount(),
+        mediaUrl = mediaUrl,
+        mediaType = mediaType,
+        caption = caption,
+        visibility = visibility,
+        createdAt = createdAt,
+        expiresAt = expiresAt,
+        seen = seen,
+        viewCount = viewCount
+    )
 
 @Serializable
 data class LyndexFollowRow(
@@ -158,6 +216,11 @@ data class LyndexBlockRow(
 
 @Serializable
 data class LyndexLikeRow(
+    val user: LyndexAuthorDto? = null
+)
+
+@Serializable
+data class LyndexMessageReactionUserRow(
     val user: LyndexAuthorDto? = null
 )
 
@@ -274,21 +337,21 @@ fun LyndexCommentDto.toPost(): Post = Post(
     mediaAttachments = emptyList(),
     account = author.toAccount(),
     tags = emptyList(),
-    favouritesCount = 0,
+    favouritesCount = likeCount,
     content = body,
-    replyCount = 0,
+    replyCount = replyCount,
     createdAt = createdAt,
     url = "",
     sensitive = false,
     spoilerText = "",
-    favourited = false,
+    favourited = liked,
     reblogged = false,
     bookmarked = false,
     mentions = emptyList(),
     place = null,
     likedBy = null,
     visibility = Visibility.PUBLIC,
-    inReplyToId = null,
+    inReplyToId = parentId,
     reblogCount = 0,
     emojis = emptyList(),
     commentsDisabled = false,
@@ -300,7 +363,13 @@ fun LyndexConversationDto.toConversation(): Conversation = Conversation(
     unread = unreadCount > 0,
     unreadCount = unreadCount,
     accounts = listOfNotNull(other?.toAccount()),
-    lastMessageText = lastMessage?.body,
+    lastMessageText = when {
+        lastMessage?.kind == "voice" -> "Voice note"
+        else -> lastMessage?.body
+    },
+    lastMessageId = lastMessage?.id,
+    lastMessageSenderId = lastMessage?.senderId,
+    lastMessageKind = lastMessage?.kind,
     lastActivityAt = lastMessage?.createdAt ?: updatedAt
 )
 
@@ -322,7 +391,22 @@ fun LyndexMessageDto.toMessage(currentUserId: String): Message = Message(
         readAt != null -> MessageDeliveryState.READ
         deliveredAt != null -> MessageDeliveryState.DELIVERED
         else -> MessageDeliveryState.SENT
-    }
+    },
+    kind = kind,
+    audioUrl = audioUrl,
+    audioDurationMs = audioDurationMs,
+    replyTo = replyTo?.let {
+        MessageReply(
+            id = it.id,
+            body = it.body,
+            kind = it.kind,
+            username = it.username,
+            displayName = it.displayName.ifBlank { it.username }
+        )
+    },
+    reactions = reactions.map { MessageReaction(it.emoji, it.count) },
+    likesCount = likeCount,
+    liked = liked
 )
 
 fun LyndexMessageDto.toChat(conversation: LyndexConversationDto, currentUserId: String): Chat = Chat(
@@ -345,6 +429,8 @@ fun LyndexNotificationDto.toNotification(): Notification = Notification(
     type = when (type) {
         "like" -> NotificationType.FAVOURITE
         "comment" -> NotificationType.NEW_COMMENT
+        "reply" -> NotificationType.COMMENT_REPLY
+        "comment_like" -> NotificationType.COMMENT_LIKE
         "follow" -> NotificationType.FOLLOW
         "message" -> NotificationType.DIRECT_MESSAGE
         "mention" -> NotificationType.MENTION

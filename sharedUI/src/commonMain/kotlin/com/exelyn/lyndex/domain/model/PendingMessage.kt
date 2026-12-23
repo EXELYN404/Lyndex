@@ -9,5 +9,10 @@ data class PendingMessage(
     val accountId: String,
     val text: String,
     val createdAt: String,
-    val attempts: Int = 0
+    val attempts: Int = 0,
+    val kind: String = "text",
+    val audioUrl: String? = null,
+    val audioDurationMs: Long? = null,
+    val replyToId: String? = null,
+    val replyPreview: String? = null
 )

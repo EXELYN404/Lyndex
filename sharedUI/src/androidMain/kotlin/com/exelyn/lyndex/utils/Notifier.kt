@@ -4,12 +4,15 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import androidx.core.app.NotificationManagerCompat
 import com.exelyn.lyndex.AppActivity
 import com.exelyn.lyndex.R
 import com.exelyn.lyndex.domain.model.PushNotification
+import com.exelyn.lyndex.domain.service.notifications.DirectMessageActionReceiver
 import java.util.concurrent.ThreadLocalRandom
 
 class Notifier(var context: Context) {
@@ -84,7 +87,8 @@ class Notifier(var context: Context) {
         body: String,
         conversationId: String,
         unreadCount: Int,
-        accountId: String? = null
+        accountId: String? = null,
+        messageId: String? = null
     ) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 
@@ -102,7 +106,28 @@ class Notifier(var context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builtNotification = Notification.Builder(context, dmChannelId)
+        val replyIntent = Intent(context, DirectMessageActionReceiver::class.java).apply {
+            action = DirectMessageActionReceiver.ACTION_REPLY
+            putExtra(DirectMessageActionReceiver.EXTRA_CONVERSATION_ID, conversationId)
+            putExtra(DirectMessageActionReceiver.EXTRA_ACCOUNT_ID, accountId)
+            putExtra(DirectMessageActionReceiver.EXTRA_NOTIFICATION_ID, requestCode)
+        }
+        val replyPendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode * 31 + 1,
+            replyIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        )
+        val remoteInput = RemoteInput.Builder(DirectMessageActionReceiver.KEY_REPLY_TEXT)
+            .setLabel("Reply")
+            .build()
+        val replyAction = Notification.Action.Builder(
+            Icon.createWithResource(context, R.drawable.ic_notification),
+            "Reply",
+            replyPendingIntent
+        ).addRemoteInput(remoteInput).build()
+
+        val builder = Notification.Builder(context, dmChannelId)
             .setTicker("$title: $body")
             .setWhen(System.currentTimeMillis())
             .setShowWhen(true)
@@ -115,10 +140,37 @@ class Notifier(var context: Context) {
             .setNumber(unreadCount)
             .setGroup("lyndex_dm")
             .setOnlyAlertOnce(false)
+            .addAction(replyAction)
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .build()
 
-        nm.notify(accountId, conversationId.hashCode(), builtNotification)
+        if (!messageId.isNullOrBlank()) {
+            val likeIntent = Intent(context, DirectMessageActionReceiver::class.java).apply {
+                action = DirectMessageActionReceiver.ACTION_LIKE
+                putExtra(DirectMessageActionReceiver.EXTRA_CONVERSATION_ID, conversationId)
+                putExtra(DirectMessageActionReceiver.EXTRA_MESSAGE_ID, messageId)
+                putExtra(DirectMessageActionReceiver.EXTRA_ACCOUNT_ID, accountId)
+                putExtra(DirectMessageActionReceiver.EXTRA_NOTIFICATION_ID, requestCode)
+            }
+            val likePendingIntent = PendingIntent.getBroadcast(
+                context,
+                requestCode * 31 + 2,
+                likeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            )
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, android.R.drawable.btn_star_big_on),
+                    "Like",
+                    likePendingIntent
+                ).build()
+            )
+        }
+
+        nm.notify(accountId, requestCode, builder.build())
+    }
+
+    fun cancelDirectMessage(conversationId: String, accountId: String?) {
+        nm.cancel(accountId, conversationId.hashCode())
     }
 
     private fun createNotificationChannel() {

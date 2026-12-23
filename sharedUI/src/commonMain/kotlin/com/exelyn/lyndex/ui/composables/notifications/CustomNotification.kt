@@ -92,8 +92,13 @@ fun CustomNotification(
             showImage = true
         }
 
-        NotificationType.NEW_COMMENT -> {
+        NotificationType.NEW_COMMENT, NotificationType.COMMENT_REPLY -> {
             text = " " + stringResource(Res.string.new_comment)
+            showImage = true
+        }
+
+        NotificationType.COMMENT_LIKE -> {
+            text = " " + stringResource(Res.string.liked_your_post)
             showImage = true
         }
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.exelyn.lyndex.di.AppComponent
 import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.domain.service.general.ReplyChildrenState
 import com.exelyn.lyndex.domain.service.general.ReplyNode
 import com.exelyn.lyndex.domain.service.utils.Resource
 import kotlinx.coroutines.flow.last
@@ -80,6 +81,8 @@ fun LxPostScreen(
     var followBusy by remember { mutableStateOf(false) }
     var following by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
+    var commentReplyTo by remember { mutableStateOf<Post?>(null) }
+    var commentLikeBusy by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
     var sensitiveRevealed by remember(postId) { mutableStateOf(false) }
     var deleteArmed by remember(postId) { mutableStateOf(false) }
@@ -104,6 +107,7 @@ fun LxPostScreen(
     }
 
     val current = post
+    val flatReplies = remember(replies) { replies.flattenWithDepth() }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().background(p.bg),
@@ -342,16 +346,17 @@ fun LxPostScreen(
                     Text(replies.size.toString(), color = p.muted, fontSize = 12.sp)
                 }
             }
-            if (replies.isEmpty()) {
+            if (flatReplies.isEmpty()) {
                 item { LxCenteredMessage("No comments yet. Start the conversation.") }
             } else {
-                items(replies.size) { index ->
-                    val reply = replies[index].post
+                items(flatReplies.size, key = { flatReplies[it].first.id }) { index ->
+                    val (reply, depth) = flatReplies[index]
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth()
+                            .padding(start = 16.dp + (depth * 26).dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        LxAvatar(reply.account, size = 34.dp)
+                        LxAvatar(reply.account, size = if (depth == 0) 34.dp else 27.dp)
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -364,6 +369,65 @@ fun LxPostScreen(
                                 Text(relativeTime(reply.createdAt), color = p.muted, fontSize = 10.5.sp)
                             }
                             Text(reply.content, color = p.text, fontSize = 13.sp, lineHeight = 19.sp)
+                            Row(
+                                Modifier.padding(top = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Row(
+                                    Modifier.clip(RoundedCornerShape(9.dp))
+                                        .clickable(enabled = commentLikeBusy != reply.id) {
+                                            commentLikeBusy = reply.id
+                                            scope.launch {
+                                                appComponent.postService.toggleCommentLike(reply.id)
+                                                    .collect { result ->
+                                                        when (result) {
+                                                            is Resource.Success -> {
+                                                                replies = replies.updateComment(reply.id) {
+                                                                    it.copy(
+                                                                        favourited = !it.favourited,
+                                                                        favouritesCount = result.data
+                                                                    )
+                                                                }
+                                                            }
+                                                            is Resource.Error -> toast(result.message.orEmpty())
+                                                            is Resource.Loading -> Unit
+                                                        }
+                                                    }
+                                                commentLikeBusy = null
+                                            }
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Icon(
+                                        vectorResource(
+                                            if (reply.favourited) Res.drawable.heart_filled
+                                            else Res.drawable.heart
+                                        ),
+                                        contentDescription = "Like comment",
+                                        tint = if (reply.favourited) p.danger else p.muted,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                    if (reply.favouritesCount > 0) {
+                                        Text(
+                                            reply.favouritesCount.toString(),
+                                            color = if (reply.favourited) p.danger else p.muted,
+                                            fontSize = 10.5.sp,
+                                        )
+                                    }
+                                }
+                                Text(
+                                    "Reply",
+                                    color = p.muted,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clip(RoundedCornerShape(9.dp))
+                                        .clickable { commentReplyTo = reply }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -372,6 +436,26 @@ fun LxPostScreen(
                 if (current.commentsDisabled) {
                     LxCenteredMessage("Comments are off for this post.")
                 } else {
+                commentReplyTo?.let { target ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Replying to @${target.account.username}",
+                            color = p.muted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "Cancel",
+                            color = p.accent,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { commentReplyTo = null },
+                        )
+                    }
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -382,7 +466,14 @@ fun LxPostScreen(
                             .padding(horizontal = 13.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (input.isEmpty()) Text("Add a comment…", color = p.faint, fontSize = 13.sp)
+                        if (input.isEmpty()) {
+                            Text(
+                                commentReplyTo?.let { "Reply to @${it.account.username}…" }
+                                    ?: "Add a comment…",
+                                color = p.faint,
+                                fontSize = 13.sp,
+                            )
+                        }
                         BasicTextField(
                             value = input,
                             onValueChange = { input = it },
@@ -395,9 +486,18 @@ fun LxPostScreen(
                         Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(p.accent)
                             .clickable(enabled = input.isNotBlank()) {
                                 val text = input.trim()
+                                val parent = commentReplyTo
                                 input = ""
+                                commentReplyTo = null
                                 scope.launch {
-                                    appComponent.postService.createReply(current.id, text).collect {
+                                    val flow = if (parent != null) {
+                                        appComponent.postService.createReplyTo(
+                                            current.id, parent.id, text
+                                        )
+                                    } else {
+                                        appComponent.postService.createReply(current.id, text)
+                                    }
+                                    flow.collect {
                                         when (it) {
                                             is Resource.Success -> reload++
                                             is Resource.Error -> toast(it.message.orEmpty())
@@ -414,6 +514,32 @@ fun LxPostScreen(
                 }
             }
         }
+    }
+}
+
+private fun List<ReplyNode>.flattenWithDepth(depth: Int = 0): List<Pair<Post, Int>> =
+    flatMap { node ->
+        val children = (node.childrenState as? ReplyChildrenState.Loaded)
+            ?.nodes
+            ?.flattenWithDepth(depth + 1)
+            .orEmpty()
+        listOf(node.post to depth) + children
+    }
+
+private fun List<ReplyNode>.updateComment(
+    commentId: String,
+    transform: (Post) -> Post,
+): List<ReplyNode> = map { node ->
+    val updated = if (node.post.id == commentId) node.copy(post = transform(node.post)) else node
+    val children = updated.childrenState
+    if (children is ReplyChildrenState.Loaded) {
+        updated.copy(
+            childrenState = ReplyChildrenState.Loaded(
+                children.nodes.updateComment(commentId, transform)
+            )
+        )
+    } else {
+        updated
     }
 }
 

@@ -14,9 +14,12 @@ import com.exelyn.lyndex.utils.KmpUri
 import com.exelyn.lyndex.utils.LyndexBackend
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import io.github.vinceglb.filekit.ImageFormat
 import io.github.vinceglb.filekit.readBytes
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
@@ -34,19 +37,47 @@ class LyndexPostEditorService(
     override fun uploadMedia(uri: KmpUri): Flow<Resource<MediaAttachment>> = flowResult {
         val file = PlatformFile(uri)
         if (!fileService.exists(file)) error("File doesn't exist")
-        val bytes = file.readBytes()
-        val mimeType = fileService.getMimeType(file)
-        val extension = when (mimeType.lowercase()) {
+        val raw = file.readBytes()
+        if (raw.isEmpty()) error("The selected file is empty")
+
+        val declared = fileService.getMimeType(file)
+            .substringBefore(';')
+            .trim()
+            .lowercase()
+        val mimeType = normalizeMimeType(declared)
+        val isImage = mimeType.startsWith("image/")
+        val isGif = mimeType == "image/gif"
+        val bytes = if (isImage && !isGif) {
+            withContext(Dispatchers.Default) {
+                runCatching {
+                    fileService.compressImage(
+                        bytes = raw,
+                        quality = 88,
+                        maxWidth = 2048,
+                        maxHeight = 2048,
+                        imageFormat = ImageFormat.PNG,
+                    )
+                }.getOrElse { raw }
+            }
+        } else {
+            raw
+        }
+        val uploadMime = if (isImage && !isGif) "image/png" else mimeType
+        val extension = when (uploadMime) {
             "image/jpeg" -> "jpg"
             "image/png" -> "png"
             "image/webp" -> "webp"
             "image/gif" -> "gif"
+            "image/heic", "image/heif" -> "heic"
             "video/mp4" -> "mp4"
             "video/quicktime" -> "mov"
+            "audio/mp4", "audio/m4a", "audio/aac" -> "m4a"
+            "audio/mpeg" -> "mp3"
+            "audio/ogg" -> "ogg"
             else -> "bin"
         }
         val path = "${api.currentUserId()}/${Clock.System.now().toEpochMilliseconds()}.$extension"
-        val url = api.uploadObject(path, bytes, mimeType)
+        val url = api.uploadObject(path, bytes, uploadMime)
         MediaAttachment(
             id = path,
             url = url,
@@ -55,11 +86,26 @@ class LyndexPostEditorService(
             aspectRatio = null,
             metadata = null,
             blurHash = null,
-            type = if (mimeType.startsWith("image")) "image" else "video",
+            type = when {
+                uploadMime.startsWith("image") -> "image"
+                uploadMime.startsWith("audio") -> "audio"
+                else -> "video"
+            },
             description = "",
             license = null,
             place = null
         )
+    }
+
+    private fun normalizeMimeType(value: String): String {
+        if (value.isNotBlank() && value != "null" && value != "*/*" &&
+            value != "application/octet-stream" && value.contains('/')
+        ) {
+            return value
+        }
+        // Android pickers occasionally return no MIME for content:// photos. The
+        // compressor accepts the bytes, so fall back to a safe image type.
+        return "image/png"
     }
 
     override fun updateMedia(

@@ -47,6 +47,8 @@ import com.exelyn.lyndex.domain.service.general.PostServiceDelegate
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionService
 import com.exelyn.lyndex.domain.service.general.PushSubscriptionServiceDelegate
 import com.exelyn.lyndex.domain.service.general.Session
+import com.exelyn.lyndex.domain.service.general.StoryService
+import com.exelyn.lyndex.domain.service.general.StoryServiceDelegate
 import com.exelyn.lyndex.domain.service.general.TimelineService
 import com.exelyn.lyndex.domain.service.general.TimelineServiceDelegate
 import com.exelyn.lyndex.domain.service.general.WidgetService
@@ -131,6 +133,7 @@ abstract class AppComponent : ViewModelGraph {
     abstract val notificationService: NotificationService
     abstract val postService: PostService
     abstract val postEditorService: PostEditorService
+    abstract val storyService: StoryService
     abstract val widgetService: WidgetService
     abstract val notificationBadgeRefresher: NotificationBadgeRefresher
     abstract val directMessagesBadgeRefresher: DirectMessagesBadgeRefresher
@@ -160,6 +163,9 @@ abstract class AppComponent : ViewModelGraph {
 
     @Binds
     abstract val PostServiceDelegate.providePostService: PostService
+
+    @Binds
+    abstract val StoryServiceDelegate.provideStoryService: StoryService
 
     @Binds
     abstract val WidgetServiceDelegate.provideWidgetService: WidgetService

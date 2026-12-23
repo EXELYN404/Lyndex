@@ -63,6 +63,10 @@ actual class Platform actual constructor(
 
     actual fun unregisterPushNotifications(accountKey: String) {
     }
+
+    actual fun requestVoicePermission(): Boolean = false
+    actual fun startVoiceRecording(): Boolean = false
+    actual suspend fun stopVoiceRecording(): VoiceRecording? = null
 }
 
 private fun buildLauncherUrl(host: String, backendType: String, redirectUrl: String): String = js(

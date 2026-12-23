@@ -166,4 +166,8 @@ actual class Platform actual constructor(
         unregisterPushSession(accountKey)
         WebPushKeyProviderHolder.provider.delete(accountKey)
     }
+
+    actual fun requestVoicePermission(): Boolean = false
+    actual fun startVoiceRecording(): Boolean = false
+    actual suspend fun stopVoiceRecording(): VoiceRecording? = null
 }

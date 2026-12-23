@@ -43,7 +43,24 @@ class LyndexPostService(
     override fun getLikedPosts(maxId: String?): Flow<Resource<PaginatedResponse<Post>>> =
         postsForReactionTable("likes")
 
-    override fun createReply(postId: String, content: String): Flow<Resource<Post>> = flowResult {
+    override fun createReply(postId: String, content: String): Flow<Resource<Post>> =
+        createReplyInternal(postId, null, content)
+
+    override fun createReplyTo(
+        postId: String, parentReplyId: String, content: String
+    ): Flow<Resource<Post>> = createReplyInternal(postId, parentReplyId, content)
+
+    override fun toggleCommentLike(commentId: String): Flow<Resource<Int>> = flowResult {
+        val element = api.rpc(
+            "toggle_comment_like",
+            buildJsonObject { put("p_comment", commentId) }
+        )
+        api.json.decodeFromJsonElement<Int>(element)
+    }
+
+    private fun createReplyInternal(
+        postId: String, parentReplyId: String?, content: String
+    ): Flow<Resource<Post>> = flowResult {
         val flags = api.get<List<LyndexPostFlags>>(
             "/posts",
             mapOf("select" to "comments_disabled", "id" to "eq.$postId")
@@ -55,6 +72,7 @@ class LyndexPostService(
                 put("post_id", postId)
                 put("author_id", api.currentUserId())
                 put("body", content)
+                if (parentReplyId != null) put("parent_id", parentReplyId)
             },
             prefer = "return=representation"
         )
@@ -65,13 +83,22 @@ class LyndexPostService(
     }
 
     override fun getReplies(postId: String): Flow<Resource<List<ReplyNode>>> = flowResult {
-        comments(postId).map { comment ->
-            ReplyNode(
-                post = comment.toPost(),
-                knownReplyCount = 0,
-                childrenState = ReplyChildrenState.NotLoaded
-            )
-        }
+        val comments = comments(postId)
+        val byParent = comments.groupBy { it.parentId }
+        fun childrenOf(parentId: String?): List<ReplyNode> =
+            byParent[parentId].orEmpty().sortedBy { it.createdAt }.map { comment ->
+                val children = childrenOf(comment.id)
+                ReplyNode(
+                    post = comment.toPost(),
+                    knownReplyCount = comment.replyCount,
+                    childrenState = if (children.isEmpty()) {
+                        ReplyChildrenState.NotLoaded
+                    } else {
+                        ReplyChildrenState.Loaded(children)
+                    }
+                )
+            }
+        childrenOf(null)
     }
 
     override fun postContext(postId: String): Flow<Resource<PostContext>> = flowResult {
@@ -184,14 +211,10 @@ class LyndexPostService(
         PaginatedResponse(api.enrichPosts(rows.mapNotNull { it.post?.toPost() }))
     }
 
-    private suspend fun comments(postId: String): List<LyndexCommentDto> = api.get(
-        "/comments",
-        mapOf(
-            "select" to "id,body,created_at,author:profiles!comments_author_id_fkey(id,username,display_name,avatar_url)",
-            "post_id" to "eq.$postId",
-            "order" to "created_at.asc"
-        )
-    )
+    private suspend fun comments(postId: String): List<LyndexCommentDto> {
+        val element = api.rpc("get_comments", buildJsonObject { put("p_post", postId) })
+        return api.json.decodeFromJsonElement(element)
+    }
 
     private suspend fun engagedPost(postId: String): Post =
         api.enrichPosts(listOf(getPost(postId))).first()

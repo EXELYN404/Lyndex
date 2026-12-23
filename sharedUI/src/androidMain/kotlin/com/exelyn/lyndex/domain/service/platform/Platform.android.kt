@@ -1,12 +1,19 @@
 package com.exelyn.lyndex.domain.service.platform
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.MediaRecorder
 import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import co.touchlab.kermit.Logger
 import com.exelyn.lyndex.MyApplication
@@ -26,6 +33,10 @@ actual class Platform actual constructor(
     private val context: KmpContext,
     private val prefs: UserPreferences
 ) {
+    private var recorder: MediaRecorder? = null
+    private var recordingStartedAt: Long = 0L
+    private var recordingFile: File? = null
+
     actual fun toSafeUri(platformFile: PlatformFile): KmpUri {
         val file = File(platformFile.path)
 
@@ -123,5 +134,89 @@ actual class Platform actual constructor(
 
     actual fun unregisterPushNotifications(accountKey: String) {
         UnifiedPush.unregister(context, accountKey)
+    }
+
+    actual fun requestVoicePermission(): Boolean {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return true
+        }
+        val activity = MyApplication.currentActivity?.get() ?: return false
+        ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.RECORD_AUDIO),
+            VOICE_PERMISSION_REQUEST
+        )
+        return false
+    }
+
+    actual fun startVoiceRecording(): Boolean {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        stopRecorderQuietly()
+        val file = File(context.cacheDir, "lyndex_voice_${System.currentTimeMillis()}.m4a")
+        return runCatching {
+            val mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(context)
+            } else {
+                @Suppress("DEPRECATION")
+                MediaRecorder()
+            }
+            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            mediaRecorder.setAudioSamplingRate(44_100)
+            mediaRecorder.setAudioEncodingBitRate(96_000)
+            mediaRecorder.setOutputFile(file.absolutePath)
+            mediaRecorder.prepare()
+            mediaRecorder.start()
+            recorder = mediaRecorder
+            recordingStartedAt = SystemClock.elapsedRealtime()
+            recordingFile = file
+            true
+        }.getOrElse {
+            Logger.e(it) { "Could not start voice recording" }
+            stopRecorderQuietly()
+            false
+        }
+    }
+
+    actual suspend fun stopVoiceRecording(): VoiceRecording? {
+        val active = recorder ?: return null
+        val duration = (SystemClock.elapsedRealtime() - recordingStartedAt).coerceAtLeast(0L)
+        val file = recordingFile
+        recorder = null
+        recordingFile = null
+        return runCatching {
+            active.stop()
+            active.release()
+            if (file != null && file.exists() && file.length() > 0) {
+                VoiceRecording(Uri.fromFile(file), duration)
+            } else {
+                null
+            }
+        }.getOrElse {
+            runCatching { active.release() }
+            file?.delete()
+            null
+        }
+    }
+
+    private fun stopRecorderQuietly() {
+        recorder?.let {
+            runCatching { it.stop() }
+            runCatching { it.release() }
+        }
+        recorder = null
+        recordingFile?.delete()
+        recordingFile = null
+    }
+
+    private companion object {
+        const val VOICE_PERMISSION_REQUEST = 4417
     }
 }
