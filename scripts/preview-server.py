@@ -13,7 +13,8 @@ import sys
 
 PORT = int(sys.argv[1] or os.environ.get("PORT", "12000"))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRECTORY = os.path.join(ROOT, "preview")
+DIRECTORY = os.environ.get("PREVIEW_DIR", os.path.join(ROOT, "preview"))
+CROSS_ORIGIN = os.environ.get("PREVIEW_COOP") == "1"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -26,6 +27,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".json": "application/json",
         ".html": "text/html",
         ".apk": "application/vnd.android.package-archive",
+        ".wasm": "application/wasm",
     }
 
     def __init__(self, *args, **kwargs):
@@ -34,6 +36,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, max-age=0")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if CROSS_ORIGIN:
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         super().end_headers()
 
     def log_message(self, fmt, *args):
