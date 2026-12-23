@@ -25,6 +25,10 @@ jobs:
         run: python3 lyn/compiler/lync.py build
       - name: Run core tests
         run: node lyn/tests/run.mjs
+      - name: Build native Lyn core
+        run: bash lyn/native/build.sh cli
+      - name: Check JS/native parity
+        run: node lyn/tests/native-parity.mjs
 
   android:
     name: Android compile and lint
@@ -41,8 +45,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Make wrapper executable
         run: chmod +x gradlew
+      - name: Build native Lyn core
+        run: bash lyn/native/build.sh all
       - name: Compile shared module
         run: ./gradlew :sharedUI:compileKotlinJvm --stacktrace
+      - name: Run shared JVM tests
+        run: ./gradlew :sharedUI:jvmTest --stacktrace
       - name: Lint Android app
         run: ./gradlew :androidApp:lintDebug --stacktrace
       - name: Upload lint report

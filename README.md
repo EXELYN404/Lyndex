@@ -109,10 +109,17 @@ The toolchain and migrated modules live under [`lyn/`](./lyn):
 ```bash
 python3 lyn/compiler/lync.py build
 node lyn/tests/run.mjs
+bash lyn/native/build.sh all
+node lyn/tests/native-parity.mjs
+# Android APK stage: ANDROID_NDK_HOME=... bash lyn/native/build-android.sh
 ```
 
 The current core has **48 assertions** across five modules. The bridge exports
-**32 functions** to the UI. Native JNI bindings are the next migration stage.
+**32 functions** to the web UI. A native C backend now covers five deterministic
+entry points through JNI — timeline mapping, cache keys, conversation titles,
+mentions and hashtags — with **17 JS/native parity checks**. The shared
+`LynCodec` uses the native core when it is present and falls back to equivalent
+Kotlin on iOS and web.
 
 ## Build
 

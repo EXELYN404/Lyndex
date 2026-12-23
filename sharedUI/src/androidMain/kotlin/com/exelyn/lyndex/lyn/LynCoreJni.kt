@@ -4,8 +4,8 @@ package com.exelyn.lyndex.lyn
  * JNI entry points for the native Lyn core.
  *
  * The shared library is loaded lazily so builds without the native artifact can
- * still start the app. Symbols must be generated from the same `.lyn` sources
- * that produce `preview/lyn-dist` for the web target.
+ * still start the app. The symbols are implemented by `lyn/native/lyndex_jni.c`
+ * and checked against the compiled `.lyn` modules by the native parity suite.
  */
 object LynCoreJni {
     @Volatile

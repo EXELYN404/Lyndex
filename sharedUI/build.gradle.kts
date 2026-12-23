@@ -2,6 +2,7 @@
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     alias(libs.plugins.androidLibrary)
@@ -270,6 +271,24 @@ tasks.register("generateIosInfoPlist") {
 
 compose.resources {
     packageOfResClass = "lyndex.app.generated.resources"
+}
+
+val buildNativeLynCore = tasks.register<Exec>("buildNativeLynCore") {
+    group = "build"
+    description = "Compiles the native Lyn core used by JVM tests and desktop builds"
+    workingDir(rootProject.projectDir)
+    commandLine("bash", "lyn/native/build.sh", "jni")
+    environment("JAVA_HOME", System.getProperty("java.home"))
+    inputs.files(fileTree(rootProject.layout.projectDirectory.dir("lyn/native")))
+    outputs.file(rootProject.layout.buildDirectory.file("native/liblyndex_core.so"))
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(buildNativeLynCore)
+    systemProperty(
+        "lyndex.native.library",
+        rootProject.layout.buildDirectory.file("native/liblyndex_core.so").get().asFile.absolutePath
+    )
 }
 
 dependencies {

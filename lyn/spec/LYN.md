@@ -64,10 +64,12 @@ The compiled modules are re-exported from `preview/lyn-dist/index.mjs`. The web
 UI imports them through `preview/lyn-bridge.js`, which also exposes
 `window.LyndexCore` for non-module consumers.
 
-For native builds, the same function set is exposed through the JNI contract in
-`sharedUI/src/androidMain/kotlin/com/exelyn/lyndex/lyn/LynCoreJni.kt`. The
-library name is `lyndex_core`. A future native backend can be generated from the
-same `.lyn` sources without changing the UI.
+For native builds, the deterministic subset is implemented by
+`lyn/native/lyndex_core.c` and exposed through the JNI contract in
+`sharedUI/src/*Main/kotlin/com/exelyn/lyndex/lyn/LynCoreJni.kt`. The library name
+is `lyndex_core`. `lyn/tests/native-parity.mjs` checks the native output against
+the compiled `.lyn` modules for timeline mapping, cache keys, conversation
+titles, mentions and hashtags.
 
 ## Migration status
 

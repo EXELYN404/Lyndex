@@ -36,3 +36,6 @@ package*.json
 .fleet/
 *.bundle
 *.hprof
+
+# Generated Lyn native libraries
+androidApp/src/main/jniLibs/

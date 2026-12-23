@@ -10,7 +10,9 @@ import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.Notification
 import com.exelyn.lyndex.domain.model.NotificationType
 import com.exelyn.lyndex.domain.model.Post
+import com.exelyn.lyndex.domain.model.Tag
 import com.exelyn.lyndex.domain.model.Visibility
+import com.exelyn.lyndex.lyn.LynCodec
 import com.exelyn.lyndex.utils.LyndexBackend
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -207,7 +209,16 @@ fun LyndexPostDto.toPost(): Post = Post(
     id = id,
     mediaAttachments = media.map { it.toMediaAttachment() },
     account = author.toAccount(),
-    tags = emptyList(),
+    tags = LynCodec.extractHashtags(caption).map { tag ->
+        Tag(
+            id = "tag:$tag",
+            name = tag,
+            url = "",
+            following = false,
+            postsCount = null,
+            hashtag = tag
+        )
+    },
     favouritesCount = likeCount,
     content = caption,
     replyCount = commentCount,
@@ -218,7 +229,15 @@ fun LyndexPostDto.toPost(): Post = Post(
     favourited = liked,
     reblogged = false,
     bookmarked = bookmarked,
-    mentions = emptyList(),
+    mentions = LynCodec.extractMentions(caption).map { handle ->
+        Account(
+            id = "mention:$handle",
+            username = handle.substringBefore('@'),
+            shortUsername = handle.substringBefore('@'),
+            acct = handle,
+            displayname = handle
+        )
+    },
     place = null,
     likedBy = null,
     visibility = when (visibility) {

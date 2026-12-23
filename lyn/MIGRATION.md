@@ -16,11 +16,11 @@ authored in `.lyn`, checked, compiled and executed, rather than relabelled Kotli
 
 | Module | Responsibility | Status |
 | --- | --- | --- |
-| `lyn/core/models.lyn` | API models and JSON mapping (accounts, media, posts, conversations, messages) | Migrated |
-| `lyn/core/activitypub.lyn` | Mentions, hashtags, actor URLs, ActivityPub Note to Post mapping | Migrated |
+| `lyn/core/models.lyn` | API models and JSON mapping (accounts, media, posts, conversations, messages) | Migrated; timeline mapping in native bridge |
+| `lyn/core/activitypub.lyn` | Mentions, hashtags, actor URLs, ActivityPub Note to Post mapping | Migrated; mentions/hashtags in native bridge |
 | `lyn/core/api_client.lyn` | URL/header building, Link header parsing, status classification | Migrated |
-| `lyn/core/cache.lyn` | Deterministic cache keys and LRU timeline cache | Migrated |
-| `lyn/core/direct_messages.lyn` | Conversation title/preview, sorting, folders, unread counts, merge | Migrated |
+| `lyn/core/cache.lyn` | Deterministic cache keys and LRU timeline cache | Migrated; cache key in native bridge |
+| `lyn/core/direct_messages.lyn` | Conversation title/preview, sorting, folders, unread counts, merge | Migrated; title in native bridge |
 
 ## Still in Kotlin (next increments)
 
@@ -31,7 +31,8 @@ authored in `.lyn`, checked, compiled and executed, rather than relabelled Kotli
 - Compose UI and navigation
 
 These depend on platform APIs, so they stay behind Kotlin expect/actual
-boundaries until the Lyn native backend exists.
+boundaries. The native backend now exists for the deterministic subset; the
+remaining modules can move once their platform adapters are split out.
 
 ## Bridge
 
@@ -39,10 +40,17 @@ boundaries until the Lyn native backend exists.
   `window.LyndexCore`. The preview UI calls `postFromJson`, `timelinePageFromJson`,
   `filterFolder`, `sortConversations`, `conversationTitle`, `mergeMessage`,
   `buildTimelineRequest`, `classifyStatus` and `createTimelineCache`.
-- Native: `LynCoreJni.kt` declares the JNI contract for `liblyndex_core`. The
-  interface in `LynCore.kt` is the shared shape both bridges implement. A native
-  `liblyndex_core` binary is not built in this phase; the JNI object loads lazily
-  so Android builds still start without it.
+- Native: `lyn/native/lyndex_core.c` implements the deterministic contract in
+  C, `lyndex_jni.c` exposes it to `com.exelyn.lyndex.lyn.LynCoreJni`, and
+  `LynCoreNative`/`LynCoreAndroid` adapt the JNI strings to `LynCore`.
+- The shared `LynCodec` chooses the native core when available and keeps an
+  equivalent Kotlin fallback for iOS and web. `LyndexPostDto.toPost()` uses it
+  to populate post hashtags and mentions.
+- Build the JVM artifact with `lyn/native/build.sh all`; Gradle's
+  `buildNativeLynCore` task also builds it before JVM tests.
+- Build the Android `.so` files with `lyn/native/build-android.sh` after
+  pointing `ANDROID_NDK_HOME` at an NDK. The generated `jniLibs/` directory is
+  git-ignored and is packaged by the normal Android build.
 
 ## Verification
 
@@ -50,4 +58,7 @@ boundaries until the Lyn native backend exists.
 python3 lyn/compiler/lync.py check   # 5/5 modules pass
 python3 lyn/compiler/lync.py build   # emits preview/lyn-dist
 node lyn/tests/run.mjs               # 48 assertions pass
+bash lyn/native/build.sh all         # CLI + liblyndex_core.so
+node lyn/tests/native-parity.mjs     # 17 JS/native parity checks
+./gradlew :sharedUI:jvmTest          # JNI contract tests
 ```
