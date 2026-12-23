@@ -8,8 +8,8 @@ import com.exelyn.lyndex.domain.model.Conversation
 import com.exelyn.lyndex.domain.service.general.ConversationFilter
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.Notifier
-import kotlinx.coroutines.flow.last
 import java.time.Instant
+import kotlinx.coroutines.flow.last
 
 class DirectMessageNotificationTask(
     context: Context,
@@ -31,11 +31,17 @@ class DirectMessageNotificationTask(
 
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val notifier = Notifier(applicationContext)
+        val baselineKey = "baseline_${session.accountId}"
+        // The first check for an account only records existing unread activity, so upgrading
+        // does not replay every old unread conversation as a notification.
+        val hasBaseline = prefs.contains(baselineKey)
+        if (!hasBaseline) prefs.edit().putLong(baselineKey, System.currentTimeMillis()).apply()
+
         result.data.data.forEach { conversation ->
             val key = seenKey(session.accountId, conversation.id)
             val seenAt = prefs.getLong(key, 0L)
             val latest = timeKey(conversation.lastActivityAt)
-            if (conversation.unreadCount > 0 && latest > seenAt) {
+            if (hasBaseline && conversation.unreadCount > 0 && latest > seenAt) {
                 notifier.showDirectMessage(
                     title = conversationTitle(conversation),
                     body = conversation.lastMessageText?.takeIf { it.isNotBlank() }
@@ -45,7 +51,7 @@ class DirectMessageNotificationTask(
                     accountId = session.accountId
                 )
             }
-            if (latest > seenAt) prefs.edit().putLong(key, latest).apply()
+            if (latest > 0L) prefs.edit().putLong(key, latest).apply()
         }
         return Result.success()
     }
