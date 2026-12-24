@@ -4,6 +4,16 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.15] - 2026-12-23
+
+### Added
+
+- Server-backed realtime Lyn Kata rooms. A player creates a room from a chat,
+  the other member sees a Lyn Kata banner in that chat, joins, readies up and
+  plays the same five rounds with a shared timer and score. Secret words stay
+  server-side until the round is revealed, and every clue, guess and turn is
+  validated by Postgres RPCs.
+
 ## [0.1.14] - 2026-12-23
 
 ### Added

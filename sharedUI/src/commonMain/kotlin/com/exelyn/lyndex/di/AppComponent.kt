@@ -52,6 +52,7 @@ import com.exelyn.lyndex.domain.service.general.TimelineServiceDelegate
 import com.exelyn.lyndex.domain.service.general.WidgetService
 import com.exelyn.lyndex.domain.service.general.WidgetServiceDelegate
 import com.exelyn.lyndex.domain.service.lyndex.LyndexAuthService
+import com.exelyn.lyndex.domain.service.lyndex.LynKataService
 import com.exelyn.lyndex.domain.service.federation.FederationAuthInterceptor
 import com.exelyn.lyndex.domain.service.platform.Platform
 import com.exelyn.lyndex.domain.service.preferences.UserPreferences
@@ -130,6 +131,7 @@ abstract class AppComponent : ViewModelGraph {
     abstract val timelineService: TimelineService
     abstract val exploreService: ExploreService
     abstract val directMessagesService: DirectMessagesService
+    abstract val lynKataService: LynKataService
     abstract val notificationService: NotificationService
     abstract val postService: PostService
     abstract val postEditorService: PostEditorService

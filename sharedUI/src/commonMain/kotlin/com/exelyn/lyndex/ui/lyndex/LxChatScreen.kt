@@ -73,6 +73,7 @@ import com.exelyn.lyndex.domain.model.EMBEDDED_IMAGE_PREFIX
 import com.exelyn.lyndex.domain.model.Message
 import com.exelyn.lyndex.domain.model.MessageDeliveryState
 import com.exelyn.lyndex.domain.model.NewMessage
+import com.exelyn.lyndex.domain.service.lyndex.LynKataRoomDto
 import com.exelyn.lyndex.domain.service.utils.Resource
 import com.exelyn.lyndex.utils.toKmpUri
 import io.github.vinceglb.filekit.PlatformFile
@@ -128,6 +129,7 @@ fun LxChatScreen(
     var loadingEarlier by remember { mutableStateOf(false) }
     var removedMessageIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var playOpen by remember { mutableStateOf(false) }
+    var activeGame by remember { mutableStateOf<LynKataRoomDto?>(null) }
 
     suspend fun load() {
         val previous = chat
@@ -182,6 +184,16 @@ fun LxChatScreen(
                 if (it is Resource.Success) typingUsers = it.data
             }
             delay(2_000)
+        }
+    }
+    LaunchedEffect(conversationId) {
+        while (isActive) {
+            try {
+                activeGame = appComponent.lynKataService.activeRoom(conversationId)
+            } catch (_: Exception) {
+                // The banner is optional; chat remains usable if the game RPC is unavailable.
+            }
+            delay(4_000)
         }
     }
     LaunchedEffect(input) {
@@ -389,6 +401,40 @@ fun LxChatScreen(
                 }
             }
         }
+        activeGame?.let { game ->
+            Row(
+                Modifier.fillMaxWidth().background(p.surface2)
+                    .clickable { playOpen = true }
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(
+                    vectorResource(Res.drawable.gamepad),
+                    contentDescription = null,
+                    tint = p.text,
+                    modifier = Modifier.size(17.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text("Lyn Kata", color = p.text, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        when (game.status) {
+                            "lobby" -> if (game.players.size < 2) "Room terbuka · menunggu pemain" else "Kedua pemain sudah masuk"
+                            "playing" -> "Ronde ${game.round}/${game.maxRounds} sedang berjalan"
+                            else -> "Ronde selesai · lanjutkan game"
+                        },
+                        color = p.muted,
+                        fontSize = 10.sp,
+                    )
+                }
+                Text(
+                    if (game.you == null) "Gabung" else "Buka",
+                    color = p.text,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
         if (typingUsers.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -555,16 +601,12 @@ fun LxChatScreen(
     if (playOpen) {
         val hostAccount = chat?.accounts?.firstOrNull()
         LxLynKataSheet(
+            service = appComponent.lynKataService,
+            conversationId = conversationId,
             hostName = hostAccount?.displayname ?: chat?.name.orEmpty(),
             hostUsername = hostAccount?.username ?: chat?.username,
             hostAvatar = hostAccount?.avatar ?: chat?.avatar,
             isGroup = chat?.isGroup == true,
-            extraPlayers = if (chat?.isGroup == true) {
-                chat?.accounts.orEmpty().drop(1).take(2)
-                    .map { (it.displayname ?: it.username) to it.avatar }
-            } else {
-                emptyList()
-            },
             onDismiss = { playOpen = false },
         )
     }
