@@ -4,6 +4,20 @@ All notable changes to Lyndex are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once it reaches 1.0.
 
+## [0.1.16] - 2026-12-23
+
+### Added
+
+- Lyn Kata group rooms for 2–8 players. Everyone except the clue giver can
+  guess, the first correct guess scores, and the clue giver rotates through the
+  whole player list each round.
+
+### Fixed
+
+- The pre-room invite sheet no longer invents a second player called “Kamu” or
+  labels the chat partner as the room creator. The creator is shown only after
+  the room actually exists, and the roster uses real account names.
+
 ## [0.1.15] - 2026-12-23
 
 ### Added

@@ -419,7 +419,11 @@ fun LxChatScreen(
                     Text("Lyn Kata", color = p.text, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                     Text(
                         when (game.status) {
-                            "lobby" -> if (game.players.size < 2) "Room terbuka · menunggu pemain" else "Kedua pemain sudah masuk"
+                            "lobby" -> if (game.players.size < game.maxPlayers) {
+                                "${game.players.size}/${game.maxPlayers} pemain · room terbuka"
+                            } else {
+                                "${game.maxPlayers} pemain · room penuh"
+                            }
                             "playing" -> "Ronde ${game.round}/${game.maxRounds} sedang berjalan"
                             else -> "Ronde selesai · lanjutkan game"
                         },
@@ -599,13 +603,12 @@ fun LxChatScreen(
         LxChatImageViewer(url = url, onDismiss = { viewerUrl = null })
     }
     if (playOpen) {
-        val hostAccount = chat?.accounts?.firstOrNull()
+        val currentUserId = appComponent.authService.getCurrentSession()?.accountId
+        val hostAccount = chat?.accounts?.firstOrNull { it.id != currentUserId }
         LxLynKataSheet(
             service = appComponent.lynKataService,
             conversationId = conversationId,
             hostName = hostAccount?.displayname ?: chat?.name.orEmpty(),
-            hostUsername = hostAccount?.username ?: chat?.username,
-            hostAvatar = hostAccount?.avatar ?: chat?.avatar,
             isGroup = chat?.isGroup == true,
             onDismiss = { playOpen = false },
         )

@@ -40,6 +40,7 @@ data class LynKataRoomDto(
     val status: String,
     val round: Int = 0,
     @SerialName("max_rounds") val maxRounds: Int = 5,
+    @SerialName("max_players") val maxPlayers: Int = 8,
     @SerialName("word_position") val wordPosition: Int = 0,
     @SerialName("clue_giver_id") val clueGiverId: String? = null,
     @SerialName("guesser_id") val guesserId: String? = null,
@@ -63,6 +64,8 @@ class LynKataService(
     private val api: LyndexApi,
     private val json: Json,
 ) {
+    fun currentUserId(): String = api.currentUserId()
+
     suspend fun activeRoom(conversationId: String): LynKataRoomDto? {
         val element = api.rpc(
             "get_active_game_room",

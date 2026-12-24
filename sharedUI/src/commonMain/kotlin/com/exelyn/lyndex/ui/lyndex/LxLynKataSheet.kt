@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,8 +62,6 @@ fun LxLynKataSheet(
     service: LynKataService,
     conversationId: String,
     hostName: String,
-    hostUsername: String?,
-    hostAvatar: String?,
     isGroup: Boolean,
     onDismiss: () -> Unit,
 ) {
@@ -206,7 +205,6 @@ fun LxLynKataSheet(
     val you = room?.you
     val hostPlayer = room?.let { current -> current.players.firstOrNull { it.id == current.hostId } }
     val clueGiver = room?.let { current -> current.players.firstOrNull { it.id == current.clueGiverId } }
-    val guesser = room?.let { current -> current.players.firstOrNull { it.id == current.guesserId } }
     val winner = room?.let { current -> current.players.firstOrNull { it.id == current.winnerId } }
     val secondsLeft = room?.roundEndsAt?.let { iso ->
         runCatching { Instant.parse(iso) }.getOrNull()?.let { end ->
@@ -254,25 +252,18 @@ fun LxLynKataSheet(
                         letterSpacing = (-0.7).sp,
                     )
                     Text(
-                        "Ajak $fallbackHost main ${if (isGroup) "di grup ini" else "berdua"} · 60 detik · 5 ronde",
+                        if (isGroup) "Ajak anggota grup main bersama · 60 detik · 5 ronde"
+                        else "Ajak $fallbackHost main berdua · 60 detik · 5 ronde",
                         color = p.muted,
                         fontSize = 12.sp,
                     )
                     LxPlayStats(
                         "5" to "ronde",
                         "60" to "detik",
-                        "2" to "pemain",
-                    )
-                    LxPlayRoster(
-                        players = emptyList(),
-                        hostId = null,
-                        currentUserId = null,
-                        fallbackHostName = fallbackHost,
-                        fallbackHostUsername = hostUsername,
-                        fallbackHostAvatar = hostAvatar,
+                        if (isGroup) "8" to "maks pemain" else "2" to "pemain",
                     )
                     Text(
-                        "Buat room di chat ini. Pemain lain akan melihat banner Lyn Kata dan bisa bergabung.",
+                        "Kamu akan menjadi pembuat room. Pemain lain melihat banner Lyn Kata di chat dan bisa bergabung.",
                         color = p.faint,
                         fontSize = 10.5.sp,
                         lineHeight = 15.sp,
@@ -296,16 +287,13 @@ fun LxLynKataSheet(
                             players = currentRoom.players,
                             hostId = currentRoom.hostId,
                             currentUserId = null,
-                            fallbackHostName = fallbackHost,
-                            fallbackHostUsername = hostUsername,
-                            fallbackHostAvatar = hostAvatar,
                         )
-                        if (currentRoom.players.size < 2) {
+                        if (currentRoom.players.size < currentRoom.maxPlayers) {
                             LxButton("Gabung room", modifier = Modifier.fillMaxWidth(), enabled = !busy) {
                                 joinRoom()
                             }
                         } else {
-                            LxPlayStatus("Room sudah penuh")
+                            LxPlayStatus("Room sudah penuh (${currentRoom.maxPlayers} pemain)")
                         }
                     } else {
                         Text(
@@ -315,14 +303,11 @@ fun LxLynKataSheet(
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = (-0.7).sp,
                         )
-                        LxPlayStatus("${currentRoom.players.size}/2 pemain")
+                        LxPlayStatus("${currentRoom.players.size}/${currentRoom.maxPlayers} pemain")
                         LxPlayRoster(
                             players = currentRoom.players,
                             hostId = currentRoom.hostId,
                             currentUserId = you.id,
-                            fallbackHostName = fallbackHost,
-                            fallbackHostUsername = hostUsername,
-                            fallbackHostAvatar = hostAvatar,
                         )
                         if (currentRoom.players.size < 2) {
                             Text(
@@ -336,12 +321,12 @@ fun LxLynKataSheet(
                         LxButton(
                             if (you.ready) "Batalkan siap" else "Siap",
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !busy && currentRoom.players.size == 2,
+                            enabled = !busy && currentRoom.players.size >= 2,
                         ) {
                             toggleReady()
                         }
                         Text(
-                            "Kedua pemain harus siap. Pemberi petunjuk bergantian tiap ronde.",
+                            "Semua pemain harus siap. Pemberi petunjuk bergantian tiap ronde.",
                             color = p.faint,
                             fontSize = 10.5.sp,
                             textAlign = TextAlign.Center,
@@ -360,10 +345,13 @@ fun LxLynKataSheet(
                         LxPlayRoleRow(
                             isClueGiver = you.isClueGiver,
                             clueGiverName = clueGiver?.displayName ?: "Pemain",
-                            guesserName = guesser?.displayName ?: "Pemain",
-                            clueGiverScore = clueGiver?.score ?: 0,
-                            guesserScore = guesser?.score ?: 0,
+                            guesserCount = (currentRoom.players.size - 1).coerceAtLeast(1),
                             timeLeft = secondsLeft,
+                        )
+                        LxPlayScores(
+                            players = currentRoom.players,
+                            currentUserId = you.id,
+                            clueGiverId = currentRoom.clueGiverId,
                         )
                         if (you.isClueGiver) {
                             LxPlaySecretCard(
@@ -430,8 +418,15 @@ fun LxLynKataSheet(
                             .background(p.surface2).padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        val resultGuesser = currentRoom.players.firstOrNull {
+                            it.id == currentRoom.lastRoundGuesserId
+                        }
                         Text(
-                            if (currentRoom.lastRoundCorrect == true) "Tebakan benar" else "Tidak ada poin",
+                            if (currentRoom.lastRoundCorrect == true) {
+                                "Tebakan benar oleh ${resultGuesser?.displayName?.ifBlank { resultGuesser.username } ?: "pemain"}"
+                            } else {
+                                "Tidak ada poin"
+                            },
                             color = p.muted,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -489,16 +484,13 @@ fun LxLynKataSheet(
                             letterSpacing = (-0.8).sp,
                         )
                         Text("${currentRoom.maxRounds} ronde selesai", color = p.muted, fontSize = 11.sp)
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 18.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                        ) {
-                            currentRoom.players.forEach { player ->
-                                LxPlayFinalScore(
-                                    if (player.id == you?.id) "Kamu" else player.displayName.ifBlank { player.username },
-                                    player.score,
-                                )
-                            }
+                        Box(Modifier.padding(top = 18.dp)) {
+                            LxPlayScores(
+                                players = currentRoom.players,
+                                currentUserId = you?.id,
+                                clueGiverId = null,
+                                final = true,
+                            )
                         }
                     }
                     LxButton("Main lagi", modifier = Modifier.fillMaxWidth(), enabled = !busy) {
@@ -590,45 +582,26 @@ private fun LxPlayRoster(
     players: List<LynKataPlayerDto>,
     hostId: String?,
     currentUserId: String?,
-    fallbackHostName: String,
-    fallbackHostUsername: String?,
-    fallbackHostAvatar: String?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (players.isEmpty()) {
+        players.forEach { player ->
+            val isMe = player.id == currentUserId
             LxPlayPersonRow(
-                name = fallbackHostName,
-                subtitle = "Pembuat room",
-                username = fallbackHostUsername,
-                avatar = fallbackHostAvatar,
-                trailing = "",
+                name = player.displayName.ifBlank { player.username },
+                subtitle = when {
+                    player.id == hostId && isMe -> "Kamu · pembuat room"
+                    player.id == hostId -> "Pembuat room"
+                    isMe -> "Kamu"
+                    else -> "Pemain"
+                },
+                username = player.username,
+                avatar = player.avatarUrl,
+                trailing = when {
+                    player.ready -> "Siap"
+                    player.score > 0 -> "${player.score} poin"
+                    else -> "Belum"
+                },
             )
-            LxPlayPersonRow(
-                name = "Kamu",
-                subtitle = "Kamu",
-                username = null,
-                avatar = null,
-                trailing = "",
-            )
-        } else {
-            players.forEach { player ->
-                val isMe = player.id == currentUserId
-                LxPlayPersonRow(
-                    name = if (isMe) "Kamu" else player.displayName.ifBlank { player.username },
-                    subtitle = when {
-                        player.id == hostId -> "Pembuat room"
-                        isMe -> "Kamu"
-                        else -> "Pemain"
-                    },
-                    username = player.username,
-                    avatar = player.avatarUrl,
-                    trailing = when {
-                        player.ready -> "Siap"
-                        player.score > 0 -> "${player.score} poin"
-                        else -> "Belum"
-                    },
-                )
-            }
         }
     }
 }
@@ -681,9 +654,7 @@ private fun LxPlayStatus(text: String) {
 private fun LxPlayRoleRow(
     isClueGiver: Boolean,
     clueGiverName: String,
-    guesserName: String,
-    clueGiverScore: Int,
-    guesserScore: Int,
+    guesserCount: Int,
     timeLeft: Int,
 ) {
     val p = LocalLxPalette.current
@@ -699,7 +670,7 @@ private fun LxPlayRoleRow(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
             )
-            Text("$clueGiverName $clueGiverScore · $guesserName $guesserScore", color = p.muted, fontSize = 10.5.sp)
+            Text("$clueGiverName memberi petunjuk · $guesserCount penebak", color = p.muted, fontSize = 10.5.sp)
         }
         Row(
             Modifier.clip(RoundedCornerShape(10.dp)).background(p.surface2)
@@ -857,10 +828,43 @@ private fun LxPlayLink(
 }
 
 @Composable
-private fun LxPlayFinalScore(name: String, score: Int) {
+private fun LxPlayScores(
+    players: List<LynKataPlayerDto>,
+    currentUserId: String?,
+    clueGiverId: String?,
+    final: Boolean = false,
+) {
     val p = LocalLxPalette.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(name, color = p.muted, fontSize = 11.sp, maxLines = 1)
-        Text("$score", color = p.text, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        players.forEach { player ->
+            val name = if (player.id == currentUserId) {
+                "${player.displayName.ifBlank { player.username }} (Kamu)"
+            } else {
+                player.displayName.ifBlank { player.username }
+            }
+            Column(
+                Modifier.clip(RoundedCornerShape(12.dp))
+                    .background(if (player.id == clueGiverId) p.surface else p.surface2)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    name,
+                    color = if (player.id == clueGiverId) p.text else p.muted,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                Text(
+                    if (final) "${player.score}" else "${player.score} poin",
+                    color = p.text,
+                    fontSize = if (final) 18.sp else 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }

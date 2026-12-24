@@ -23,6 +23,7 @@ class LynKataRoomDtoTest {
               "status": "playing",
               "round": 2,
               "max_rounds": 5,
+              "max_players": 8,
               "word_position": 1,
               "clue_giver_id": "host-1",
               "guesser_id": "guest-1",
@@ -59,6 +60,7 @@ class LynKataRoomDtoTest {
         assertFalse(room.you?.isClueGiver ?: true)
         assertEquals(true, room.you?.isGuesser)
         assertEquals(2, room.players.size)
+        assertEquals(8, room.maxPlayers)
     }
 
     @Test
