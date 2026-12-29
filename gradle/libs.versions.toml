@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 agp = "9.5.3"
 
 #https://github.com/JetBrains/compose-multiplatform/releases
@@ -16,13 +16,13 @@ composeNavigationEvent = "1.1.0"
 kotlinx-coroutines = "1.11.0"
 kotlinxCollectionsImmutable = "0.5.2"
 kotlinxSerializationJson = "1.13.0"
-ktor = "3.6.2"
-kotlinx-datetime = "0.8.0"
+ktor = "3.6.3"
+kotlinx-datetime = "0.9.1"
 
 #multiplatform
 ksoup = "0.2.6"
 kermit = "2.2.1"
-ktorfit = "2.7.5"
+ktorfit = "2.7.6"
 metro = "1.6.1"
 androidx-annotation = "1.11.0"
 coil = "3.7.0"
@@ -37,10 +37,10 @@ mediamp = "0.6.0"
 #android
 activityCompose = "1.13.0"
 browser = "1.10.0"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 glance = "1.2.0"
 material = "1.14.0"
-okio = "3.18.2"
+okio = "3.19.0"
 workRuntimeKtx = "2.12.0"
 
 #desktop
@@ -48,7 +48,7 @@ slf4jSimple = "2.0.20"
 exifinterface = "1.4.2"
 metadataExtractor = "2.22.0"
 blurhash = "0.3.0"
-unifiedpush-connector = "3.3.5"
+unifiedpush-connector = "3.3.6"
 embeddedFcmDistributor = "3.1.0"
 
 [libraries]
